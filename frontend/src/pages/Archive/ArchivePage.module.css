@@ -1,0 +1,75 @@
+* {
+    font-family: Arial, Helvetica, sans-serif;
+    box-sizing: border-box;
+  }
+
+.MainContainer{
+    width: 100%;
+    height: auto;
+}
+
+.ArchiveHeader{
+    display: flex;
+    background-color: #2f4050;
+    width: 100%;
+    padding: 20px 30px;
+}
+
+.ArchiveHeader h3{ 
+    margin: 0;
+    color: white;
+}
+
+.Archive_Content{
+    width: 100%;
+    height: auto;
+    padding: 10px;
+}
+
+.Content{
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+.Content_Header{
+    background-color: #2f4050;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+    border-radius:  8px 8px 0px 0px;
+    padding: 5px 30px;
+}
+
+.Content_Filter select{
+    border-radius: 5px;
+    padding: 5px 30px;
+    padding-left: 10px;
+    font-size: 17px;
+    gap: 2px;
+}
+
+.Content_Filter select option {
+    margin: 10px;
+    padding: 10px;
+}
+
+.Content_Header h3{
+    color: white;
+    margin: 0;
+}
+
+.Content_Body {
+    width: 100%;
+    height: auto;
+}
+
+@media screen and (max-width: 400px){
+    .Content_Header{
+        padding: 5;
+        flex-direction: column;
+    }   
+}

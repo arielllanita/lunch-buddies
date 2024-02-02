@@ -1,0 +1,179 @@
+.mainContainer {
+  height: 100%;
+  width: 100%;
+  background-color: #dae1e8;
+}
+
+.topContainer {
+  display: flex;
+  background-color: #2f4050;
+  flex-direction: row;
+  width: 100%;
+  padding-top: 20px;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  height: auto;
+  width: 100%;
+  padding: 20px;
+
+}
+
+.topContent {
+  display: flex;
+  background-color: #2f4050;
+  flex-direction: row;
+  width: 100%;
+  padding: 10px;
+}
+
+.topContent h3 {
+  color: white;
+  margin-left: 20px;
+  display: flex;
+  flex: 90%;
+}
+
+.firstContent {
+  box-shadow: 0 10px 15px 5px rgba(0, 0, 0, 0.25);
+  background-color: #ffff;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.firstContent_Header {
+  display: flex;
+  justify-content: space-between;
+  background-color: #2f4050;
+  align-items: center;
+  padding: 10px 30px;
+}
+
+.firstContent_Header h3 {
+  color: white;
+  margin: 0;
+}
+
+.content {
+  display: flex;
+  width: 50%;
+  align-items: center;
+}
+
+.content .supplier {
+  margin-left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100px;
+  border: none;
+}
+
+.secondContent {
+  box-shadow: 0 10px 15px 5px rgba(0, 0, 0, 0.25);
+  background-color: #ffff;
+  min-height: 450px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 30px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+/* pagination */
+.pagination {
+  position: absolute;
+  bottom: 3%;
+ }
+
+.secondContent table {
+  width: 700px;
+}
+
+.secondContent table {
+  width: 700px;
+}
+
+.btn1 {
+  display: flex;
+  padding: 5px;
+  font-family: Arial, Helvetica, sans-serif;
+  gap: 5px;
+}
+
+.TableMainBody {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  padding: 0 20px;
+}
+
+.TableMainBody td {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.TableMainBody td label {
+  display: flex;
+  width: 100%;
+  align-items: start;
+}
+
+.UserSelect select {
+  border: 1px solid #2f4050;
+  border-radius: 5px;
+  font-size: 20px;
+  padding: 5px 20px;
+}
+
+.modalContainer {
+  height: auto !important;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  margin: 10px;
+  justify-content: space-around;
+}
+
+.errorMessage {
+  color: red;
+}
+
+@media (max-width: 768px) {
+  .TableMainBody {
+    flex-direction: column;
+  }
+
+  .UserSelect Label {
+    display: flex;
+    justify-content: center;
+  }
+
+  .secondContent {
+    overflow-x: scroll;
+  }
+}
+
+@media screen and (max-width: 400px) {
+  .firstContent_Header {
+    flex-direction: column;
+  }
+
+  .secondContent {
+
+    overflow-x: scroll;
+  }
+}

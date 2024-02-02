@@ -1,20 +1,24 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Innovuze Lunch Order Management System
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+REST API for management of the Lunch ordering system at ISI. This is for Innovuze Inc. OJT program March 2022.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## Getting Started
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+- Python 3.10 or higher
+- pipenv Python dependency installed
+- `pipenv install`
+- `pipenv shell`
+- Configure your app environment settings by creating a copy of `.env.example` and name it `.env`
+- Create a copy of `base/config.example.py` and name it `base/config.py`
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+## Running the app
+
+Run the app with `uvicorn run:api --reload`
+
+Confirm all is working by accessing the API docs: [http://localhost:8000/docs](http://loclahost:8000/docs)
+
+## Tech Stack
+
+- FastAPI
+- PonyORM
+- Uvicorn
