@@ -1,0 +1,4 @@
+pipenv
+fastapi
+uvicorn
+pony

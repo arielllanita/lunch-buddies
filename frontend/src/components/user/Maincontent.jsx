@@ -1,4 +1,4 @@
-import { React, useState, useEffect } from 'react';
+import { React, useState, useEffect, useCallback } from 'react';
 import { Button, Modal, Form } from 'react-bootstrap';
 import { Nav, NavDropdown } from 'react-bootstrap';
 import axios from 'axios';
@@ -86,38 +86,135 @@ const Maincontent = () => {
   const [modalExtraOrderVisible, setModalExtraOrderVisible] = useState(false);
   const [totalPrice, setTotalPrice] = useState(0.0);
   const [getOrderedDish, setGetOrderedDish] = useState([]);
-  const ws = new WebSocket(
-    `${process.env.REACT_APP_WS_ENDPOINT}/websocket/avail/`
-  );
+  const [ws, setWs] = useState(null)
+  const [orderDetails, setOrderDetails] = useState([])
+  const [demo, setDemo] = useState([])
+
   function timeout(delay) {
     return new Promise((res) => setTimeout(res, delay));
   }
 
-  useEffect(() => {
-    fetchOrderedDishByUser();
-  }, []);
+  //getting the websocket data
 
-  const fetchOrderedDishByUser = async () => {
-    let result = [];
-    const { data: order } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/ordered_dish/${Cookies.get(
-        'userid'
-      )}/${dateToday}/user_order`
+  useEffect(() => {
+    const ws = new WebSocket(
+      `${process.env.REACT_APP_WS_ENDPOINT}/websocket/avail/`
     );
-    for (let i = 0; i < order.length; i++) {
-      result.push(order[i]);
+
+    ws.onmessage = (e) => {
+      const data = JSON.parse(e.data)
+      setOrderDetails([...orderDetails, ...data])
     }
-    setGetOrderedDish(result);
-  };
+
+    setWs(ws)
+
+  }, [orderDetails])
+
+  //checking if there's a data in webscocket
+  useEffect(() => {
+    const mainDishArry = []
+    const sideDishArry = []
+    const extraOrderArry = []
+    if (mainDishData.length > 0 && orderDetails.length > 0) {
+      mainDishData.map(mainDish => {
+        const obj = {}
+        const newObj = { ...obj, ...mainDish }
+        orderDetails.filter(data => {
+          if (data.dish_menu_id === mainDish.id) {
+            newObj['total_order_quantity'] = data ? parseInt(data.total_order_quantity) : 0
+          }
+        })
+        mainDishArry.push(newObj)
+      })
+      setMainDishData(mainDishArry)
+    }
+    if (sideDishData.length > 0 && orderDetails.length > 0) {
+      sideDishData.map((sideDish) => {
+        const obj = {}
+        const newObj = { ...obj, ...sideDish }
+        orderDetails.filter(data => {
+          if (data.dish_menu_id === sideDish.id) {
+            newObj['total_order_quantity'] = data ? parseInt(data.total_order_quantity) : 0
+          }
+        })
+        sideDishArry.push(newObj)
+      })
+      setSideDishData(sideDishArry)
+    }
+
+    if (extraOrderData.length > 0 && orderDetails.length > 0) {
+      extraOrderData.map((extraOrder) => {
+        const obj = {}
+        const newObj = { ...obj, ...extraOrder }
+        orderDetails.filter(data => {
+          if (data.dish_menu_id === extraOrder.id) {
+            newObj['total_order_quantity'] = data ? parseInt(data.total_order_quantity) : 0
+          }
+        })
+        extraOrderArry.push(newObj)
+      })
+      setExtraOrderData(extraOrderArry)
+    }
+
+
+  }, [orderDetails, mainDishData, sideDishData, extraOrderData])
+
+
+  // getting the ordered dish by userId
+  useEffect(() => {
+    const fetchOrderedDishByUser = async () => {
+      let result = [];
+      const { data: order } = await axios.get(
+        `${process.env.REACT_APP_API_ENDPOINT}/ordered_dish/${Cookies.get(
+          'userid'
+        )}/${dateToday}/user_order`
+      );
+      for (let i = 0; i < order.length; i++) {
+        result.push(order[i]);
+      }
+      setGetOrderedDish(result);
+    };
+
+    fetchOrderedDishByUser();
+  }, [dateToday]);
+
+  //get order details 
+  useEffect(() => {
+    const fetchOrderDetails = () => {
+      axios.get(
+        `${process.env.REACT_APP_API_ENDPOINT}/order_details/${dateToday}`
+      ).then(res => {
+        setDemo(res.data)
+        localStorage.setItem('order_details', JSON.stringify(res.data))
+      })
+    }
+    fetchOrderDetails()
+
+  }, [setDemo, dateToday])
+
+
 
   //mainDish
-  function refreshmain() {
-    axios
+  const refreshmain = async () => {
+    const mainDishArry = []
+    await axios
       .get(
         `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/${dateToday}/main_dish`
       )
       .then((res) => {
-        setMainDishData(res.data);
+        const mainDishData = res.data
+        const order_details = JSON.parse(localStorage.getItem('order_details'))
+        const obj = {}
+        mainDishData.map(dish => {
+          const newObj = { ...obj, ...dish }
+          order_details.filter(data => {
+            if (dish.id === data.dish_menu_id.id) {
+              newObj['total_order_quantity'] = data.total_order_quantity
+            }
+          })
+          mainDishArry.push(newObj)
+        })
+        setMainDishData(mainDishArry);
         if (fname === undefined) {
           signOut();
         } else if (fname === 'None') {
@@ -129,17 +226,47 @@ const Maincontent = () => {
   }
   //sideDish
   function refreshside() {
+    const sideDishArry = []
     axios
       .get(
         `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/${dateToday}/side_dish`
       )
-      .then((res) => setSideDishData(res.data));
+      .then((res) => {
+        const sideDishData = res.data
+        const order_details = JSON.parse(localStorage.getItem('order_details'))
+        const obj = {}
+        sideDishData.map((sideDish) => {
+          const newObj = { ...obj, ...sideDish }
+          order_details.filter(data => {
+            if (sideDish.id === data.dish_menu_id.id) {
+              newObj['total_order_quantity'] = data.total_order_quantity
+            }
+          })
+          sideDishArry.push(newObj)
+        })
+        setSideDishData(sideDishArry)
+      });
   }
   //extra order
   function refreshextra() {
+    const extraOrderArry = []
     axios
       .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/${dateToday}/extra`)
-      .then((res) => setExtraOrderData(res.data));
+      .then((res) => {
+        const extraOrder = res.data
+        const order_details = JSON.parse(localStorage.getItem('order_details'))
+        const obj = {}
+        extraOrder.map((extraOrder) => {
+          const newObj = { ...obj, ...extraOrder }
+          order_details.filter(data => {
+            if (extraOrder.id === data.dish_menu_id.id) {
+              newObj['total_order_quantity'] = data.total_order_quantity
+            }
+          })
+          extraOrderArry.push(newObj)
+        })
+        setExtraOrderData(extraOrderArry)
+      });
   }
 
   useEffect(() => {
@@ -367,6 +494,7 @@ const Maincontent = () => {
 
   // Post Final Order
   const HandleOrder = async () => {
+    const orderDetails = JSON.parse(localStorage.getItem('order_details'))
     const extra = extraOrder.filter(
       (c) => c.dish_price_id.dish_id.dish_type === 'Extra'
     );
@@ -424,8 +552,13 @@ const Maincontent = () => {
           );
           let results = [];
           for (var i = 0; i < items.length; i++) {
-            if (items[i].dish_availability < items[i].quantity) {
-              results.push(items[i]);
+            for (var j = 0; j < orderDetails.length; j++) {
+              if (items[i].dish_menu_id === orderDetails[j].dish_menu_id.id) {
+                const updateTotalQuantity = items[i].dish_availability - orderDetails[j].total_order_quantity
+                if (updateTotalQuantity < items[i].quantity) {
+                  results.push(items[i])
+                }
+              }
             }
           }
           if (results.length === 0) {
@@ -481,7 +614,7 @@ const Maincontent = () => {
                 order_id: finalOrderData.id,
                 items,
               }
-            );
+            )
             Swal.fire({
               position: 'center',
               title: 'Ordered',
@@ -491,17 +624,17 @@ const Maincontent = () => {
               timer: 1500,
             });
             await timeout(500);
-            window.location.reload(false);
+            // window.location.reload(false);
 
             const id_avail = mapper.map((c) => c.id);
             const quantity = items.map((c) => c.quantity);
             ws.send([id_avail]);
             ws.send([quantity]);
-            timeout(2000);
-            refreshmain();
-            refreshside();
-            refreshextra();
-            window.location.reload(false);
+            // timeout(2000);
+            // refreshmain();
+            // refreshside();
+            // refreshextra();
+            window.location.reload()
           } else {
             // results = [];
             Swal.fire({
@@ -711,7 +844,7 @@ const Maincontent = () => {
                     onClick={() => handleMainDish(itemMain)}
                     type="submit"
                     className={maincontentCSS.btn}
-                    disabled={itemMain.dish_availability === 0}
+                    disabled={itemMain.total_order_quantity === itemMain.dish_availability}
                   >
                     <div className={maincontentCSS.dish_container}>
                       <picture>
@@ -728,13 +861,13 @@ const Maincontent = () => {
                       </div>
                       <figcaption className={maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
-                          {itemMain.dish_availability <= 0 ? (
+                          {itemMain.dish_availability === itemMain.total_order_quantity ? (
                             <span className={maincontentCSS.notAvailable}>
                               Not Available
                             </span>
                           ) : (
                             <span>
-                              Availability: {itemMain.dish_availability}
+                              Availability: {!itemMain.total_order_quantity ? 0 : itemMain.total_order_quantity}/{itemMain.dish_availability}
                             </span>
                           )}
                         </span>
@@ -815,7 +948,7 @@ const Maincontent = () => {
                     onClick={() => handleSideDish(itemSide)}
                     type="submit"
                     className={maincontentCSS.btn}
-                    disabled={itemSide.dish_availability === 0}
+                    disabled={itemSide.dish_availability === itemSide.total_order_quantity}
                   >
                     <div className={maincontentCSS.dish_container}>
                       <picture>
@@ -832,13 +965,13 @@ const Maincontent = () => {
                       </div>
                       <figcaption className={maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
-                          {itemSide.dish_availability <= 0 ? (
+                          {itemSide.dish_availability === itemSide.total_order_quantity ? (
                             <span className={maincontentCSS.notAvailable}>
                               Not Available
                             </span>
                           ) : (
                             <span>
-                              Availability: {itemSide.dish_availability}
+                              Availability: {!itemSide.total_order_quantity ? 0 : itemSide.total_order_quantity}/{itemSide.dish_availability}
                             </span>
                           )}
                         </span>
@@ -920,7 +1053,7 @@ const Maincontent = () => {
                     onClick={() => handleExtraOrder(itemExtraOrder)}
                     type="submit"
                     className={maincontentCSS.btn}
-                    disabled={itemExtraOrder.dish_availability === 0}
+                    disabled={itemExtraOrder.dish_availability === itemExtraOrder.total_order_quantity}
                   >
                     <div className={maincontentCSS.dish_container}>
                       <picture>
@@ -937,13 +1070,13 @@ const Maincontent = () => {
                       </div>
                       <figcaption className={maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
-                          {itemExtraOrder.dish_availability <= 0 ? (
+                          {itemExtraOrder.dish_availability === itemExtraOrder.total_order_quantity ? (
                             <span className={maincontentCSS.notAvailable}>
                               Not Available
                             </span>
                           ) : (
                             <span>
-                              Availability: {itemExtraOrder.dish_availability}
+                              Availability: {!itemExtraOrder.total_order_quantity ? 0 : itemExtraOrder.total_order_quantity}/{itemExtraOrder.dish_availability}
                             </span>
                           )}
                         </span>

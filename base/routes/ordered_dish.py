@@ -7,7 +7,9 @@ from base.schema.orderschema import (
     OrderedDishDetails,
     OrderDetails
 )
-from base.models.model import OrderedDish, Order, DishMenu
+from base.models.model import OrderedDish, Order, DishMenu, OrderDetails as OrderDetailsModel
+from base.schema.menuschema import DishMenuDetails
+from base.schema.order_details_schema import SaveOrderDetails
 from pony.orm import *
 from uuid import UUID
 from datetime import date
@@ -21,12 +23,16 @@ api = APIRouter(tags=['ordered_dish'])
 async def create_multiple_order(ordered_dish: OrderedDishes, response:Response):
     with db_session:
         result = []
+        order_details_from_db = OrderDetailsModel.select()
         for data in ordered_dish.items:
             updated_dish_menu = DishMenu[UUID(data.dish_menu_id)]
-            if updated_dish_menu.dish_availability >= data.quantity:
+            order_details = [SaveOrderDetails.from_orm(d) for d in order_details_from_db if d.dish_menu_id.id == UUID(data.dish_menu_id)]
+            if updated_dish_menu.dish_availability - order_details[0].total_order_quantity >= data.quantity:
                 new_order = OrderedDish(order_id= ordered_dish.order_id, dish_menu_id= data.dish_menu_id, quantity= data.quantity, remarks= data.remarks, order_price= data.order_price)
                 result.append(str(new_order.id))
             else:
+                order = Order[ordered_dish.order_id]
+                order.delete()
                 response.status_code = status.HTTP_400_BAD_REQUEST
                 return {'message': 'The dish is currently unavailable'}
         for id in result:   
@@ -39,7 +45,7 @@ async def create_multiple_order(ordered_dish: OrderedDishes, response:Response):
                                  dish_name= data.dish_menu_id.dish_price_id.dish_id.dish_name,
                                  dish_type = data.dish_menu_id.dish_price_id.dish_id.dish_type,
                                  )
-                updated_dish_menu = DishMenu[data.dish_menu_id.id]
+                # updated_dish_menu = DishMenu[data.dish_menu_id.id]
                 # if updated_dish_menu.dish_availability >= data.quantity:
                 #     updated_dish_menu.set(dish_availability=data.dish_menu_id.dish_availability - data.quantity)
                 # else:
@@ -260,7 +266,24 @@ async def remove_order(id: str, response: Response):
             current_date_time = current_date.now()
             current_time = current_date_time.strftime("%H:%M:%S")
             end_time = "24:00:00"
+            ordered_dish_from_db = OrderedDish.select()
+            ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if data.order_id.id == UUID(id)]
+            order_details_from_db = OrderDetailsModel.select()
+            order_details = [SaveOrderDetails.from_orm(data) for data in order_details_from_db]
+            
             if current_time <= end_time:
+                for data in ordered_dish:
+                    # dish_menu_id = UUID(data.dish_menu_id.id)
+                    numorders = data.quantity
+                    for d in order_details:
+                        order_details_id = d.id
+                        update_order_details = OrderDetailsModel[order_details_id]
+                        if data.dish_menu_id.id == d.dish_menu_id.id:
+                            update_quantity = d.total_order_quantity - numorders
+                            update_order_details.set(
+                                total_order_quantity = update_quantity
+                            )
+                            commit()
                 order = Order[id]
                 order.delete()
 

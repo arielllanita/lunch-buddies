@@ -32,7 +32,6 @@ const Order = ({
 
   const handleOpenModal = () => {
     setShowModal(true);
-    console.log(getOrderedDish);
   };
 
   const handleCloseModal = () => {
@@ -55,7 +54,7 @@ const Order = ({
             `${process.env.REACT_APP_API_ENDPOINT}/ordered_dish/${id[0]}/`
           )
           .then((response) => {
-            console.log(response.data);
+
           })
           .catch((error) => {
             if (
@@ -193,7 +192,7 @@ const Order = ({
                 </td>
                 {(mainOrders.quantity === undefined ||
                   mainOrders.quantity === 1) &&
-                index === 0 ? (
+                  index === 0 ? (
                   <td value="120">Free</td>
                 ) : (
                   <td>₱{mainOrders.dish_price_id.price}</td>
@@ -343,23 +342,23 @@ const Order = ({
       <div className="freeContent">
         {(mainOrder.length >= 1 &&
           mainOrder[0].dish_price_id.dish_id.supplier.main_dish_free ===
-            true) ||
-        (sideOrder.length >= 1 &&
-          sideOrder[0].dish_price_id.dish_id.supplier.side_dish_free ===
+          true) ||
+          (sideOrder.length >= 1 &&
+            sideOrder[0].dish_price_id.dish_id.supplier.side_dish_free ===
             true) ? (
           <h5>Note:</h5>
         ) : null}
       </div>
       <div className="free">
         {mainOrder.length >= 1 &&
-        mainOrder[0].dish_price_id.dish_id.supplier.main_dish_free === true ? (
+          mainOrder[0].dish_price_id.dish_id.supplier.main_dish_free === true ? (
           <h5>
             {mainOrder[0].dish_price_id.dish_id.dish_name} is free for first
             order
           </h5>
         ) : null}
         {sideOrder.length >= 1 &&
-        sideOrder[0].dish_price_id.dish_id.supplier.side_dish_free === true ? (
+          sideOrder[0].dish_price_id.dish_id.supplier.side_dish_free === true ? (
           <h5>
             {sideOrder[0].dish_price_id.dish_id.dish_name} is free for first
             order

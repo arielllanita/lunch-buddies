@@ -14,6 +14,7 @@ from base.routes import (
     ordered_dish,
     login,
     email,
+    order_details,
     websocket
 )
 
@@ -37,6 +38,7 @@ api.include_router(dish_menu.api, prefix="/dish_menu")
 api.include_router(order.api, prefix="/order")
 api.include_router(ordered_dish.api, prefix="/ordered_dish")
 api.include_router(order_summary.api, prefix="/order_summary")
+api.include_router(order_details.api, prefix='/order_details')
 api.include_router(login.api, prefix="/login")
 api.include_router(email.api, prefix="/email")
 api.include_router(websocket.api, prefix="/websocket")

@@ -25,8 +25,15 @@ async def create_order_with_empployee_name(order: OrderSchema, response: Respons
         with db_session:
             current_date_time = current_date.now()
             current_time = current_date_time.strftime('%H:%M:%S')
-            start_time = '06:00:00'
+            start_time = '00:00:00'
             end_time = '24:00:00'
+            
+            if (current_time < start_time):
+                response.status_code = status.HTTP_400_BAD_REQUEST
+                return {'message': "It's not time to order yet"}
+            if (current_time > end_time):
+                response.status_code = status.HTTP_400_BAD_REQUEST
+                return {'message': "Order time is already Over"}
             if (current_time >= start_time) and (current_time <= end_time):
                 new_order = Order(order_date=order.order_date, user_id=order.user_id,
                                 employee_name="sample")
@@ -41,12 +48,7 @@ async def create_order_with_empployee_name(order: OrderSchema, response: Respons
 
                 res = SaveOrder.from_orm(update_order)
                 return res
-            if (current_time < start_time):
-                response.status_code = status.HTTP_400_BAD_REQUEST
-                return {'message': "It's not time to order yet"}
-            if (current_time > end_time):
-                response.status_code = status.HTTP_400_BAD_REQUEST
-                return {'message': "Order time is already Over"}
+            
                 
     except TransactionIntegrityError:
         response.status_code = status.HTTP_400_BAD_REQUEST

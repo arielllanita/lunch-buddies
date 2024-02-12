@@ -88,6 +88,7 @@ class DishMenu(db.Entity):
     dish_price_id = Required("DishPrice")
     menu_id = Required("Menu")
     ordered_dish = Set('OrderedDish')
+    order_details = Set('OrderDetails')
     composite_key(dish_price_id, menu_id)
 
 
@@ -101,6 +102,14 @@ class OrderedDish(db.Entity):
     quantity = Required(int)
     order_price = Required(float)
     remarks = Optional(LongStr)
+    
+class OrderDetails(db.Entity):
+    id = PrimaryKey(UUID, auto=True)
+    dish_menu_id = Required('DishMenu')
+    date = Required(date)
+    dish_name = Required(str)
+    total_order_quantity = Optional(int)
+    total_price = Optional(int)
 
 
 db.generate_mapping(create_tables=True)

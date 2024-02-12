@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import FastAPI, Response, status, APIRouter
 from fastapi.responses import HTMLResponse
 from pony.orm import *
-from base.models.model import db, DishMenu, DishPrice, Menu
+from base.models.model import db, DishMenu, DishPrice, Menu, OrderDetails
 from base.schema.menuschema import (
     DishAvailability,
     DishPriceOnly,
@@ -30,9 +30,21 @@ async def create_dish_menu(dish_menu: DishMenus, response: Response):
                 new_dish = DishMenu(dish_price_id=i.dish_price_id, 
                                     dish_availability=i.dish_availability, 
                                     menu_id=dish_menu.menu_id)
-            commit()   # save to db
+                commit()   # save to db
         
-        result.append(SaveDishMenu.from_orm(new_dish))
+                result.append(SaveDishMenu.from_orm(new_dish))
+            for data in result:
+                    # dish_menu_from_db = DishMenu.select()
+                    # dish_menu = [DishMenuDetails.from_orm(d) for d in dish_menu_from_db if d.id == data.id]
+                    dish_menu = DishMenu[data.id]
+                    
+                    order_details = OrderDetails(
+                        dish_menu_id= dish_menu.id,
+                        date= dish_menu.menu_id.date,
+                        dish_name= dish_menu.dish_price_id.dish_id.dish_name,
+                        total_order_quantity= 0,
+                        total_price= 0
+                    )
         return result
     except TransactionIntegrityError as e:
         response.status_code = status.HTTP_400_BAD_REQUEST
