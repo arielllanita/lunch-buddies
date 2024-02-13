@@ -811,8 +811,13 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant='secondary'
-                    onClick={() => setmodalMainVisible(false)}
+                    variant="secondary"
+                    onClick={() => {
+                      setmodalMainVisible(false)
+                      setMainRemark({
+                        remarks: ''
+                      })
+                    }}
                   >
                     Close
                   </Button>
@@ -915,8 +920,13 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant='secondary'
-                    onClick={() => setModalSideVisible(false)}
+                    variant="secondary"
+                    onClick={() => {
+                      setModalSideVisible(false)
+                      setSideRemark({
+                        remarks: ''
+                      })
+                    }}
                   >
                     Close
                   </Button>
@@ -1019,8 +1029,13 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant='secondary'
-                    onClick={() => setModalExtraOrderVisible(false)}
+                    variant="secondary"
+                    onClick={() => {
+                      setModalExtraOrderVisible(false)
+                      setExtraRemark({
+                        remarks: ''
+                      })
+                    }}
                   >
                     Close
                   </Button>
