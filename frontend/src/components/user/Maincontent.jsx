@@ -80,6 +80,9 @@ const Maincontent = () => {
   const [sideRemark, setSideRemark] = useState({
     remarks: '',
   });
+  const [extraRemark, setExtraRemark] = useState({
+    remarks: '',
+  });
 
   const [activeMainDish, setActiveMainDish] = useState(null);
   const [modalMainVisible, setmodalMainVisible] = useState(false);
@@ -207,7 +210,7 @@ const Maincontent = () => {
           setHeadername(lname + ', ' + fname);
         }
       });
-  }
+  };
   //sideDish
   function refreshside() {
     const sideDishArry = []
@@ -349,6 +352,10 @@ const Maincontent = () => {
   };
 
   //Modal for Extra Order
+  const handleExtraChange = (e) => {
+    setExtraRemark({ remarks: e.target.value });
+  };
+
   const handleExtraOrder = (itemExtraOrder) => {
     setModalExtraOrderVisible(true);
     setActiveExtraOrder(itemExtraOrder);
@@ -357,10 +364,14 @@ const Maincontent = () => {
   const handleExtraOrderSubmit = () => {
     const result = {
       ...activeExtraOrder,
+      extraRemark,
       uniqueId: uuidv4(),
     };
 
     setExtraOrder([...extraOrder, result]);
+    setExtraRemark({
+      remarks: '',
+    });
     setModalExtraOrderVisible(false);
   };
 
@@ -506,12 +517,13 @@ const Maincontent = () => {
               mainRemark,
               quantity,
               sideRemark,
+              extraRemark,
             }) => ({
               id: id,
               dish_availability: dish_availability,
               dish_price_id: dish_price_id,
               menu_id: menu_id,
-              remarks: mainRemark || sideRemark || '',
+              remarks: mainRemark || sideRemark || extraRemark,
               quantity: quantity,
             })
           );
@@ -673,7 +685,7 @@ const Maincontent = () => {
         />
         <div className={maincontentCSS.topBarContainer}>
           <div className={maincontentCSS.leftBar}>
-            <img src={logo} alt="img" className={maincontentCSS.logo} />
+            <img src={logo} alt='img' className={maincontentCSS.logo} />
             <h5>INNOVUZE SOLUTIONS INC.</h5>
             <h5 id={maincontentCSS.title}>LUNCH BUDDIES</h5>
           </div>
@@ -681,9 +693,9 @@ const Maincontent = () => {
             <label>{headername}</label>
             <Nav className={maincontentCSS.nav}>
               <NavDropdown
-                id="nav-dropdown-dark-example"
-                title=""
-                color="white"
+                id='nav-dropdown-dark-example'
+                title=''
+                color='white'
               >
                 {Cookies.get('role') === 'Admin' ? (
                   <NavDropdown.Item onClick={Admin}>Admin</NavDropdown.Item>
@@ -699,7 +711,7 @@ const Maincontent = () => {
                 <NavDropdown.Item onClick={signOut}>Log Out</NavDropdown.Item>
               </NavDropdown>
             </Nav>
-            <i className="bx bx-cart" onClick={() => showCart(!cart)} />
+            <i className='bx bx-cart' onClick={() => showCart(!cart)} />
           </div>
         </div>
         <div className={maincontentCSS.headerContent}>
@@ -711,8 +723,8 @@ const Maincontent = () => {
               <Modal.Body>
                 <Form>
                   <Form.Group
-                    className="mb-3"
-                    controlId="exampleForm.ControlInput1"
+                    className='mb-3'
+                    controlId='exampleForm.ControlInput1'
                   >
                     <Form.Label>
                       <h3>Email address:</h3>
@@ -721,12 +733,12 @@ const Maincontent = () => {
                     <Form.Label>{Cookies.get('email')}</Form.Label>
                   </Form.Group>
                   <Form.Group
-                    className="mb-3"
-                    controlId="exampleForm.ControlTextarea1"
+                    className='mb-3'
+                    controlId='exampleForm.ControlTextarea1'
                   >
                     <Form.Label>Change Password</Form.Label>
                     <Form.Control
-                      type="password"
+                      type='password'
                       placeholder={Cookies.get('password')}
                       autoFocus
                       onChange={(e) => setnewPassword(e.target.value)}
@@ -735,10 +747,10 @@ const Maincontent = () => {
                 </Form>
               </Modal.Body>
               <Modal.Footer>
-                <Button variant="secondary" onClick={handleCloseuser}>
+                <Button variant='secondary' onClick={handleCloseuser}>
                   Close
                 </Button>
-                <Button variant="primary" onClick={handleUpdatepass}>
+                <Button variant='primary' onClick={handleUpdatepass}>
                   Save Changes
                 </Button>
               </Modal.Footer>
@@ -767,7 +779,7 @@ const Maincontent = () => {
                     <img
                       src={activeMainDish.dish_price_id.dish_id.img_url}
                       className={maincontentCSS.modalHeader}
-                      alt="main-dish"
+                      alt='main-dish'
                     />
                   ) : null}
                 </div>
@@ -786,8 +798,8 @@ const Maincontent = () => {
                       <p>Any specific preferences? Let the supplier know.</p>
                       {activeMainDish ? (
                         <Form.Control
-                          as="textarea"
-                          placeholder="Enter comment..."
+                          as='textarea'
+                          placeholder='Enter comment...'
                           rows={3}
                           value={mainRemark.remarks}
                           onChange={handleMainChange}
@@ -799,13 +811,13 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant="secondary"
+                    variant='secondary'
                     onClick={() => setmodalMainVisible(false)}
                   >
                     Close
                   </Button>
                   <Button
-                    variant="primary"
+                    variant='primary'
                     onClick={handleMainSubmit}
                     disabled={mainOrder.some((c) => c.id === activeMainDish.id)}
                   >
@@ -817,7 +829,7 @@ const Maincontent = () => {
                 <li key={index}>
                   <button
                     onClick={() => handleMainDish(itemMain)}
-                    type="submit"
+                    type='submit'
                     className={maincontentCSS.btn}
                     disabled={itemMain.total_orders === 0}
                   >
@@ -827,7 +839,7 @@ const Maincontent = () => {
                           <img
                             className={maincontentCSS.img_index}
                             src={itemMain.dish_price_id.dish_id.img_url}
-                            alt="dish"
+                            alt='dish'
                           />
                         </div>
                       </picture>
@@ -872,7 +884,7 @@ const Maincontent = () => {
                     <img
                       src={activeSideDish.dish_price_id.dish_id.img_url}
                       className={maincontentCSS.modalHeader}
-                      alt="side-dish"
+                      alt='side-dish'
                     />
                   ) : null}
                 </div>
@@ -893,8 +905,8 @@ const Maincontent = () => {
                     <h5>Special Instructions</h5>
                     <p>Any specific preferences? Let the supplier know.</p>
                     <Form.Control
-                      as="textarea"
-                      placeholder="Enter comment..."
+                      as='textarea'
+                      placeholder='Enter comment...'
                       rows={3}
                       value={sideRemark.remarks}
                       onChange={handleSideChange}
@@ -903,13 +915,13 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant="secondary"
+                    variant='secondary'
                     onClick={() => setModalSideVisible(false)}
                   >
                     Close
                   </Button>
                   <Button
-                    variant="primary"
+                    variant='primary'
                     onClick={handleSideSubmit}
                     disabled={sideOrder.some((c) => c.id === activeSideDish.id)}
                   >
@@ -921,7 +933,7 @@ const Maincontent = () => {
                 <li key={index}>
                   <button
                     onClick={() => handleSideDish(itemSide)}
-                    type="submit"
+                    type='submit'
                     className={maincontentCSS.btn}
                     disabled={itemSide.total_orders === 0}
                   >
@@ -931,7 +943,7 @@ const Maincontent = () => {
                           <img
                             className={maincontentCSS.img_index}
                             src={itemSide.dish_price_id.dish_id.img_url}
-                            alt="side-dish-img"
+                            alt='side-dish-img'
                           />
                         </div>
                       </picture>
@@ -976,7 +988,7 @@ const Maincontent = () => {
                     <img
                       src={activeExtraOrder.dish_price_id.dish_id.img_url}
                       className={maincontentCSS.modalHeader}
-                      alt="extra-order"
+                      alt='extra-order'
                     />
                   ) : null}
                 </div>
@@ -997,22 +1009,23 @@ const Maincontent = () => {
                     <h5>Special Instructions</h5>
                     <p>Any specific preferences? Let the supplier know.</p>
                     <Form.Control
-                      as="textarea"
-                      placeholder="Enter comment..."
+                      as='textarea'
+                      placeholder='Enter comment...'
                       rows={3}
-                      disabled
+                      value={extraRemark.remarks}
+                      onChange={handleExtraChange}
                     />
                   </div>
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant="secondary"
+                    variant='secondary'
                     onClick={() => setModalExtraOrderVisible(false)}
                   >
                     Close
                   </Button>
                   <Button
-                    variant="primary"
+                    variant='primary'
                     onClick={handleExtraOrderSubmit}
                     disabled={extraOrder.some(
                       (c) => c.id === activeExtraOrder.id
@@ -1026,7 +1039,7 @@ const Maincontent = () => {
                 <li key={index}>
                   <button
                     onClick={() => handleExtraOrder(itemExtraOrder)}
-                    type="submit"
+                    type='submit'
                     className={maincontentCSS.btn}
                     disabled={itemExtraOrder.total_orders === 0}
                   >
@@ -1036,7 +1049,7 @@ const Maincontent = () => {
                           <img
                             className={maincontentCSS.img_index}
                             src={itemExtraOrder.dish_price_id.dish_id.img_url}
-                            alt="side-dish-img"
+                            alt='side-dish-img'
                           />
                         </div>
                       </picture>

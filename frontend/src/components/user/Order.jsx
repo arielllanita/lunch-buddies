@@ -86,10 +86,10 @@ const Order = ({
 
   return (
     <div className={show ? 'modalContainer active' : 'modalContainer '}>
-      <div className="modaltopContent">
+      <div className='modaltopContent'>
         <span>Your Cart</span>
         {getOrderedDish.length !== 0 && (
-          <Button type="submit" className="btn" onClick={handleOpenModal}>
+          <Button type='submit' className='btn' onClick={handleOpenModal}>
             Ordered
           </Button>
         )}
@@ -102,22 +102,22 @@ const Order = ({
           <MDBTable>
             <MDBTableHead>
               <tr>
-                <th rowSpan="2" scope="col">
+                <th rowSpan='2' scope='col'>
                   Order
                 </th>
-                <th rowSpan="2" scope="col">
+                <th rowSpan='2' scope='col'>
                   Quantity
                 </th>
-                <th rowSpan="2" scope="col">
+                <th rowSpan='2' scope='col'>
                   Price
                 </th>
-                <th rowSpan="2" scope="col" colSpan="3">
+                <th rowSpan='2' scope='col' colSpan='3'>
                   Remarks
                 </th>
-                <th rowSpan="2" scope="col"></th>
+                <th rowSpan='2' scope='col'></th>
               </tr>
             </MDBTableHead>
-            <MDBTableBody className="tableBody">
+            <MDBTableBody className='tableBody'>
               {getOrderedDish.map((orderedDish, index) => (
                 <tr key={index}>
                   <td>
@@ -125,7 +125,7 @@ const Order = ({
                   </td>
                   <td>{orderedDish.quantity}</td>
                   <td>₱{orderedDish.dish_menu_id.dish_price_id.price}</td>
-                  <td colSpan="3" className="remarks">
+                  <td colSpan='3' className='remarks'>
                     <span>{orderedDish?.mainRemark?.remarks}</span>
                   </td>
                 </tr>
@@ -134,11 +134,11 @@ const Order = ({
           </MDBTable>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={handleCloseModal}>
+          <Button variant='secondary' onClick={handleCloseModal}>
             Close
           </Button>
           <Button
-            variant="danger"
+            variant='danger'
             onClick={() => {
               handleDelete(getOrderedDish.map((d) => d.order_id.id));
             }}
@@ -147,43 +147,43 @@ const Order = ({
           </Button>
         </Modal.Footer>
       </Modal>
-      <div className="modalContent">
+      <div className='modalContent'>
         <hr />
         <MDBTable>
           <MDBTableHead>
             <tr>
-              <th rowSpan="2" scope="col">
+              <th rowSpan='2' scope='col'>
                 Order
               </th>
-              <th rowSpan="2" scope="col">
+              <th rowSpan='2' scope='col'>
                 Quantity
               </th>
-              <th rowSpan="2" scope="col">
+              <th rowSpan='2' scope='col'>
                 Price
               </th>
-              <th rowSpan="2" scope="col" colSpan="3">
+              <th rowSpan='2' scope='col' colSpan='3'>
                 Remarks
               </th>
-              <th rowSpan="2" scope="col"></th>
+              <th rowSpan='2' scope='col'></th>
             </tr>
           </MDBTableHead>
-          <MDBTableBody className="tableBody">
+          <MDBTableBody className='tableBody'>
             {mainOrder.map((mainOrders, index) => (
               <tr key={index}>
                 <td>{mainOrders.dish_price_id.dish_id.dish_name}</td>
                 <td>
                   <Button
-                    variant="success"
-                    size="sm"
+                    variant='success'
+                    size='sm'
                     onClick={() => handleMainDecrement(mainOrders.uniqueId)}
                     disabled={mainOrders.quantity <= 1}
                   >
                     -
                   </Button>
-                  <span className="span">{mainOrders.quantity || 1}</span>
+                  <span className='span'>{mainOrders.quantity || 1}</span>
                   <Button
-                    variant="success"
-                    size="sm"
+                    variant='success'
+                    size='sm'
                     onClick={() => handleMainIncrement(mainOrders.uniqueId)}
                   >
                     +
@@ -196,37 +196,37 @@ const Order = ({
                 ) : (
                   <td>₱{mainOrders.dish_price_id.price}</td>
                 )}
-                <td colSpan="3" className="remarks">
+                <td colSpan='3' className='remarks'>
                   <span>{mainOrders.mainRemark.remarks}</span>
                 </td>
                 <td>
                   <span
-                    className="spanButton"
+                    className='spanButton'
                     onClick={() => deleteTableMainRow(mainOrders.id)}
                   >
-                    <i className="bx bx-trash" />
+                    <i className='bx bx-trash' />
                   </span>
                 </td>
               </tr>
             ))}
           </MDBTableBody>
-          <MDBTableBody className="tableBody">
+          <MDBTableBody className='tableBody'>
             {sideOrder.map((sideOrders, index) => (
               <tr key={index}>
                 <td>{sideOrders.dish_price_id.dish_id.dish_name}</td>
                 <td>
                   <Button
-                    variant="success"
-                    size="sm"
+                    variant='success'
+                    size='sm'
                     onClick={() => handleSideDecrement(sideOrders.uniqueId)}
                     disabled={sideOrders.quantity <= 1}
                   >
                     -
                   </Button>
-                  <span className="span">{sideOrders.quantity || 1}</span>
+                  <span className='span'>{sideOrders.quantity || 1}</span>
                   <Button
-                    variant="success"
-                    size="sm"
+                    variant='success'
+                    size='sm'
                     onClick={() => handleSideIncrement(sideOrders.uniqueId)}
                   >
                     +
@@ -238,10 +238,10 @@ const Order = ({
                 </td>
                 <td>
                   <span
-                    className="spanButton"
+                    className='spanButton'
                     onClick={() => deleteTableSideRow(sideOrders.id)}
                   >
-                    <i className="bx bx-trash" />
+                    <i className='bx bx-trash' />
                   </span>
                 </td>
               </tr>
@@ -253,8 +253,8 @@ const Order = ({
                 <td>{extraOrders.dish_price_id.dish_id.dish_name}</td>
                 <td>
                   <Button
-                    variant="success"
-                    size="sm"
+                    variant='success'
+                    size='sm'
                     onClick={() =>
                       handleExtraOrderDecrement(extraOrders.uniqueId)
                     }
@@ -262,10 +262,10 @@ const Order = ({
                   >
                     -
                   </Button>
-                  <span className="span">{extraOrders.quantity || 1}</span>
+                  <span className='span'>{extraOrders.quantity || 1}</span>
                   <Button
-                    variant="success"
-                    size="sm"
+                    variant='success'
+                    size='sm'
                     onClick={() =>
                       handleExtraOrderIncrement(extraOrders.uniqueId)
                     }
@@ -274,15 +274,15 @@ const Order = ({
                   </Button>
                 </td>
                 <td>₱{extraOrders.dish_price_id.price}</td>
-                <td colSpan="3" className="remarks">
-                  <span></span>
+                <td colSpan='3' className='remarks'>
+                  <span>{extraOrders.extraRemark.remarks}</span>
                 </td>
                 <td>
                   <span
-                    className="spanButton"
+                    className='spanButton'
                     onClick={() => deleteTableExtraOrderRow(extraOrders.id)}
                   >
-                    <i className="bx bx-trash" />
+                    <i className='bx bx-trash' />
                   </span>
                 </td>
               </tr>
@@ -291,7 +291,7 @@ const Order = ({
         
         </MDBTable>
       </div>
-      <div className="freeContent">
+      <div className='freeContent'>
         {(mainOrder.length >= 1 &&
           mainOrder[0].dish_price_id.dish_id.supplier.main_dish_free ===
           true) ||
@@ -301,7 +301,7 @@ const Order = ({
           <h5>Note:</h5>
         ) : null}
       </div>
-      <div className="free">
+      <div className='free'>
         {mainOrder.length >= 1 &&
           mainOrder[0].dish_price_id.dish_id.supplier.main_dish_free === true ? (
           <h5>
@@ -317,17 +317,17 @@ const Order = ({
           </h5>
         ) : null}
       </div>
-      <div className="modalFooter">
-        <div className="leftFooter">
-          <div className="total">
+      <div className='modalFooter'>
+        <div className='leftFooter'>
+          <div className='total'>
             <h5>Total Amount Due: ₱{total}</h5>
           </div>
         </div>
-        <div className="rightFooter">
-          <Button type="submit" className="btn" onClick={HandleOrder}>
+        <div className='rightFooter'>
+          <Button type='submit' className='btn' onClick={HandleOrder}>
             Confirm
           </Button>
-          <span id="ws-id"></span>
+          <span id='ws-id'></span>
         </div>
       </div>
     </div>
