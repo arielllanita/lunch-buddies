@@ -821,6 +821,7 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
+<<<<<<< HEAD
                     variant="secondary"
                     onClick={() => {
                       setmodalMainVisible(false)
@@ -828,6 +829,10 @@ const Maincontent = () => {
                         remarks: ''
                       })
                     }}
+=======
+                    variant='secondary'
+                    onClick={() => setmodalMainVisible(false)}
+>>>>>>> f9e6e48 (fixed the input on extra orders)
                   >
                     Close
                   </Button>
@@ -930,6 +935,7 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
+<<<<<<< HEAD
                     variant="secondary"
                     onClick={() => {
                       setModalSideVisible(false)
@@ -937,6 +943,10 @@ const Maincontent = () => {
                         remarks: ''
                       })
                     }}
+=======
+                    variant='secondary'
+                    onClick={() => setModalSideVisible(false)}
+>>>>>>> f9e6e48 (fixed the input on extra orders)
                   >
                     Close
                   </Button>
@@ -1039,6 +1049,7 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
+<<<<<<< HEAD
                     variant="secondary"
                     onClick={() => {
                       setModalExtraOrderVisible(false)
@@ -1046,6 +1057,10 @@ const Maincontent = () => {
                         remarks: ''
                       })
                     }}
+=======
+                    variant='secondary'
+                    onClick={() => setModalExtraOrderVisible(false)}
+>>>>>>> f9e6e48 (fixed the input on extra orders)
                   >
                     Close
                   </Button>
