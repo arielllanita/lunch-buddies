@@ -376,9 +376,15 @@ const Dashboard = () => {
                           <td className={dashCSS.leftName}>
                             {data.dish_id.dish_name}
                           </td>
-                          <td className={dashCSS.dishType}>
-                            {data.dish_id.dish_type}
-                          </td>
+                          {
+                            data.dish_id.dish_type === 'Extra' ?
+                              (<td className={dashCSS.dishType}>
+                                Extra Order
+                              </td>) :
+                              (<td className={dashCSS.dishType}>
+                                {data.dish_id.dish_type}
+                              </td>)
+                          }
                         </tr>
                       ))}
                     </tbody>
@@ -510,7 +516,7 @@ const Dashboard = () => {
 
                             <td>
                               {inEditMode.status == false &&
-                              inEditMode.rowKey == data.id ? (
+                                inEditMode.rowKey == data.id ? (
                                 <div>
                                   <button
                                     className={dashCSS.doneButton}
