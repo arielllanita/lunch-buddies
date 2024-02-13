@@ -630,10 +630,8 @@ const Maincontent = () => {
               icon: 'warning',
               text: 'One of the dish is sold out please pick again.',
               showConfirmButton: false,
-              timer: 1500,
+              showCloseButton: true
             });
-            await timeout(500);
-            window.location.reload(false);
           }
         }
       }
