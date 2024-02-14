@@ -69,6 +69,26 @@ async def remove_dish(id: str, response: Response):
 @api.post("/")
 async def create_dish(dish_name:str=Form(...),dish_type:str=Form(...),supplier:str=Form(...),file: UploadFile = File(...)):
     try:
+        if not dish_name:
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content = { 'message' : 'Invalid dish name'}
+            )
+        if not dish_type:
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content = { 'message' : 'Invalid dish type' }
+            )
+        if not supplier:
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                message= 'Invalid Supplier'
+            )
+        if not file:
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                message = 'Image File'
+            )
         async with aiofiles.open("./frontend/public/images/"+file.filename, 'wb') as out_file:
             content = await file.read()  
             await out_file.write(content)

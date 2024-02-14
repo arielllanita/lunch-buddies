@@ -2,7 +2,7 @@ from datetime import date
 from unittest import result
 from uuid import UUID
 from fastapi import FastAPI, Response, status, APIRouter
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pony.orm import *
 from base.models.model import db, DishMenu, DishPrice
 from base.schema.dishprice_schema import (
@@ -25,6 +25,11 @@ async def get_all_dish_prices():
 @api.post('/', status_code=status.HTTP_201_CREATED)
 async def create_dish_price(dish_price: DishPriceSchema):
         with db_session:
+            if not dish_price.price:
+                return JSONResponse(
+                    status_code= status.HTTP_400_BAD_REQUEST,
+                    content= {'meesage': 'Invalid dish price'}
+                )
             new_dish_price = DishPrice(price=dish_price.price, is_active=dish_price.is_active, 
                                        dish_id=dish_price.dish_id)
             commit()   # save to db

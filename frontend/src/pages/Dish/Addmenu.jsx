@@ -66,6 +66,7 @@ const Addmenu = () => {
 
   const handleAdd = (e) => {
     var imgformData = new FormData();
+    let dataArry = []
     e.preventDefault();
     return rowsData.map((data, index) => {
       const { dishName, dishType, supplier, price, image, profileImg } = data;
@@ -73,6 +74,70 @@ const Addmenu = () => {
       imgformData.append('dish_type', dishType);
       imgformData.append('supplier', supplier);
       imgformData.append('file', image);
+      dataArry.push(dishName)
+      dataArry.push(dishType)
+      dataArry.push(supplier)
+      dataArry.push(price)
+      dataArry.push(image)
+
+      for (let i = 0; i < dataArry.length; i++){
+        if(dataArry[i] === ''){
+          return Swal.fire({
+                position: 'center',
+                icon: 'error',
+                text: 'Input field is Required. ',
+                showConfirmButton: false,
+                showCloseButton: true,
+                timer: 2000,
+              });
+        }
+      }
+
+      // if(image===''){
+      //   return Swal.fire({
+      //     position: 'center',
+      //     icon: 'error',
+      //     text: 'Image is Required. ',
+      //     showConfirmButton: false,
+      //     timer: 2000,
+      //   });
+      // }
+      // if(dishName===''){
+      //   return Swal.fire({
+      //     position: 'center',
+      //     icon: 'error',
+      //     text: 'Dish name is Required. ',
+      //     showConfirmButton: false,
+      //     timer: 2000,
+      //   });
+      // }
+      // if(dishType===''){
+      //   return Swal.fire({
+      //     position: 'center',
+      //     icon: 'error',
+      //     text: 'Dish type is Required. ',
+      //     showConfirmButton: false,
+      //     timer: 2000,
+      //   });
+      // }
+      // if(supplier===''){
+      //   return Swal.fire({
+      //     position: 'center',
+      //     icon: 'error',
+      //     text: 'Supplier is Required. ',
+      //     showConfirmButton: false,
+      //     timer: 2000,
+      //   });
+      // }
+      // if(price===''){
+      //   return Swal.fire({
+      //     position: 'center',
+      //     icon: 'error',
+      //     text: 'Price is Required. ',
+      //     showConfirmButton: false,
+      //     timer: 2000,
+      //   });
+      // }
       axios
         .post(`${process.env.REACT_APP_API_ENDPOINT}/dish/`, imgformData)
         .then((res) => {
@@ -91,15 +156,15 @@ const Addmenu = () => {
             timer: 1500,
           });
           refreshprice();
-          timeout(500);
-          window.location.reload(false);
+          timeout(2500)
+          window.location.reload(false)
         })
         .catch(function (error) {
           Swal.fire({
             position: 'center',
-            text: 'Image filename is taken.',
-            showConfirmButton: false,
-            timer: 600,
+            text: 'Error on Adding Dish',
+            showConfirmButton: true,
+            timer: 2000,
           });
           console.log(image);
         });
