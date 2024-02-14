@@ -39,6 +39,7 @@ const Maincontent = () => {
   const signOut = () => {
     localStorage.removeItem('temporary');
     localStorage.removeItem('admin');
+    localStorage.removeItem('order_details')
     navigate('/');
     Cookies.remove('email');
     Cookies.remove('firstname');
@@ -867,7 +868,7 @@ const Maincontent = () => {
                             </span>
                           ) : (
                             <span>
-                              Availability: {!itemMain.total_order_quantity ? 0 : itemMain.total_order_quantity}/{itemMain.dish_availability}
+                              Availability: {!itemMain.total_order_quantity ? itemMain.dish_availability : itemMain.dish_availability-itemMain.total_order_quantity}/{itemMain.dish_availability}
                             </span>
                           )}
                         </span>
@@ -971,7 +972,7 @@ const Maincontent = () => {
                             </span>
                           ) : (
                             <span>
-                              Availability: {!itemSide.total_order_quantity ? 0 : itemSide.total_order_quantity}/{itemSide.dish_availability}
+                              Availability: {!itemSide.total_order_quantity ? itemSide.dish_availability : itemSide.dish_availability-itemSide.total_order_quantity}/{itemSide.dish_availability}
                             </span>
                           )}
                         </span>
@@ -1076,7 +1077,7 @@ const Maincontent = () => {
                             </span>
                           ) : (
                             <span>
-                              Availability: {!itemExtraOrder.total_order_quantity ? 0 : itemExtraOrder.total_order_quantity}/{itemExtraOrder.dish_availability}
+                              Availability: {!itemExtraOrder.total_order_quantity ? itemExtraOrder.dish_availability : itemExtraOrder.dish_availability-itemExtraOrder.total_order_quantity}/{itemExtraOrder.dish_availability}
                             </span>
                           )}
                         </span>
