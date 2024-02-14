@@ -628,7 +628,7 @@ const Maincontent = () => {
               position: 'center',
               title: 'Sold Out',
               icon: 'warning',
-              text: 'One of the dish is sold out please pick again.',
+              text: 'One of the dish is sold out or the quantity is greater than availability please pick again.',
               showConfirmButton: false,
               showCloseButton: true
             });
