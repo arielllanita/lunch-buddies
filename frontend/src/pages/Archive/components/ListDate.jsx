@@ -7,7 +7,6 @@ export default function ListDate({value}) {
         if (OpenTable === true) return setOpenTable(false);
         setOpenTable(true);
     }
-
     const Table_Content = (
         <table>
             <thead>
@@ -25,7 +24,7 @@ export default function ListDate({value}) {
                     <td>{value.dish_name}</td>
                     <td>{value.dish_type}</td>
                     <td>{value.quantity}</td>
-                    <td>{value.remarks}</td>
+                    <td>{value.dish_menu_id.dish_price_id.dish_id.supplier.supplier_name}</td>
                 </tr>
             </tbody>
         </table>

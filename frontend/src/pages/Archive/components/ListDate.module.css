@@ -29,6 +29,9 @@
 .Header h5{
     margin: 0;
     color: white;
+    width: 100%;
+    display: flex;
+    margin-left: .5rem;
 }
 
 .Header button {
