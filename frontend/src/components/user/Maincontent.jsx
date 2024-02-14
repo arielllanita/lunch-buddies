@@ -21,6 +21,18 @@ const Maincontent = () => {
   const handleCloseuser = () => setShowuser(false);
   const handleShowuser = () => setShowuser(true);
   const handleUpdatepass = async () => {
+    if(newPassword === undefined || newPassword.length <= 6){
+      Swal.fire({
+        position: 'center',
+        title: 'Invalid Password',
+        icon: 'warning',
+        text: 'Password should more than 6 characters',
+        showConfirmButton: false,
+        showCloseButton: true,
+        timer: 3000,
+      });
+      return
+    }
     axios.put(
       `${process.env.REACT_APP_API_ENDPOINT}/user/${Cookies.get('userid')}`,
       {
@@ -32,7 +44,7 @@ const Maincontent = () => {
         hashed_password: newPassword,
       }
     );
-    await timeout(2000);
+    await timeout(500);
     signOut();
   };
   const navigate = useNavigate();
