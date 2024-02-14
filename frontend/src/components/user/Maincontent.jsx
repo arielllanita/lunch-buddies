@@ -532,7 +532,7 @@ const Maincontent = () => {
             ({ id, quantity, remarks, dish_price_id, dish_availability }) => ({
               dish_menu_id: id,
               quantity: quantity || 1,
-              remarks: remarks.remarks || '',
+              remarks: remarks?.remarks || '',
               order_price: dish_price_id.price,
               dish_availability: dish_availability,
             })
