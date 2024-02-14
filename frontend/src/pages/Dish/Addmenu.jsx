@@ -371,7 +371,7 @@ const Addmenu = () => {
           </div>
           <div className={addCSS.secondContent}>
             <div className={addCSS.AddList_header}>
-              <h3>Dishs List</h3>
+              <h3>Dish Menu</h3>
             </div>
             <div className={addCSS.Addlist_Body}>
               <Table hover>
