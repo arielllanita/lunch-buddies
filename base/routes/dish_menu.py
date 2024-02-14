@@ -28,7 +28,7 @@ async def create_dish_menu(dish_menu: DishMenus, response: Response):
             result = []
 
             for i in dish_menu.items:
-                new_dish = DishMenu(dish_price_id=i.dish_price_id, 
+                new_dish = await DishMenu(dish_price_id=i.dish_price_id, 
                                     dish_availability=i.dish_availability, 
                                     menu_id=dish_menu.menu_id)
                 commit()   # save to db
