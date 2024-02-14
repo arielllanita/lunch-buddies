@@ -25,16 +25,26 @@ def read_root(response: Response):
         return {"message": "Admin Has Been Intialized Already"}
 
 
-@api.post('/')
-async def create_user(user: UserSchema):
+@api.post('/', status_code= status.HTTP_201_CREATED)
+async def create_user(user: UserSchema, response: Response):
     try:
-        with db_session:
+        if len(user.hashed_password) <= 6:
+            response.status_code = status.HTTP_400_BAD_REQUEST
+            return {'message': 'Password should more 6 characters'}
+        if not user.first_name:
+            response.status_code = status.HTTP_400_BAD_REQUEST
+            return {'message': 'First name is required'}
+        if not user.last_name:
+            response.status_code = status.HTTP_400_BAD_REQUEST
+            return {'message': 'Last name is required'}
+        
+        with db_session:                
             new_user = User(first_name=user.first_name, last_name=user.last_name,
                             email=user.email, hashed_password=bcrypt.hash(user.hashed_password), role=user.role)
             commit()    # save to db
 
         result = UserSchema.from_orm(new_user)
-        return {"message": "User Created Successfully","result":result}
+        return {"message": "User Created Successfully!","result":result}
     except TransactionIntegrityError:
         return {"message": "Email Already Taken"}
 
@@ -65,12 +75,16 @@ async def update_user(id: str, user: UserSchema, response: Response):
     try:
         with db_session:
             updated_user = User[id]
+            if len(user.hashed_password) <= 6:
+                response.status_code = status.HTTP_400_BAD_REQUEST
+                return {"message": "Password should more than 6 characters"}
+                
             updated_user.set(first_name=user.first_name, last_name=user.last_name,
                              email=user.email, role=user.role, hashed_password=bcrypt.hash(user.hashed_password))
             commit()
 
         result = UserSchema.from_orm(updated_user)
-        return result
+        return {"message": "User Password Reset Successfully!","result":result}
     except ObjectNotFound:
         response.status_code = status.HTTP_404_NOT_FOUND
         return {"message": f"User {id} not found"}

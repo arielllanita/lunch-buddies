@@ -150,6 +150,12 @@
 
 .errorMessage {
   color: red;
+  margin-bottom: .75rem;
+}
+
+.successMessage {
+  color: rgb(34,187,51);
+  margin-bottom: .75rem;
 }
 
 @media (max-width: 768px) {

@@ -48,9 +48,21 @@ const Usermanagement = () => {
   const handleAdd = async (e) => {
     e.preventDefault();
 
-    return rowsData.map((data, index) => {
+    return rowsData.map(async (data, index) => {
       const { firstname, lastname, emailaddress, password, usertype } = data;
-      if (password !== "") {
+      if (firstname === "" || lastname === "" || emailaddress === ""){
+        setAddStatus('Please fill out all fields')
+        await timeout(3000)
+        setAddStatus("")
+        return
+      }
+      if (password === undefined || password.length <= 6){
+        setAddStatus('Password should more than 6 characters')
+        await timeout(3000)
+        setAddStatus("")
+        return
+      }
+      if (password !== "" && password.length > 6) {
         axios
           .post(url, {
             id: null,
@@ -79,15 +91,21 @@ const Usermanagement = () => {
               window.location.reload(false);
             }
           })
-          .catch(function (error) {
+          .catch(async function (error) {
             if (error.message === "Request failed with status code 422") {
               setAddStatus("Wrong email format");
+              await timeout(2000)
+              setAddStatus("")
             } else {
               setAddStatus("Please fill out all fields");
+              await timeout(2000)
+              setAddStatus("")
             }
           });
       } else {
         setAddStatus("Please fill out all fields");
+        await timeout(3000)
+        setAddStatus("")
       }
     });
   };
@@ -133,7 +151,7 @@ const Usermanagement = () => {
       axios
         .delete(`${process.env.REACT_APP_API_ENDPOINT}/user/${index}/`)
         .then(() => {
-          setStatus("Deleted successfully!!");
+          setStatus("Deleted successfully!");
           refreshuser();
         });
       await timeout(2000);
@@ -169,7 +187,7 @@ const Usermanagement = () => {
    * @param newPassword
    */
 
-  const updateInventory = ({
+  const updateInventory = async ({
     id,
     user_id,
     f_name,
@@ -178,6 +196,12 @@ const Usermanagement = () => {
     _role,
     newPassword,
   }) => {
+    if(newPassword === undefined || newPassword.length <= 6){
+      setStatus('Password should more than 6 characters')
+      await timeout(2000)
+      setStatus("")
+      return
+    }
     fetch(`${process.env.REACT_APP_API_ENDPOINT}/user/${id}`, {
       method: "PUT",
       body: JSON.stringify({
@@ -193,7 +217,10 @@ const Usermanagement = () => {
       },
     })
       .then((response) => response.json())
-      .then((json) => {
+      .then(async(data) => {
+        setStatus(data.message)
+        await timeout(3000)
+        setStatus("")
         onCancel();
       });
   };
@@ -225,9 +252,7 @@ const Usermanagement = () => {
       _role,
       newPassword,
     });
-    setStatus("Password reset Success");
-    await timeout(3000);
-    setStatus("");
+    
   };
 
   const onCancel = () => {
@@ -271,12 +296,14 @@ const Usermanagement = () => {
                 />
               </tbody>
             </table>
-            {addStatus && (
-              <span className={userCSS.errorMessage}>{addStatus}</span>
-            )}
+            {addStatus === "User Created Successfully!" ? (
+              <span className={userCSS.successMessage}>{addStatus}</span>
+            ) : (<span className={userCSS.errorMessage}>{addStatus}</span>)}
           </div>
           <div className={userCSS.secondContent}>
-            {status && <span className={userCSS.errorMessage}>{status}</span>}
+            {status === "Password should more than 6 characters" ? 
+              (<span className={userCSS.errorMessage}>{status}</span>) :
+              (<span className={userCSS.successMessage}>{status}</span>)}
             <Table hover>
               <thead>
                 <tr>
@@ -284,6 +311,9 @@ const Usermanagement = () => {
                   <th>Last Name</th>
                   <th>Email</th>
                   <th>User Type</th>
+                  {inEditMode.status &&  (
+                        <th>User New Password</th>
+                      )}
                 </tr>
               </thead>
               <tbody>
@@ -298,6 +328,7 @@ const Usermanagement = () => {
                         <input
                           value={password}
                           onChange={(event) => setPassword(event.target.value)}
+                          placeholder="Enter New Password"
                         />
                       ) : (
                         ``
