@@ -43,6 +43,7 @@ const Dashboard = () => {
     status: true,
     rowKey: null,
   });
+  const [availabilityIndex, setAvailabilityIndex] = useState(null)
 
   function timeout(delay) {
     return new Promise((res) => setTimeout(res, delay));
@@ -210,7 +211,7 @@ const Dashboard = () => {
 
   const handleEdit = (id, e) => {
     e.preventDefault();
-    setAvailabilityDisabled(false);
+    // setAvailabilityDisabled(false);
     setInEditMode({
       status: false,
       rowKey: id,
@@ -510,7 +511,7 @@ const Dashboard = () => {
                                 onChange={(e) =>
                                   handleOnAvailabilityChange(data.id, e)
                                 }
-                                disabled={availabilityDisabled}
+                                disabled={index === availabilityIndex ? false: availabilityDisabled}
                               />
                             </td>
 
@@ -532,6 +533,7 @@ const Dashboard = () => {
                                     className={dashCSS.closeButton}
                                     onClick={() => {
                                       onCancel();
+                                      setAvailabilityIndex(null)
                                     }}
                                   >
                                     X
@@ -543,6 +545,7 @@ const Dashboard = () => {
                                   disabled={editDisabled}
                                   onClick={(e) => {
                                     handleEdit(data.id, e);
+                                    setAvailabilityIndex(index)
                                   }}
                                 >
                                   <img src={editIcon} alt="Edit" />
