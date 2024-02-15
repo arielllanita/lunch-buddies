@@ -38,7 +38,7 @@ const Addsupp = () => {
             position: 'center',
             text: 'Please fill all forms before submitting.',
             showConfirmButton: false,
-            timer: 600,
+            timer: 1500,
           });
         });
     });
@@ -215,10 +215,27 @@ const Addsupp = () => {
                           className={suppCSS.mainFree}
                           onChange={(evnt) => setMain(evnt.target.value)}
                         >
-                          <input type="radio" maxLength="50" value={true} />
-                          TRUE{' '}
-                          <input type="radio" maxLength="50" value={false} />
-                          FALSE
+                          
+                          <input 
+                            type="radio" 
+                            id='main_true' 
+                            name='main_dish_free' 
+                            maxLength="50" 
+                            value={true} 
+                            defaultChecked={supp.main_dish_free === true} 
+                            />
+                          <label htmlFor='main_true'>
+                            TRUE{' '}
+                          </label>
+                          <input 
+                            type="radio" 
+                            id='main_false' 
+                            name='main_dish_free' 
+                            maxLength="50" value={false} 
+                            defaultChecked={supp.main_dish_free === false} />
+                          <label htmlFor='main_false'>
+                            FALSE{' '}
+                          </label>
                         </div>
                       ) : (
                         `${supp.main_dish_free}`
@@ -230,10 +247,26 @@ const Addsupp = () => {
                           className={suppCSS.sideFree}
                           onChange={(evnt) => setSide(evnt.target.value)}
                         >
-                          <input type="radio" maxLength="50" value={true} />
-                          TRUE{' '}
-                          <input type="radio" maxLength="50" value={false} />
-                          FALSE{' '}
+                          <input 
+                            type="radio" 
+                            id='side_true' 
+                            maxLength="50" 
+                            name='side_dish_free' 
+                            value={true} 
+                            defaultChecked={supp.side_dish_free === true} />
+                          <label htmlFor='side_true'>
+                            TRUE{' '}
+                          </label>
+                          <input 
+                            type="radio" 
+                            id='side_true' 
+                            maxLength="50" 
+                            name='side_dish_free' 
+                            value={false} 
+                            defaultChecked={supp.side_dish_free === false} />
+                          <label htmlFor='side_true'>
+                            FALSE{' '}
+                          </label>
                         </div>
                       ) : (
                         `${supp.side_dish_free}`
