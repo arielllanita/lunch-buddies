@@ -288,14 +288,16 @@ const Addmenu = () => {
   const updateInventory = ({ id, dish_id, newUnitPrice }) => {
     fetch(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/${id}`, {
       method: 'PUT',
+      headers: {
+        'Content-type': 'application/json',
+      },
       body: JSON.stringify({
+        id: null,
         price: newUnitPrice,
         is_active: true,
         dish_id: dish_id,
       }),
-      AddDish_headers: {
-        'Content-type': 'application/json; charset=UTF-8',
-      },
+      
     })
       .then((response) => response.json())
       .then((json) => {
