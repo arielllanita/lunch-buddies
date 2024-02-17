@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import FastAPI, Response, status, APIRouter
 from fastapi.responses import HTMLResponse
 from pony.orm import *
-from base.models.model import db, DishMenu, DishPrice, Menu, OrderDetails
+from base.models.model import db, DishMenu, DishPrice, Menu, OrderDetails, OrderedDish
 from base.schema.menuschema import (
     DishAvailability,
     DishPriceOnly,
@@ -15,6 +15,7 @@ from base.schema.menuschema import (
     DishAvailabilityOnly
 )
 from base.schema.dishprice_schema import DishPriceDetails
+from base.schema.orderschema import OrderedDishDetails
 
 
 api = APIRouter(tags=['dish_menu'])
@@ -102,29 +103,65 @@ async def get_dish_menu_by_date(date: date, response: Response):
 
 @api.get('/{date}/side_dish', status_code=status.HTTP_200_OK)
 async def get_all_dish_menus_by_date_side_dish(date: date):
+    side_dish_arry = []
     with db_session:
         dish_menu_from_db = DishMenu.select()
         
         result = [DishMenuDetails.from_orm(data) for data in dish_menu_from_db if data.menu_id.date == date and data.dish_price_id.dish_id.dish_type == 'Side Dish']
-    return result
+        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date == date)
+        ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db]
+        side_menu = result.copy()
+        for data in side_menu:
+            convert_data = data.dict() #convert object
+            total_orders = 0
+            for d in ordered_dish:
+                if convert_data['id'] == d.dish_menu_id.id:
+                    total_orders += d.quantity
+            convert_data.update({"total_orders": total_orders})
+            side_dish_arry.append(convert_data)  
+    return side_dish_arry
 
 
 @api.get('/{date}/main_dish', status_code=status.HTTP_200_OK)
 async def get_all_dish_menus_by_date_main_dish(date: date):
+    main_dish_arry = []
     with db_session:
         dish_menu_from_db = DishMenu.select()
-       
+
         result = [DishMenuDetails.from_orm(data) for data in dish_menu_from_db if data.menu_id.date == date and data.dish_price_id.dish_id.dish_type == 'Main Dish']
-    return result
+        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date == date)
+        ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db]
+        main_menu = result.copy()
+        for data in main_menu:
+            convert_data = data.dict() #convert object
+            total_orders = 0
+            for d in ordered_dish:
+                if convert_data['id'] == d.dish_menu_id.id:
+                    total_orders += d.quantity 
+            convert_data.update({"total_orders": total_orders})
+            main_dish_arry.append(convert_data)
+    return main_dish_arry
 
 
 @api.get('/{date}/extra', status_code=status.HTTP_200_OK)
 async def get_all_dish_menus_by_date_extra(date: date):
+    extra_dish_arry = []
     with db_session:
         dish_menu_from_db = DishMenu.select()
         
         result = [DishMenuDetails.from_orm(data) for data in dish_menu_from_db if data.menu_id.date == date and data.dish_price_id.dish_id.dish_type == 'Extra']
-    return result
+        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date == date)
+        ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db]
+        extra_menu = result.copy()
+        for data in extra_menu:
+            convert_data = data.dict() #convert object
+            total_orders = 0
+            for d in ordered_dish:
+                if convert_data['id'] == d.dish_menu_id.id:
+                    total_orders += d.quantity 
+            convert_data.update({"total_orders": total_orders})
+            extra_dish_arry.append(convert_data)
+    return extra_dish_arry
 
 
 @api.get('/supplier/{id}/', status_code=status.HTTP_200_OK)

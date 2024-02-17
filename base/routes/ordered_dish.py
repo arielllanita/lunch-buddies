@@ -14,6 +14,7 @@ from pony.orm import *
 from uuid import UUID
 from datetime import date
 from datetime import datetime as current_date
+import json
 
 
 api = APIRouter(tags=['ordered_dish'])
@@ -23,11 +24,14 @@ api = APIRouter(tags=['ordered_dish'])
 async def create_multiple_order(ordered_dish: OrderedDishes, response:Response):
     with db_session:
         result = []
-        order_details_from_db = OrderDetailsModel.select()
         for data in ordered_dish.items:
+            total_orders = 0
             updated_dish_menu = DishMenu[UUID(data.dish_menu_id)]
-            order_details = [SaveOrderDetails.from_orm(d) for d in order_details_from_db if d.dish_menu_id.id == UUID(data.dish_menu_id)]
-            if updated_dish_menu.dish_availability - order_details[0].total_order_quantity >= data.quantity:
+            ordered_dish_from_db = OrderedDish.select(lambda d: d.dish_menu_id.id == UUID(data.dish_menu_id))
+            ordered = [OrderedDishDetails.from_orm(d) for d in ordered_dish_from_db]
+            for d in ordered:
+                total_orders += d.quantity
+            if updated_dish_menu.dish_availability - total_orders >= data.quantity:
                 new_order = OrderedDish(order_id= ordered_dish.order_id, dish_menu_id= data.dish_menu_id, quantity= data.quantity, remarks= data.remarks, order_price= data.order_price)
                 result.append(str(new_order.id))
             else:
@@ -61,8 +65,8 @@ async def create_multiple_order(ordered_dish: OrderedDishes, response:Response):
 @api.get('/{date}', status_code=status.HTTP_200_OK)
 async def get_all_user_orders_by_date(date: date):
     with db_session:
-        ordered_dish_from_db = OrderedDish.select()
-        result = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if data.order_id.order_date == date]
+        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date == date)
+        result = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db]
 
         if (len(result) > 0):
             return result

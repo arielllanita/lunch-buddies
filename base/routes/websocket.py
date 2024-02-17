@@ -49,29 +49,11 @@ async def websocket_endpoint(websocket: WebSocket, response: Response):
             list_message = []
             with db_session:
                 for i,o in zip(listid,listdata):
-                    numorders=int(o)
-                    update = None
-                    avail=DishMenu.select(lambda d: d.dish_availability)
-                    filtered=avail.filter(lambda dm: dm.id == UUID(i))
-                    result=[DishOrderavailability.from_orm(e) for e in filtered]
-                    finalavail=result[0].dish_availability
-                    order_details = fetch_order_details()              
-                    for d in order_details:
-                        id = d.id
-                        update_order_details = OrderDetails[id]
-                        if d.dish_menu_id.id == UUID(i):
-                            update = d.total_order_quantity + numorders
-                            if finalavail < update:
-                                response.status_code = status.HTTP_400_BAD_REQUEST
-                                return {'message': 'The dish is currently unavailable'}
-                            update_order_details.set(
-                                total_order_quantity = update,
-                                )
-                            commit()
+                    
                     message = {
                         'action': 'update_order_details',
                         'dish_menu_id': i,
-                        'total_order_quantity': str(update)
+                        'total_orders': str(o)
                         }
                     list_message.append(message)
                 await manager.broadcast(json.dumps(list_message))
