@@ -67,3 +67,9 @@ class DishAvailabilityOnly(BaseModel):
     
     class Config: 
         orm_mode = True
+
+class DishMenuDetailsWithQuantity(DishMenuDetails):
+    quantity: int
+    
+    class Config: 
+        orm_mode = True     
