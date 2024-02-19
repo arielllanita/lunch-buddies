@@ -39,7 +39,9 @@ const Maincontent = () => {
   const signOut = () => {
     localStorage.removeItem('temporary');
     localStorage.removeItem('admin');
-    localStorage.removeItem('order_details')
+    localStorage.removeItem('main_dish')
+    localStorage.removeItem('side_dish')
+    localStorage.removeItem('extra_order_dish')
     navigate('/');
     Cookies.remove('email');
     Cookies.remove('firstname');
