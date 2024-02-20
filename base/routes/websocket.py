@@ -31,11 +31,6 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
-def fetch_order_details():
-    order_details_from_db = OrderDetails.select()
-    order_details = [SaveOrderDetails.from_orm(d) for d in order_details_from_db]
-    return order_details
-
 
 @api.websocket("/avail/")
 async def websocket_endpoint(websocket: WebSocket, response: Response):
@@ -57,9 +52,6 @@ async def websocket_endpoint(websocket: WebSocket, response: Response):
                         }
                     list_message.append(message)
                 await manager.broadcast(json.dumps(list_message))
-                    # update=finalavail-numorders
-                    # updated_dish_menu = DishMenu[i]
-                    # updated_dish_menu.set(dish_availability=update)
 
     except WebSocketDisconnect:
         manager.disconnect(websocket)

@@ -5,7 +5,6 @@ import Swal from 'sweetalert2';
 import axios from 'axios';
 
 import './Order.css';
-// import { MDBTableFoot } from 'mdbreact';
 
 const Order = ({
   show,
@@ -289,54 +288,7 @@ const Order = ({
               </tr>
             ))}
           </MDBTableBody>
-          {/* <MDBTableFoot>
-            {rice.map((extraRice, index) => {
-              if (extraRice.dish_price_id.dish_id.dish_type === 'Extra') {
-                return (
-                  <tr className="table-primary" key={index}>
-                    <td>{extraRice.dish_price_id.dish_id.dish_name}</td>
-                    <td>
-                      <Button
-                        variant="success"
-                        size="sm"
-                        onClick={() => handleRiceDecrement(extraRice.id)}
-                        disabled={extraRice.quantity <= 0}
-                      >
-                        -
-                      </Button>
-                      <span className="span">{extraRice.quantity || 1}</span>
-                      <Button
-                        variant="success"
-                        size="sm"
-                        onClick={() => handleRiceIncrement(extraRice.id)}
-                        disabled={
-                          extraRice.quantity === extraRice.dish_availability
-                        }
-                      >
-                        +
-                      </Button>
-                    </td>
-                    <td>
-                      {extraRice.quantity == null || extraRice.quantity <= 1 ? (
-                        <span>Free</span>
-                      ) : (
-                        <span>₱{extraRice.dish_price_id.price}</span>
-                      )}
-                    </td>
-                    <td colSpan="4">
-                      {extraRice.dish_availability === 0 ? (
-                        <span className="notAvailable">Not Available</span>
-                      ) : (
-                        <span>Availability: {extraRice.dish_availability}</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              } else {
-                return false;
-              }
-            })}
-          </MDBTableFoot> */}
+        
         </MDBTable>
       </div>
       <div className="freeContent">
