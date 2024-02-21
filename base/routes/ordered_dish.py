@@ -168,7 +168,7 @@ async def summary_report_for_free_orders(date: date):
                     if dish_type == "Main Dish":
                         main.append(price)
                     if d.dish_menu_id.dish_price_id.dish_id.dish_name == "Rice":
-                        side.append(price)
+                        extra.append(price)
                 elif main_free == True and side_free == False:
                     if dish_type == "Main Dish":
                         main.append(price)
