@@ -1,46 +1,46 @@
-import { React, useState, useEffect, useCallback } from 'react';
-import { Button, Modal, Form } from 'react-bootstrap';
-import { Nav, NavDropdown } from 'react-bootstrap';
-import axios from 'axios';
-import Cookies from 'js-cookie';
-import maincontentCSS from './Maincontent.module.css';
-import logo from '../../images/logo.png';
-import Order from './Order';
-import { useNavigate } from 'react-router-dom';
-import { setAdmin } from '../auth/RequireAuth';
-import { v4 as uuidv4 } from 'uuid';
-import Swal from 'sweetalert2';
-import Layout from '../Layout';
+import { React, useState, useEffect, useCallback } from "react";
+import { Button, Modal, Form } from "react-bootstrap";
+import { Nav, NavDropdown } from "react-bootstrap";
+import axios from "axios";
+import Cookies from "js-cookie";
+import maincontentCSS from "./Maincontent.module.css";
+import logo from "../../images/logo.png";
+import Order from "./Order";
+import { useNavigate } from "react-router-dom";
+import { setAdmin } from "../auth/RequireAuth";
+import { v4 as uuidv4 } from "uuid";
+import Swal from "sweetalert2";
+import Layout from "../Layout";
 
 const Maincontent = () => {
   const [cart, showCart] = useState(false);
-  const [fname, setFname] = useState(Cookies.get('firstname'));
-  const [lname, setLname] = useState(Cookies.get('lastname'));
+  const [fname, setFname] = useState(Cookies.get("firstname"));
+  const [lname, setLname] = useState(Cookies.get("lastname"));
   const [showuser, setShowuser] = useState(false);
-  const [newPassword, setnewPassword] = useState('');
+  const [newPassword, setnewPassword] = useState("");
   const handleCloseuser = () => setShowuser(false);
   const handleShowuser = () => setShowuser(true);
   const handleUpdatepass = async () => {
-    if(newPassword === undefined || newPassword.length <= 6){
+    if (newPassword === undefined || newPassword.length <= 6) {
       Swal.fire({
-        position: 'center',
-        title: 'Invalid Password',
-        icon: 'warning',
-        text: 'Password should more than 6 characters',
+        position: "center",
+        title: "Invalid Password",
+        icon: "warning",
+        text: "Password should more than 6 characters",
         showConfirmButton: false,
         showCloseButton: true,
         timer: 3000,
       });
-      return
+      return;
     }
     axios.put(
-      `${process.env.REACT_APP_API_ENDPOINT}/user/${Cookies.get('userid')}`,
+      `${process.env.REACT_APP_API_ENDPOINT}/user/${Cookies.get("userid")}`,
       {
         id: null,
-        first_name: Cookies.get('firstname'),
-        last_name: Cookies.get('lastname'),
-        email: Cookies.get('email'),
-        role: Cookies.get('role'),
+        first_name: Cookies.get("firstname"),
+        last_name: Cookies.get("lastname"),
+        email: Cookies.get("email"),
+        role: Cookies.get("role"),
         hashed_password: newPassword,
       }
     );
@@ -49,37 +49,37 @@ const Maincontent = () => {
   };
   const navigate = useNavigate();
   const signOut = () => {
-    localStorage.removeItem('temporary');
-    localStorage.removeItem('admin');
-    localStorage.removeItem('main_dish')
-    localStorage.removeItem('side_dish')
-    localStorage.removeItem('extra_order_dish')
-    navigate('/');
-    Cookies.remove('email');
-    Cookies.remove('firstname');
-    Cookies.remove('role');
-    Cookies.remove('lastname');
-    Cookies.remove('token');
-    Cookies.remove('userid');
+    localStorage.removeItem("temporary");
+    localStorage.removeItem("admin");
+    localStorage.removeItem("main_dish");
+    localStorage.removeItem("side_dish");
+    localStorage.removeItem("extra_order_dish");
+    navigate("/");
+    Cookies.remove("email");
+    Cookies.remove("firstname");
+    Cookies.remove("role");
+    Cookies.remove("lastname");
+    Cookies.remove("token");
+    Cookies.remove("userid");
   };
 
   const Admin = () => {
-    navigate('/admin/dashboard');
+    navigate("/admin/dashboard");
   };
 
   const today = new Date();
   const month = today.getMonth() + 1;
   const dateToday =
     today.getFullYear() +
-    '-' +
-    ('0' + month).slice(-2) +
-    '-' +
-    ('0' + today.getDate()).slice(-2);
+    "-" +
+    ("0" + month).slice(-2) +
+    "-" +
+    ("0" + today.getDate()).slice(-2);
 
   const [mainDishData, setMainDishData] = useState([]);
   const [sideDishData, setSideDishData] = useState([]);
   const [extraOrderData, setExtraOrderData] = useState([]);
-  const [headername, setHeadername] = useState('None');
+  const [headername, setHeadername] = useState("None");
   const [exist, setExist] = useState([]);
   const [quantity, setQuantity] = useState(1);
   const [total, setTotal] = useState(0);
@@ -87,13 +87,13 @@ const Maincontent = () => {
   const [sideOrder, setSideOrder] = useState([]);
   const [extraOrder, setExtraOrder] = useState([]);
   const [mainRemark, setMainRemark] = useState({
-    remarks: '',
+    remarks: "",
   });
   const [sideRemark, setSideRemark] = useState({
-    remarks: '',
+    remarks: "",
   });
   const [extraRemark, setExtraRemark] = useState({
-    remarks: '',
+    remarks: "",
   });
 
   const [activeMainDish, setActiveMainDish] = useState(null);
@@ -104,9 +104,9 @@ const Maincontent = () => {
   const [modalExtraOrderVisible, setModalExtraOrderVisible] = useState(false);
   const [totalPrice, setTotalPrice] = useState(0.0);
   const [getOrderedDish, setGetOrderedDish] = useState([]);
-  const [ws, setWs] = useState(null)
-  const [orderDetails, setOrderDetails] = useState([])
-  const [demo, setDemo] = useState([])
+  const [ws, setWs] = useState(null);
+  const [orderDetails, setOrderDetails] = useState([]);
+  const [demo, setDemo] = useState([]);
 
   function timeout(delay) {
     return new Promise((res) => setTimeout(res, delay));
@@ -120,64 +120,74 @@ const Maincontent = () => {
     );
 
     ws.onmessage = (e) => {
-      const data = JSON.parse(e.data)
-      setOrderDetails([...orderDetails, ...data])
-    }
+      const data = JSON.parse(e.data);
+      setOrderDetails([...orderDetails, ...data]);
+    };
 
-    setWs(ws)
-
-  }, [orderDetails])
+    setWs(ws);
+  }, [orderDetails]);
 
   //checking if there's a data in webscocket
   useEffect(() => {
-    const mainDishArry = []
-    const sideDishArry = []
-    const extraOrderArry = []
-    const mainInLcalStrage = JSON.parse(localStorage.getItem('main_dish'))
-    const sideInLcalStrage = JSON.parse(localStorage.getItem('side_dish'))
-    const extraOrderInLcalStrge = JSON.parse(localStorage.getItem('extra_order_dish'))
-    
+    const mainDishArry = [];
+    const sideDishArry = [];
+    const extraOrderArry = [];
+    const mainInLcalStrage = JSON.parse(localStorage.getItem("main_dish"));
+    const sideInLcalStrage = JSON.parse(localStorage.getItem("side_dish"));
+    const extraOrderInLcalStrge = JSON.parse(
+      localStorage.getItem("extra_order_dish")
+    );
+
+    if (mainInLcalStrage === null) {
+      return;
+    }
+    if (sideInLcalStrage === null) {
+      return;
+    }
+    if (extraOrderInLcalStrge === null) {
+      return;
+    }
     if (mainInLcalStrage.length > 0 && orderDetails.length > 0) {
-      mainInLcalStrage.map(mainDish => {
-        const newObj = {...mainDish }
-        orderDetails.filter(data => {
+      mainInLcalStrage.map((mainDish) => {
+        const newObj = { ...mainDish };
+        orderDetails.filter((data) => {
           if (data.dish_menu_id === mainDish.id) {
-            newObj['total_orders'] = data && newObj.total_orders - parseInt(data.total_orders)
+            newObj["total_orders"] =
+              data && newObj.total_orders - parseInt(data.total_orders);
           }
-        })
-        mainDishArry.push(newObj)
-      })
-      setMainDishData(mainDishArry)
-    }    
+        });
+        mainDishArry.push(newObj);
+      });
+      setMainDishData(mainDishArry);
+    }
     if (sideInLcalStrage.length > 0 && orderDetails.length > 0) {
       sideInLcalStrage.map((sideDish) => {
-        const newObj = {...sideDish }
-        orderDetails.filter(data => {
+        const newObj = { ...sideDish };
+        orderDetails.filter((data) => {
           if (data.dish_menu_id === sideDish.id) {
-            newObj['total_orders'] = data && newObj.total_orders - parseInt(data.total_orders)
+            newObj["total_orders"] =
+              data && newObj.total_orders - parseInt(data.total_orders);
           }
-        })
-        sideDishArry.push(newObj)
-      })
-      setSideDishData(sideDishArry)
+        });
+        sideDishArry.push(newObj);
+      });
+      setSideDishData(sideDishArry);
     }
 
     if (extraOrderInLcalStrge.length > 0 && orderDetails.length > 0) {
       extraOrderInLcalStrge.map((extraOrder) => {
-        const newObj = { ...extraOrder }
-        orderDetails.filter(data => {
+        const newObj = { ...extraOrder };
+        orderDetails.filter((data) => {
           if (data.dish_menu_id === extraOrder.id) {
-            newObj['total_orders'] = data && newObj.total_orders - parseInt(data.total_orders)
+            newObj["total_orders"] =
+              data && newObj.total_orders - parseInt(data.total_orders);
           }
-        })
-        extraOrderArry.push(newObj)
-      })
-      setExtraOrderData(extraOrderArry)
+        });
+        extraOrderArry.push(newObj);
+      });
+      setExtraOrderData(extraOrderArry);
     }
-
-
-  }, [orderDetails])
-
+  }, [orderDetails]);
 
   // getting the ordered dish by userId
   useEffect(() => {
@@ -185,7 +195,7 @@ const Maincontent = () => {
       let result = [];
       const { data: order } = await axios.get(
         `${process.env.REACT_APP_API_ENDPOINT}/ordered_dish/${Cookies.get(
-          'userid'
+          "userid"
         )}/${dateToday}/user_order`
       );
       for (let i = 0; i < order.length; i++) {
@@ -197,64 +207,69 @@ const Maincontent = () => {
     fetchOrderedDishByUser();
   }, [dateToday]);
 
-
   //mainDish
   const refreshmain = async () => {
-    const mainDishArry = []
+    const mainDishArry = [];
     await axios
       .get(
         `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/${dateToday}/main_dish`
       )
       .then((res) => {
-        const mainDishData = res.data
-        mainDishData.map((mainDish => {
-          const newObj = {...mainDish}
-          newObj['total_orders'] = mainDish.dish_availability - mainDish.total_orders
-          mainDishArry.push(newObj)
-        }))
-        localStorage.setItem('main_dish', JSON.stringify(mainDishArry))
+        const mainDishData = res.data;
+        mainDishData.map((mainDish) => {
+          const newObj = { ...mainDish };
+          newObj["total_orders"] =
+            mainDish.dish_availability - mainDish.total_orders;
+          mainDishArry.push(newObj);
+        });
+        localStorage.setItem("main_dish", JSON.stringify(mainDishArry));
         setMainDishData(mainDishArry);
         if (fname === undefined) {
           signOut();
-        } else if (fname === 'None') {
+        } else if (fname === "None") {
           signOut();
         } else {
-          setHeadername(lname + ', ' + fname);
+          setHeadername(lname + ", " + fname);
         }
       });
   };
   //sideDish
   function refreshside() {
-    const sideDishArry = []
+    const sideDishArry = [];
     axios
       .get(
         `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/${dateToday}/side_dish`
       )
       .then((res) => {
-        const sideDishData = res.data
-        sideDishData.map((sideDish)=>{
-          const newObj = {...sideDish}
-          newObj['total_orders'] = sideDish.dish_availability - sideDish.total_orders
-          sideDishArry.push(newObj)
-        })
-        localStorage.setItem('side_dish', JSON.stringify(sideDishArry))
-        setSideDishData(sideDishArry)
+        const sideDishData = res.data;
+        sideDishData.map((sideDish) => {
+          const newObj = { ...sideDish };
+          newObj["total_orders"] =
+            sideDish.dish_availability - sideDish.total_orders;
+          sideDishArry.push(newObj);
+        });
+        localStorage.setItem("side_dish", JSON.stringify(sideDishArry));
+        setSideDishData(sideDishArry);
       });
   }
   //extra order
   function refreshextra() {
-    const extraOrderArry = []
+    const extraOrderArry = [];
     axios
       .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/${dateToday}/extra`)
       .then((res) => {
-        const extraOrder = res.data
-        extraOrder.map((extraDish)=> {
-          const newObj = {...extraDish}
-          newObj['total_orders'] = extraDish.dish_availability - extraDish.total_orders
-          extraOrderArry.push(newObj)
-        })
-        localStorage.setItem('extra_order_dish', JSON.stringify(extraOrderArry))
-        setExtraOrderData(extraOrderArry)
+        const extraOrder = res.data;
+        extraOrder.map((extraDish) => {
+          const newObj = { ...extraDish };
+          newObj["total_orders"] =
+            extraDish.dish_availability - extraDish.total_orders;
+          extraOrderArry.push(newObj);
+        });
+        localStorage.setItem(
+          "extra_order_dish",
+          JSON.stringify(extraOrderArry)
+        );
+        setExtraOrderData(extraOrderArry);
       });
   }
 
@@ -335,7 +350,7 @@ const Maincontent = () => {
       free: free === -1 ? 1 : 0,
     };
     setMainOrder([...mainOrder, result]);
-    setMainRemark('');
+    setMainRemark("");
     setmodalMainVisible(false);
   };
 
@@ -359,7 +374,7 @@ const Maincontent = () => {
     };
 
     setSideOrder([...sideOrder, result]);
-    setSideRemark('');
+    setSideRemark("");
     setModalSideVisible(false);
   };
 
@@ -382,7 +397,7 @@ const Maincontent = () => {
 
     setExtraOrder([...extraOrder, result]);
     setExtraRemark({
-      remarks: '',
+      remarks: "",
     });
     setModalExtraOrderVisible(false);
   };
@@ -492,30 +507,30 @@ const Maincontent = () => {
   // Post Final Order
   const HandleOrder = async () => {
     // const orderDetails = JSON.parse(localStorage.getItem('order_details'))
-    const orders = [...mainDishData, ...sideDishData, ...extraOrderData]
+    const orders = [...mainDishData, ...sideDishData, ...extraOrderData];
     const extra = extraOrder.filter(
-      (c) => c.dish_price_id.dish_id.dish_type === 'Extra'
+      (c) => c.dish_price_id.dish_id.dish_type === "Extra"
     );
     const mustOrder = [...mainOrder, ...sideOrder];
     const newOrder = [...mainOrder, ...sideOrder, ...extra];
     const orderData = [newOrder, dateToday];
 
     Swal.fire({
-      title: 'Continue?',
-      text: '',
-      icon: 'warning',
+      title: "Continue?",
+      text: "",
+      icon: "warning",
       html: "<span style='color:red; font-size:16px; font-weight:bold'>**NO CANCELLATION OF ORDER ONCE CONFIRMED.**</span>",
       showCancelButton: true,
-      confirmButtonColor: '#76BA1B',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Confirm',
+      confirmButtonColor: "#76BA1B",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Confirm",
     }).then(async (result) => {
       if (result.isConfirmed) {
         if (mustOrder.length === 0) {
           Swal.fire({
-            position: 'center',
-            icon: 'warning',
-            text: 'Please select main/side dish.',
+            position: "center",
+            icon: "warning",
+            text: "Please select main/side dish.",
             showConfirmButton: false,
             timer: 1000,
           });
@@ -544,7 +559,7 @@ const Maincontent = () => {
             ({ id, quantity, remarks, dish_price_id, dish_availability }) => ({
               dish_menu_id: id,
               quantity: quantity || 1,
-              remarks: remarks?.remarks || '',
+              remarks: remarks?.remarks || "",
               order_price: dish_price_id.price,
               dish_availability: dish_availability,
             })
@@ -553,9 +568,9 @@ const Maincontent = () => {
           for (var i = 0; i < items.length; i++) {
             for (var j = 0; j < orders.length; j++) {
               if (items[i].dish_menu_id === orders[j].id) {
-                const updateTotalQuantity = orders[j].total_orders
+                const updateTotalQuantity = orders[j].total_orders;
                 if (updateTotalQuantity < items[i].quantity) {
-                  results.push(items[i])
+                  results.push(items[i]);
                 }
               }
             }
@@ -565,42 +580,42 @@ const Maincontent = () => {
               .post(`${process.env.REACT_APP_API_ENDPOINT}/order/`, {
                 id: null,
                 order_date: dateToday,
-                user_id: Cookies.get('userid'),
+                user_id: Cookies.get("userid"),
               })
               .catch(function (error) {
                 if (
-                  (error.message === 'Request failed with status code 400') &
+                  (error.message === "Request failed with status code 400") &
                   (error.response.data.message ===
-                    'User already exist on that order date')
+                    "User already exist on that order date")
                 ) {
                   Swal.fire({
-                    position: 'center',
-                    icon: 'warning',
-                    text: 'You can only order once per day.',
+                    position: "center",
+                    icon: "warning",
+                    text: "You can only order once per day.",
                     showConfirmButton: false,
                     timer: 1000,
                   });
                 }
                 if (
-                  (error.message === 'Request failed with status code 400') &
+                  (error.message === "Request failed with status code 400") &
                   (error.response.data.message === "It's not time to order yet")
                 ) {
                   Swal.fire({
-                    position: 'center',
-                    icon: 'warning',
+                    position: "center",
+                    icon: "warning",
                     text: "It's not time to order yet!",
                     showConfirmButton: false,
                     timer: 1000,
                   });
                 }
                 if (
-                  (error.message === 'Request failed with status code 400') &
-                  (error.response.data.message === 'Order time is already Over')
+                  (error.message === "Request failed with status code 400") &
+                  (error.response.data.message === "Order time is already Over")
                 ) {
                   Swal.fire({
-                    position: 'center',
-                    icon: 'warning',
-                    text: 'Order time is already Over!',
+                    position: "center",
+                    icon: "warning",
+                    text: "Order time is already Over!",
                     showConfirmButton: false,
                     timer: 1000,
                   });
@@ -613,12 +628,12 @@ const Maincontent = () => {
                 order_id: finalOrderData.id,
                 items,
               }
-            )
+            );
             Swal.fire({
-              position: 'center',
-              title: 'Ordered',
-              text: 'Submitted successfully.',
-              icon: 'success',
+              position: "center",
+              title: "Ordered",
+              text: "Submitted successfully.",
+              icon: "success",
               showConfirmButton: false,
               timer: 1500,
             });
@@ -633,16 +648,16 @@ const Maincontent = () => {
             // refreshmain();
             // refreshside();
             // refreshextra();
-            window.location.reload()
+            window.location.reload();
           } else {
             // results = [];
             Swal.fire({
-              position: 'center',
-              title: 'Sold Out',
-              icon: 'warning',
-              text: 'One of the dish is sold out or the quantity is greater than availability please pick again.',
+              position: "center",
+              title: "Sold Out",
+              icon: "warning",
+              text: "One of the dish is sold out or the quantity is greater than availability please pick again.",
               showConfirmButton: false,
-              showCloseButton: true
+              showCloseButton: true,
             });
           }
         }
@@ -672,7 +687,7 @@ const Maincontent = () => {
   };
 
   return (
-    <Layout title={'Homepage - Innovuze Lunch Buddies'}>
+    <Layout title={"Homepage - Innovuze Lunch Buddies"}>
       <div className={maincontentCSS.mainContent}>
         <Order
           show={cart}
@@ -707,7 +722,7 @@ const Maincontent = () => {
                 title=''
                 color='white'
               >
-                {Cookies.get('role') === 'Admin' ? (
+                {Cookies.get("role") === "Admin" ? (
                   <NavDropdown.Item onClick={Admin}>Admin</NavDropdown.Item>
                 ) : null}
                 <NavDropdown.Item
@@ -740,7 +755,7 @@ const Maincontent = () => {
                       <h3>Email address:</h3>
                     </Form.Label>
                     <br></br>
-                    <Form.Label>{Cookies.get('email')}</Form.Label>
+                    <Form.Label>{Cookies.get("email")}</Form.Label>
                   </Form.Group>
                   <Form.Group
                     className='mb-3'
@@ -749,7 +764,7 @@ const Maincontent = () => {
                     <Form.Label>Change Password</Form.Label>
                     <Form.Control
                       type='password'
-                      placeholder={Cookies.get('password')}
+                      placeholder={Cookies.get("password")}
                       autoFocus
                       onChange={(e) => setnewPassword(e.target.value)}
                     />
@@ -821,12 +836,12 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant="secondary"
+                    variant='secondary'
                     onClick={() => {
-                      setmodalMainVisible(false)
+                      setmodalMainVisible(false);
                       setMainRemark({
-                        remarks: ''
-                      })
+                        remarks: "",
+                      });
                     }}
                   >
                     Close
@@ -869,7 +884,8 @@ const Maincontent = () => {
                             </span>
                           ) : (
                             <span>
-                              Availability: {itemMain.total_orders}/{itemMain.dish_availability}
+                              Availability: {itemMain.total_orders}/
+                              {itemMain.dish_availability}
                             </span>
                           )}
                         </span>
@@ -930,12 +946,12 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant="secondary"
+                    variant='secondary'
                     onClick={() => {
-                      setModalSideVisible(false)
+                      setModalSideVisible(false);
                       setSideRemark({
-                        remarks: ''
-                      })
+                        remarks: "",
+                      });
                     }}
                   >
                     Close
@@ -978,7 +994,8 @@ const Maincontent = () => {
                             </span>
                           ) : (
                             <span>
-                              Availability: {itemSide.total_orders}/{itemSide.dish_availability}
+                              Availability: {itemSide.total_orders}/
+                              {itemSide.dish_availability}
                             </span>
                           )}
                         </span>
@@ -1039,12 +1056,12 @@ const Maincontent = () => {
                 </Modal.Body>
                 <Modal.Footer>
                   <Button
-                    variant="secondary"
+                    variant='secondary'
                     onClick={() => {
-                      setModalExtraOrderVisible(false)
+                      setModalExtraOrderVisible(false);
                       setExtraRemark({
-                        remarks: ''
-                      })
+                        remarks: "",
+                      });
                     }}
                   >
                     Close
@@ -1089,7 +1106,8 @@ const Maincontent = () => {
                             </span>
                           ) : (
                             <span>
-                              Availability: {itemExtraOrder.total_orders}/{itemExtraOrder.dish_availability}
+                              Availability: {itemExtraOrder.total_orders}/
+                              {itemExtraOrder.dish_availability}
                             </span>
                           )}
                         </span>
