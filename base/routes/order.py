@@ -190,12 +190,13 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
             quantity = d.quantity
             unit_price = d.order_price
             total = unit_price * quantity
+            side_dish_free = d.dish_menu_id.dish_price_id.dish_id.supplier.side_dish_free
             if d.dish_type == 'Main Dish':
                 main_dish.append({"date": date, "employee": employee, "order": order, "quantity": quantity, "unit_price": unit_price, "total": total})       
             elif d.dish_type == 'Extra':
                 extra_order.append({"date": date, "employee": employee, "order": order, "quantity": quantity, "unit_price": unit_price, "total": total})
             elif d.dish_type == 'Side Dish':
-                side_dish.append({"date": date, "employee": employee, "order": order, "quantity": quantity, "unit_price": unit_price, "total": total})
+                side_dish.append({"date": date, "employee": employee, "order": order, "quantity": quantity, "unit_price": unit_price, "total": total, "side_dish_free": side_dish_free})
         
         dates_with_duplicates = []    
         
@@ -233,16 +234,18 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
                         else:
                             side.append(data)
                     if len(side) > 0:
-                        if len(side) > 1 and side[0]['quantity'] > 1:
-                            side[0]['quantity'] = side[0]['quantity'] -1
-                            side[0]['total'] = side[0]['total'] - side[0]['unit_price']
-                        elif (len(side) > 1 and side[0]['quantity'] == 1) or side[0]['quantity'] == 1:
-                            side.pop()
-                        elif side[0]['quantity'] > 1:
-                            side[0]['quantity'] = side[0]['quantity'] -1
-                            side[0]['total'] = side[0]['total'] - side[0]['unit_price']
-                        side_dish_extra += side
-           
+                        if side[0]['side_dish_free'] == True:
+                            if len(side) > 1 and side[0]['quantity'] > 1:
+                                side[0]['quantity'] = side[0]['quantity'] -1
+                                side[0]['total'] = side[0]['total'] - side[0]['unit_price']
+                            elif (len(side) > 1 and side[0]['quantity'] == 1) or side[0]['quantity'] == 1:
+                                side.pop()
+                            elif side[0]['quantity'] > 1:
+                                side[0]['quantity'] = side[0]['quantity'] -1
+                                side[0]['total'] = side[0]['total'] - side[0]['unit_price']
+                            side_dish_extra += side
+                        else:
+                            side_dish_extra += side
 
         to_return = main_dish_extra + side_dish_extra + extra_order
 

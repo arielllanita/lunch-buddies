@@ -82,12 +82,12 @@ async def create_dish(dish_name:str=Form(...),dish_type:str=Form(...),supplier:s
         if not supplier:
             return JSONResponse(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                message= 'Invalid Supplier'
+                content= { 'message': 'Invalid Supplier'}
             )
         if not file:
             return JSONResponse(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                message = 'Image File'
+                content=  {'message': 'Invalid Image file'}
             )
         async with aiofiles.open("./frontend/public/images/"+file.filename, 'wb') as out_file:
             content = await file.read()  
