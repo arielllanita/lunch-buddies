@@ -13,6 +13,7 @@ from pony.orm import *
 import os
 from fastapi.responses import JSONResponse,FileResponse,StreamingResponse
 import aiofiles
+from datetime import datetime
 
 api = APIRouter(tags=['dish'])
 
@@ -89,10 +90,14 @@ async def create_dish(dish_name:str=Form(...),dish_type:str=Form(...),supplier:s
                 status_code=status.HTTP_400_BAD_REQUEST,
                 content=  {'message': 'Invalid Image file'}
             )
-        async with aiofiles.open("./frontend/public/images/"+file.filename, 'wb') as out_file:
+        date = datetime.now().strftime("%Y%m%d%H%M%S")
+        split_file = os.path.splitext(file.filename)
+        file_extention = split_file[1]
+        file_name = date+file_extention
+        async with aiofiles.open("./frontend/public/images/"+file_name, 'wb') as out_file:
             content = await file.read()  
             await out_file.write(content)
-            url=str("./images/"+file.filename)
+            url=str("./images/"+file_name)
         with db_session:
             new_dish = Dish(dish_name=dish_name, dish_type=dish_type, 
                             supplier=supplier,img_url=url)
