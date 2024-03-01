@@ -216,15 +216,16 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
                         menu.insert(0,data)
                     else:
                         menu.append(data)
-                if len(menu) > 1 and menu[0]['quantity'] > 1:
-                    menu[0]['quantity'] = menu[0]['quantity'] -1
-                    menu[0]['total'] = menu[0]['total'] - menu[0]['unit_price']
-                elif (len(menu) > 1 and menu[0]['quantity'] == 1) or menu[0]['quantity'] == 1:
-                    menu.pop()
-                elif menu[0]['quantity'] > 1:
-                    menu[0]['quantity'] = menu[0]['quantity'] -1
-                    menu[0]['total'] = menu[0]['total'] - menu[0]['unit_price']
-                main_dish_extra += menu
+                if len(menu) > 0:
+                    if len(menu) > 1 and menu[0]['quantity'] > 1:
+                        menu[0]['quantity'] = menu[0]['quantity'] -1
+                        menu[0]['total'] = menu[0]['total'] - menu[0]['unit_price']
+                    elif (len(menu) > 1 and menu[0]['quantity'] == 1) or menu[0]['quantity'] == 1:
+                        menu.pop()
+                    elif menu[0]['quantity'] > 1:
+                        menu[0]['quantity'] = menu[0]['quantity'] -1
+                        menu[0]['total'] = menu[0]['total'] - menu[0]['unit_price']
+                    main_dish_extra += menu
             if len(side_dish) > 0:
                 for data in side_dish:
                     side = []
