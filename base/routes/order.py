@@ -181,11 +181,11 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
         order_dish_from_db = OrderedDish.select()
         filtered_by_dates = [OrderedDishDetails.from_orm(data) for data in order_dish_from_db if between(data.order_id.order_date, from_date, to_date)]
         filtered_by_supplier_id = filter(lambda data: data.dish_menu_id.dish_price_id.dish_id.supplier.id == uid, filtered_by_dates)
-        res = [OrderedDishDetails.from_orm(data) for data in filtered_by_supplier_id]      
+        res = [OrderedDishDetails.from_orm(data) for data in filtered_by_supplier_id]
         
         for d in res:
             date = d.order_id.order_date
-            employee = d.order_id.employee_name
+            employee = d.employee_name
             order = d.dish_name
             quantity = d.quantity
             unit_price = d.order_price
@@ -198,56 +198,59 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
             elif d.dish_type == 'Side Dish':
                 side_dish.append({"date": date, "employee": employee, "order": order, "quantity": quantity, "unit_price": unit_price, "total": total, "side_dish_free": side_dish_free})
         
-        dates_with_duplicates = []    
+        dates_with_duplicates = []
+        employees_with_duplicate = []    
         
         for n in range(len(main_dish)):
             dates_with_duplicates.append(main_dish[n]['date'])
+            employees_with_duplicate.append(main_dish[n]['employee'])
         
         dates = list(set(dates_with_duplicates))
+        employees = list(set(employees_with_duplicate))
 
         main_dish_extra =[]
         side_dish_extra =[]
 
         for date in dates:
-            for data in main_dish:
-                menu = []
-                if data['date'] == date:
-                    if data['quantity'] > 1:
-                        menu.insert(0,data)
-                    else:
-                        menu.append(data)
-                if len(menu) > 0:
-                    if len(menu) > 1 and menu[0]['quantity'] > 1:
-                        menu[0]['quantity'] = menu[0]['quantity'] -1
-                        menu[0]['total'] = menu[0]['total'] - menu[0]['unit_price']
-                    elif (len(menu) > 1 and menu[0]['quantity'] == 1) or menu[0]['quantity'] == 1:
-                        menu.pop()
-                    elif menu[0]['quantity'] > 1:
-                        menu[0]['quantity'] = menu[0]['quantity'] -1
-                        menu[0]['total'] = menu[0]['total'] - menu[0]['unit_price']
-                    main_dish_extra += menu
-            if len(side_dish) > 0:
-                for data in side_dish:
-                    side = []
-                    if data['date'] == date:
+            for employee in employees:
+                main = []
+                side = []
+                for data in main_dish:
+                    if data['date'] == date and employee == data['employee']:
                         if data['quantity'] > 1:
-                            side.insert(0,data)
+                            main.insert(0, data)
                         else:
-                            side.append(data)
+                            main.append(data)
+                if len(main) > 0:
+                    if len(main) > 1 and main[0]['quantity'] > 1:
+                        main[0]['quantity'] = main[0]['quantity'] - 1
+                        main[0]['total'] = main[0]['total'] - main[0]['unit_price']
+                    elif (len(main) > 1 and main[0]['quantity'] == 1) or main[0]['quantity'] == 1:
+                        main.pop()
+                    elif main[0]['quantity'] > 1:
+                        main[0]['quantity'] = main[0]['quantity'] -1
+                        main[0]['total'] = main[0]['total'] - main[0]['unit_price']
+                main_dish_extra += main
+                if len(side_dish) > 0 and side_dish[0]['side_dish_free'] == True:
+                    for data in side_dish:
+                        if data['date'] == date and employee == data['employee']:
+                            if data['quantity'] > 1:
+                                side.insert(0, data)
+                            else:
+                                side.append(data)
                     if len(side) > 0:
-                        if side[0]['side_dish_free'] == True:
-                            if len(side) > 1 and side[0]['quantity'] > 1:
-                                side[0]['quantity'] = side[0]['quantity'] -1
-                                side[0]['total'] = side[0]['total'] - side[0]['unit_price']
-                            elif (len(side) > 1 and side[0]['quantity'] == 1) or side[0]['quantity'] == 1:
-                                side.pop()
-                            elif side[0]['quantity'] > 1:
-                                side[0]['quantity'] = side[0]['quantity'] -1
-                                side[0]['total'] = side[0]['total'] - side[0]['unit_price']
-                            side_dish_extra += side
-                        else:
-                            side_dish_extra += side
-
-        to_return = main_dish_extra + side_dish_extra + extra_order
+                        if len(side) > 1 and side[0]['quantity'] > 1:
+                            side[0]['quantity'] = side[0]['quantity'] - 1
+                            side[0]['total'] = side[0]['total'] - side[0]['unit_price']
+                        elif (len(side) > 1 and side[0]['quantity'] == 1) or side[0]['quantity'] == 1:
+                            side.pop()
+                        elif side[0]['quantity'] > 1:
+                            side[0]['quantity'] = side[0]['quantity'] -1
+                            side[0]['total'] = side[0]['total'] - side[0]['unit_price']
+                side_dish_extra += side
+        if side_dish[0]['side_dish_free'] == True:
+            to_return = main_dish_extra + side_dish_extra + extra_order
+        else:
+            to_return = main_dish_extra + side_dish + extra_order
 
     return to_return
