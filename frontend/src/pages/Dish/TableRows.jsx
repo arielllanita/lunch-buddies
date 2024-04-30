@@ -1,6 +1,7 @@
 import { useState,useEffect } from "react";
 import './img_holder.css';
 import axios from "axios";
+import placeHolderImg from '../../images/backgroundimage.jpg';
 
 function TableRows({ rowsData, deleteTableRows, handleChange,handleImage, profileimg}) {
   const [sup, setSup] = useState([]);
@@ -14,9 +15,10 @@ function TableRows({ rowsData, deleteTableRows, handleChange,handleImage, profil
 
   return rowsData.map((data, index) => {
     const { id,dishName, dishType, supplier, price, image } = data;
-    
+    let imgUrl = placeHolderImg;
+
     if(image){
-      var Url= URL.createObjectURL(image)
+      imgUrl = URL.createObjectURL(image)
     }
 
     return (
@@ -25,7 +27,7 @@ function TableRows({ rowsData, deleteTableRows, handleChange,handleImage, profil
         <div className="page">
           <div className="container">
             <div className="img-holder">
-              <img src={Url} className="img" alt=""/>
+              <img src={imgUrl} className="img" alt=""/>
             </div>
             <input type="file" accept="image/*" id="input" name="image" onChange={(evnt) => handleImage(id,evnt)}/>
           </div>
