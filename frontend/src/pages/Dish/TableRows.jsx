@@ -1,8 +1,8 @@
 import { useState,useEffect } from "react";
-import './img_holder.css'
+import './img_holder.css';
 import axios from "axios";
 
-function TableRows({ rowsData, deleteTableRows, handleChange,handleImage,profileimg}) {
+function TableRows({ rowsData, deleteTableRows, handleChange,handleImage, profileimg}) {
   const [sup, setSup] = useState([]);
   useEffect(() => {
     axios.get(`${process.env.REACT_APP_API_ENDPOINT}/supplier`)
@@ -14,10 +14,11 @@ function TableRows({ rowsData, deleteTableRows, handleChange,handleImage,profile
 
   return rowsData.map((data, index) => {
     const { id,dishName, dishType, supplier, price, image } = data;
-    if(image !=="/static/media/backgroundimage.7c9d6d6ee4c74ed7b225.jpg"){
-    var Url= URL.createObjectURL(image)
-  }
- 
+    
+    if(image){
+      var Url= URL.createObjectURL(image)
+    }
+
     return (
     <tr className="body" key={index}>
       <td>

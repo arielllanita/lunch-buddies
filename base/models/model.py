@@ -45,7 +45,7 @@ class Dish(db.Entity):
     created_at = Required(datetime, default=datetime.utcnow())
     supplier = Required("Supplier", column="supplier_id")
     dish_price = Set('DishPrice')
-    img_url = Required(str, unique=True)
+    img_url = Optional(str)
     composite_key(dish_name, supplier)
 
 

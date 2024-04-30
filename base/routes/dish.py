@@ -14,6 +14,7 @@ import os
 from fastapi.responses import JSONResponse,FileResponse,StreamingResponse
 import aiofiles
 from datetime import datetime
+from typing import Optional
 
 api = APIRouter(tags=['dish'])
 
@@ -68,7 +69,8 @@ async def remove_dish(id: str, response: Response):
 
 
 @api.post("/")
-async def create_dish(dish_name:str=Form(...),dish_type:str=Form(...),supplier:str=Form(...),file: UploadFile = File(...)):
+#async def create_dish(dish_name:str=Form(...),dish_type:str=Form(...),supplier:str=Form(...),file:UploadFile = File(...)):
+async def create_dish(dish_name:str=Form(...),dish_type:str=Form(...),supplier:str=Form(...),file: Optional[UploadFile] = None):
     try:
         if not dish_name:
             return JSONResponse(
@@ -85,18 +87,23 @@ async def create_dish(dish_name:str=Form(...),dish_type:str=Form(...),supplier:s
                 status_code=status.HTTP_400_BAD_REQUEST,
                 content= { 'message': 'Invalid Supplier'}
             )
-        if not file:
-            return JSONResponse(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                content=  {'message': 'Invalid Image file'}
-            )
-        date = datetime.now().strftime("%Y%m%d%H%M%S")
-        split_file = os.path.splitext(file.filename)
-        file_extention = split_file[1]
-        file_name = date+file_extention
-        async with aiofiles.open("./frontend/public/images/"+file_name, 'wb') as out_file:
-            content = await file.read()  
-            await out_file.write(content)
+        if file is None:
+            url=str("./default-placeholder-img.jpg")
+            # return JSONResponse(
+            #     status_code=status.HTTP_400_BAD_REQUEST,
+            #     content=  {'message': 'Invalid Image file'}
+            # )
+        else:
+            date = datetime.now().strftime("%Y%m%d%H%M%S")
+            split_file = os.path.splitext(file.filename)
+            file_extention = split_file[1]
+            file_name = date+file_extention
+            PATH = './frontend/public/images/'
+            if not os.path.exists(PATH):
+                os.makedirs(PATH)
+            async with aiofiles.open("./frontend/public/images/"+file_name, 'wb') as out_file:
+                content = await file.read()  
+                await out_file.write(content)
             url=str("./images/"+file_name)
         with db_session:
             new_dish = Dish(dish_name=dish_name, dish_type=dish_type, 
