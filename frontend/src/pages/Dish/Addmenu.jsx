@@ -70,17 +70,23 @@ const Addmenu = () => {
     e.preventDefault();
     return rowsData.map((data, index) => {
       const { dishName, dishType, supplier, price, image, profileImg } = data;
+     
       imgformData.append('dish_name', dishName);
       imgformData.append('dish_type', dishType);
       imgformData.append('supplier', supplier);
-      imgformData.append('file', image);
+      if(image !== '/static/media/backgroundimage.7c9d6d6ee4c74ed7b225.jpg' || image !== ''){
+        imgformData.append('file', image);
+      }
+      
       dataArry.push(dishName)
       dataArry.push(dishType)
       dataArry.push(supplier)
       dataArry.push(price)
-      dataArry.push(image)
-
-      for (let i = 0; i < dataArry.length; i++){
+      if(image !== '/static/media/backgroundimage.7c9d6d6ee4c74ed7b225.jpg' || image !== ''){
+        dataArry.push(image)
+      }
+     
+      for (let i = 0; i < 4; i++){
         if(dataArry[i] === ''){
           return Swal.fire({
                 position: 'center',
@@ -179,7 +185,7 @@ const Addmenu = () => {
       dishType: '',
       supplier: '',
       price: '',
-      image: profileImg,
+      image: '',
     };
     setRowsData([...rowsData, rowsInput]);
   };
