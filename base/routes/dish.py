@@ -89,10 +89,6 @@ async def create_dish(dish_name:str=Form(...),dish_type:str=Form(...),supplier:s
             )
         if file is None:
             url=str("./default-placeholder-img.jpg")
-            # return JSONResponse(
-            #     status_code=status.HTTP_400_BAD_REQUEST,
-            #     content=  {'message': 'Invalid Image file'}
-            # )
         else:
             date = datetime.now().strftime("%Y%m%d%H%M%S")
             split_file = os.path.splitext(file.filename)
