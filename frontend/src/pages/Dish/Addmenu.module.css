@@ -1,0 +1,177 @@
+
+.mainContainer{
+  width: 100%;
+  height: 100%;
+}
+
+.topContent{
+  display: flex;
+  background-color: #2f4050;
+  flex-direction: row;
+  align-self: center;
+  width: 100%;
+  padding: 15px 30px;
+}
+
+.topContent h3{
+  color: white;
+  margin: 0;
+}
+
+.container{
+  display: flex;
+  flex-direction: row-reverse;
+  width: 100%;
+  height: auto;
+}
+
+.firstContent{
+  background-color: #ffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 400px;
+  height: fit-content;
+  margin: 20px;
+  margin-right: 10px;
+  padding-bottom: 15px;
+  border-radius: 5px;
+  gap: 5px;
+}
+
+.AddDish_header h3{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 10px;
+  background-color: #2f4050;
+  border-radius:  5px 5px 0 0;
+  color: white;
+}
+
+.content{
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.data{
+  height: auto;
+}
+
+.Add_Dish{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-height: 600px;
+  overflow-y: scroll;
+  padding: 0 10px;
+  gap: 10px;
+}
+
+.secondContent{
+  background-color: #ffff;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 450px;
+  margin: 20px;
+  margin-right: 0;
+  border-radius: 5px;
+  position: relative;
+}
+
+.secondContent input {
+  width: 100px;
+}
+
+.AddList_header h3{
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  width: 100%;
+  padding: 10px 20px;
+  margin: 0;
+  background-color: #2f4050;
+  border-radius:  5px 5px 0 0;
+  color: white;
+}
+
+.Addlist_Body{
+  width: 100%;
+  white-space: nowrap;
+}
+
+.pagination{
+  position: absolute;
+  bottom: 0%;
+  left: 3%;
+}
+
+@media screen and (max-width: 1000px) {
+  
+  .firstContent{
+    margin: 10px;
+    width: auto;
+  }
+
+  .secondContent{
+    min-width: 550px;
+    margin: 10px 20px;
+    margin-right: 0;
+    min-height: 460px;
+  }
+
+  .Addlist_Body table {
+    width: 900px;
+  }
+  
+  .Addlist_Body {
+    overflow-x: scroll;
+  }
+}
+
+@media screen and (max-width: 820px){
+  .container{
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .firstContent{
+    width: auto;
+  }
+
+  .secondContent{
+    min-width: 0;
+    width: auto;
+    margin: 10px;
+  }
+}
+
+@media screen and (max-width: 400px){
+
+  .firstContent {
+    margin: 20px 10px;
+  }
+
+  .secondContent {
+    margin: 20px 10px;
+  }
+
+
+  .Add_Dish{
+    flex-wrap: nowrap;
+    align-content: center;
+  }
+  
+  .content{
+    flex-direction: column;
+  }
+
+  .Addlist_Body{
+    overflow-x: scroll;
+  }
+}

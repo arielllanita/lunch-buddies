@@ -1,0 +1,67 @@
+
+
+.UL{
+    padding: 0;
+    margin: 0;
+}
+
+.MainBody{
+    display: flex;
+    flex-direction: column ;
+    list-style-type: none;
+    width: 100%;
+    height: auto;
+    margin: 5px 0;
+}
+
+.Header{
+    display: flex;
+    justify-content: space-between;
+    background-color:  #2f4050;
+    align-items: center;
+    width: 100%;
+    height: inherit;
+    padding: 5px 15px;
+    padding-right: 25px;
+    border-radius: 5px 5px 0 0;
+}
+
+.Header h5{
+    margin: 0;
+    color: white;
+    width: 100%;
+    display: flex;
+    margin-left: .5rem;
+}
+
+.Header button {
+    display: flex;
+    width: auto;
+    height: auto;
+    border-radius: 5px;
+    padding: 5px 8px;
+}
+
+.TableBody{
+    background-color: #2f4050;
+    border-radius: 0 0 5px 5px;
+    padding-bottom: 10px;
+    height: auto;
+}
+
+.TableBody table{
+    width: 100%;
+    background-color: white;
+}
+
+.TableBody tr th{
+    margin-top: 5px;
+    font-size: larger;
+    border-bottom: #2f4050 2px solid;
+    padding: 5px 0;
+}
+
+.TableBody tr td{
+    border-bottom: #2f4050 1px solid;
+    padding: 5px 0;
+}

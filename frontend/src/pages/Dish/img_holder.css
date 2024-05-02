@@ -1,0 +1,107 @@
+
+  .img{
+    width: 250px;
+    height: 200px;
+    object-fit: cover;
+    padding: 0;
+  }
+  #input[type="file"] {
+    display: inline-block;
+    size: 1;
+    padding: 1px;
+    width: 250px;
+
+  }
+  #input[type="radio"] {
+    width: auto;
+    size:5;
+  }
+  .label{
+    width: 100%;
+    justify-content: center;
+    height: 5px;
+  }
+
+  .image-upload{
+    margin: auto;
+    width: 100px;
+    height: 25px;
+    color: rgb(255, 255, 255);
+    border-radius: 8px;
+    background-color: transparent;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    bottom: 60px;
+  }
+
+  .body{
+    box-shadow: 5px 5px 5px 5px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid black;
+    border-radius: 5px;
+    padding: 15px 7px;
+    gap: 5px;
+    margin: 10px 0;
+    width: fit-content;
+  }
+
+  .AddDish_Type select{
+    width: 250px;
+    border: 1px solid black;
+    border-radius: 5px;
+    font-size: 17px;
+    padding: 5px;
+  }
+
+  .AddDish_Type option {
+    font-size: 17px;
+  }
+
+  .AddDish_Name{
+    width: 250px;
+  }
+
+  .input-AddDish {
+    width: 100%;
+    font-size: 17px;
+    margin: 0;
+    padding:  5px ;
+  }
+
+  .AddDish_Close{
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .AddDish_Close button {
+    display: flex;
+    justify-content: center;
+    width: fit-content;
+    height: 30px;
+    align-items: center;
+  }
+
+  @media screen and (max-width: 369px){
+
+    .img{
+      width: 100%;
+      height: 100%;
+    }
+
+    #input[type="file"] {
+      width: 100%;
+    }
+
+    .AddDish_Name{
+      width: auto;
+    }
+
+    .AddDish_Type select{
+      width: 180px;
+    }
+  }
