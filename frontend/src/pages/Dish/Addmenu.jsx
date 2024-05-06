@@ -9,6 +9,8 @@ import { v4 as uuidv4 } from 'uuid';
 import Swal from 'sweetalert2';
 import Layout from '../../components/Layout';
 import Pagination from '../../components/Pagination/Pagination';
+import { getDishBySupplier } from '../../services/dishServices'; 
+
 
 const Addmenu = () => {
   const date = new Date().toISOString().slice(0, 10);
@@ -25,6 +27,7 @@ const Addmenu = () => {
   const firstIndex = lastIndex - recordsPerPage;
   const records = data.slice(firstIndex, lastIndex);
   const totalPage = Math.ceil(data.length / recordsPerPage);
+  data.sort((x,y) => new Date(y.date) - new Date(x.date))
 
   const handlePageChange = (value) => {
     if (value === '&laquo;' || value === '... ') {
@@ -221,13 +224,6 @@ const Addmenu = () => {
     reader.readAsDataURL(evnt.target.files[0]);
   };
 
-  // const [data, setData] = useState([]);
-  useEffect(() => {
-    axios
-      .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/`)
-      .then((res) => setData(res.data));
-  }, []);
-
   const handleDelete = (id, e) => {
     confirmAction(id, e);
   };
@@ -328,6 +324,11 @@ const Addmenu = () => {
     setUnitPrice(null);
   };
 
+  const handleSupplier = (e) => {
+    const supplierId = e.target.value;
+    getDishBySupplier(supplierId).then((response) => setData(response.data));
+  }
+
   return (
     <Layout title={'Add Dish - Admin'}>
       <div className={addCSS.mainContainer}>
@@ -378,9 +379,24 @@ const Addmenu = () => {
             </div>
           </div>
           <div className={addCSS.secondContent}>
-            <div className={addCSS.AddList_header}>
-              <h3>Dish Menu</h3>
+            <div className={'row ' + addCSS.DishMenuHeader}>
+              <div className="col-sm-4 text-start">
+                <h3 className={addCSS.DishMenuH3}>Dish Menu</h3>
+              </div> 
+              <div className="d-flex col-sm-8 text-start align-items-center">
+                <select
+                  name="dishType"
+                  onChange={(e) => handleSupplier(e)}
+                  defaultValue={'default'}
+                >
+                  <option value="default" disabled>Select Supplier</option>
+                  {sup.map((item, index) => (
+                    <option key={index} value={item.id}>{item.supplier_name}</option>
+                  ))}
+                </select>  
+              </div> 
             </div>
+
             <div className={addCSS.Addlist_Body}>
               <Table hover>
                 <thead>
