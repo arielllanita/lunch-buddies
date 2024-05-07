@@ -9,7 +9,8 @@ import { v4 as uuidv4 } from 'uuid';
 import Swal from 'sweetalert2';
 import Layout from '../../components/Layout';
 import Pagination from '../../components/Pagination/Pagination';
-import { getDishBySupplier } from '../../services/dishServices'; 
+import { addDish, getDishPrice, addDishPrice, getDishPriceById, deleteDish } from '../../services/dishServices'; 
+import { getDishBySupplier, getSupplier } from '../../services/supplierServices'; 
 
 
 const Addmenu = () => {
@@ -50,14 +51,10 @@ const Addmenu = () => {
     return new Promise((res) => setTimeout(res, delay));
   }
   function refreshsupp() {
-    axios.get(`${process.env.REACT_APP_API_ENDPOINT}/supplier`).then((res) => {
-      setSup(res.data);
-    });
+    getSupplier().then((response) => setSup(response.data))
   }
   function refreshprice() {
-    axios
-      .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/`)
-      .then((res) => setData(res.data.sort((x,y) => new Date(y.date) - new Date(x.date))));
+    getDishPrice().then((response) => setData(response.data.sort((x,y) => new Date(y.date) - new Date(x.date))));
   }
   useEffect(() => {
     refreshprice();
@@ -100,16 +97,15 @@ const Addmenu = () => {
               });
         }
       }
-      
-      axios
-        .post(`${process.env.REACT_APP_API_ENDPOINT}/dish/`, imgformData)
+
+      addDish(imgformData)
         .then((res) => {
-          axios.post(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/`, {
-            id: null,
-            price: price,
+          addDishPrice({
+            id: null, 
+            price: price, 
             is_active: true,
-            dish_id: res.data.id,
-          });
+            dish_id: res.data.id
+          })
           Swal.fire({
             position: 'center',
             icon: 'success',
@@ -193,12 +189,10 @@ const Addmenu = () => {
       confirmButtonText: 'Yes, delete it!',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        axios
-          .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/${id}/`)
+        getDishPriceById(id)
           .then((res) => {
             const dishid = res.data.dish_id.id;
-            axios
-              .delete(`${process.env.REACT_APP_API_ENDPOINT}/dish/${dishid}/`)
+            deleteDish(dishid)
               .then((response) => {
                 console.log(response.data);
                 refreshprice();
