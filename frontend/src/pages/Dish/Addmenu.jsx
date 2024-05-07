@@ -27,7 +27,6 @@ const Addmenu = () => {
   const firstIndex = lastIndex - recordsPerPage;
   const records = data.slice(firstIndex, lastIndex);
   const totalPage = Math.ceil(data.length / recordsPerPage);
-  data.sort((x,y) => new Date(y.date) - new Date(x.date))
 
   const handlePageChange = (value) => {
     if (value === '&laquo;' || value === '... ') {
@@ -58,7 +57,7 @@ const Addmenu = () => {
   function refreshprice() {
     axios
       .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/`)
-      .then((res) => setData(res.data));
+      .then((res) => setData(res.data.sort((x,y) => new Date(y.date) - new Date(x.date))));
   }
   useEffect(() => {
     refreshprice();
@@ -101,52 +100,7 @@ const Addmenu = () => {
               });
         }
       }
-
-      // if(image===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Image is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      // if(dishName===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Dish name is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      // if(dishType===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Dish type is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      // if(supplier===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Supplier is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      // if(price===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Price is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
+      
       axios
         .post(`${process.env.REACT_APP_API_ENDPOINT}/dish/`, imgformData)
         .then((res) => {
@@ -326,7 +280,7 @@ const Addmenu = () => {
 
   const handleSupplier = (e) => {
     const supplierId = e.target.value;
-    getDishBySupplier(supplierId).then((response) => setData(response.data));
+    getDishBySupplier(supplierId).then((response) => setData(response.data.sort((x,y) => new Date(y.date) - new Date(x.date))))
   }
 
   return (
