@@ -906,7 +906,7 @@ const Maincontent = () => {
             </ul>
           </div>
         </div>
-        <div className={maincontentCSS.Content}>
+        <div className={sideDishData.length === 0 ? 'd-none' : maincontentCSS.Content}>
           <div className={maincontentCSS.topContent}>
             <span>Side Dish</span>
           </div>
