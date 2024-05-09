@@ -876,7 +876,7 @@ const Maincontent = () => {
                       <div className={maincontentCSS.dish_btn}>
                         <div className={maincontentCSS.dish_text}>+</div>
                       </div>
-                      <figcaption className={maincontentCSS.dish_info}>
+                      <figcaption className={'d-flex align-items-center ' + maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
                           {itemMain.total_orders === 0 ? (
                             <span className={maincontentCSS.notAvailable}>
@@ -889,9 +889,15 @@ const Maincontent = () => {
                             </span>
                           )}
                         </span>
-                        <span className={maincontentCSS.dish_name}>
-                          {itemMain.dish_price_id.dish_id.dish_name}
-                        </span>
+                        {itemMain.dish_price_id.dish_id.dish_name.length >= 18 ?  (
+                            <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
+                              {itemMain.dish_price_id.dish_id.dish_name}
+                            </span>
+                          ):(
+                          <span className={maincontentCSS.dish_name}>
+                            {itemMain.dish_price_id.dish_id.dish_name}
+                          </span>
+                        )}
                       </figcaption>
                     </div>
                   </button>
@@ -986,7 +992,7 @@ const Maincontent = () => {
                       <div className={maincontentCSS.dish_btn}>
                         <div className={maincontentCSS.dish_text}>+</div>
                       </div>
-                      <figcaption className={maincontentCSS.dish_info}>
+                      <figcaption className={'d-flex align-items-center '+maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
                           {itemSide.total_orders === 0 ? (
                             <span className={maincontentCSS.notAvailable}>
@@ -999,9 +1005,15 @@ const Maincontent = () => {
                             </span>
                           )}
                         </span>
-                        <span className={maincontentCSS.dish_name}>
-                          {itemSide.dish_price_id.dish_id.dish_name}
-                        </span>
+                        {itemSide.dish_price_id.dish_id.dish_name.length >= 18 ?  (
+                            <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
+                              {itemSide.dish_price_id.dish_id.dish_name}
+                            </span>
+                          ) : (
+                            <span className={maincontentCSS.dish_name}>
+                              {itemSide.dish_price_id.dish_id.dish_name}
+                            </span>
+                        )}
                       </figcaption>
                     </div>
                   </button>
@@ -1098,7 +1110,7 @@ const Maincontent = () => {
                       <div className={maincontentCSS.dish_btn}>
                         <div className={maincontentCSS.dish_text}>+</div>
                       </div>
-                      <figcaption className={maincontentCSS.dish_info}>
+                      <figcaption className={'d-flex align-items-center '+ maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
                           {itemExtraOrder.total_orders === 0 ? (
                             <span className={maincontentCSS.notAvailable}>
@@ -1111,9 +1123,15 @@ const Maincontent = () => {
                             </span>
                           )}
                         </span>
-                        <span className={maincontentCSS.dish_name}>
-                          {itemExtraOrder.dish_price_id.dish_id.dish_name}
-                        </span>
+                        {itemExtraOrder.dish_price_id.dish_id.dish_name.length >= 18 ?  (
+                          <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
+                            {itemExtraOrder.dish_price_id.dish_id.dish_name}
+                          </span>
+                          ) : (
+                          <span className={maincontentCSS.dish_name}>
+                            {itemExtraOrder.dish_price_id.dish_id.dish_name}
+                          </span>
+                        )}
                       </figcaption>
                     </div>
                   </button>
