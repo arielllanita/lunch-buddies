@@ -100,6 +100,18 @@
   color: white;
 }
 
+.DishMenuHeader{
+  background-color: #2f4050;
+  margin: 0 !important;
+  border-radius:  5px 5px 0 0;
+}
+
+.DishMenuH3{
+  padding: 10px 8px;
+  color: white;
+  margin-bottom: 0;
+}
+
 .Addlist_Body{
   width: 100%;
   white-space: nowrap;

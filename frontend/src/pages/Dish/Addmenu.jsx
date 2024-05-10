@@ -9,6 +9,9 @@ import { v4 as uuidv4 } from 'uuid';
 import Swal from 'sweetalert2';
 import Layout from '../../components/Layout';
 import Pagination from '../../components/Pagination/Pagination';
+import { addDish, getDishPrice, addDishPrice, getDishPriceById, deleteDish } from '../../services/dishServices'; 
+import { getDishBySupplier, getSupplier } from '../../services/supplierServices'; 
+
 
 const Addmenu = () => {
   const date = new Date().toISOString().slice(0, 10);
@@ -48,14 +51,10 @@ const Addmenu = () => {
     return new Promise((res) => setTimeout(res, delay));
   }
   function refreshsupp() {
-    axios.get(`${process.env.REACT_APP_API_ENDPOINT}/supplier`).then((res) => {
-      setSup(res.data);
-    });
+    getSupplier().then((response) => setSup(response.data))
   }
   function refreshprice() {
-    axios
-      .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/`)
-      .then((res) => setData(res.data));
+    getDishPrice().then((response) => setData(response.data.sort((x,y) => new Date(y.date) - new Date(x.date))));
   }
   useEffect(() => {
     refreshprice();
@@ -99,60 +98,14 @@ const Addmenu = () => {
         }
       }
 
-      // if(image===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Image is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      // if(dishName===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Dish name is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      // if(dishType===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Dish type is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      // if(supplier===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Supplier is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      // if(price===''){
-      //   return Swal.fire({
-      //     position: 'center',
-      //     icon: 'error',
-      //     text: 'Price is Required. ',
-      //     showConfirmButton: false,
-      //     timer: 2000,
-      //   });
-      // }
-      axios
-        .post(`${process.env.REACT_APP_API_ENDPOINT}/dish/`, imgformData)
+      addDish(imgformData)
         .then((res) => {
-          axios.post(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/`, {
-            id: null,
-            price: price,
+          addDishPrice({
+            id: null, 
+            price: price, 
             is_active: true,
-            dish_id: res.data.id,
-          });
+            dish_id: res.data.id
+          })
           Swal.fire({
             position: 'center',
             icon: 'success',
@@ -221,13 +174,6 @@ const Addmenu = () => {
     reader.readAsDataURL(evnt.target.files[0]);
   };
 
-  // const [data, setData] = useState([]);
-  useEffect(() => {
-    axios
-      .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/`)
-      .then((res) => setData(res.data));
-  }, []);
-
   const handleDelete = (id, e) => {
     confirmAction(id, e);
   };
@@ -243,12 +189,10 @@ const Addmenu = () => {
       confirmButtonText: 'Yes, delete it!',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        axios
-          .get(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/${id}/`)
+        getDishPriceById(id)
           .then((res) => {
             const dishid = res.data.dish_id.id;
-            axios
-              .delete(`${process.env.REACT_APP_API_ENDPOINT}/dish/${dishid}/`)
+            deleteDish(dishid)
               .then((response) => {
                 console.log(response.data);
                 refreshprice();
@@ -328,6 +272,11 @@ const Addmenu = () => {
     setUnitPrice(null);
   };
 
+  const handleSupplier = (e) => {
+    const supplierId = e.target.value;
+    getDishBySupplier(supplierId).then((response) => setData(response.data.sort((x,y) => new Date(y.date) - new Date(x.date))))
+  }
+
   return (
     <Layout title={'Add Dish - Admin'}>
       <div className={addCSS.mainContainer}>
@@ -378,9 +327,24 @@ const Addmenu = () => {
             </div>
           </div>
           <div className={addCSS.secondContent}>
-            <div className={addCSS.AddList_header}>
-              <h3>Dish Menu</h3>
+            <div className={'row ' + addCSS.DishMenuHeader}>
+              <div className="col-sm-4 text-start">
+                <h3 className={addCSS.DishMenuH3}>Dish Menu</h3>
+              </div> 
+              <div className="d-flex col-sm-8 text-start align-items-center">
+                <select
+                  name="dishType"
+                  onChange={(e) => handleSupplier(e)}
+                  defaultValue={'default'}
+                >
+                  <option value="default" disabled>Select Supplier</option>
+                  {sup.map((item, index) => (
+                    <option key={index} value={item.id}>{item.supplier_name}</option>
+                  ))}
+                </select>  
+              </div> 
             </div>
+
             <div className={addCSS.Addlist_Body}>
               <Table hover>
                 <thead>
