@@ -261,17 +261,23 @@ li {
 }
 
 .dish_name {
-  width: 300px;
   text-align: left;
-  position: absolute;
+  position: relative;
   left: 0;
   z-index: 1;
   font-size: 1.6rem;
   font-weight: bolder;
   line-height: -1em;
   color: #ffff;
-  margin-top: 10px;
+  margin-top: -20px;
   margin-left: 10px;
+  margin-right: 10px;
+}
+
+.smallDishName {
+  font-size: 1rem !important;
+  line-height: 1.2em;
+  margin-top: -18px;
 }
 
 .dish_avail {
