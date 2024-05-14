@@ -39,7 +39,7 @@ const Archive_Page = () => {
               <h3>Archive List</h3>
               <div className={archiveCSS.Content_Filter}>
                 <select name="dishType" type="select">
-                  <option hidden>Fliter Archive?</option>
+                  <option hidden>Filter Archive?</option>
                   <option id="1">Week</option>
                   <option id="2">Monthly</option>
                   <option id="3">Yearly</option>

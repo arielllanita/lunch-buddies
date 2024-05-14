@@ -24,6 +24,15 @@
   right: 15px;
 }
 
+.customBtnClose{
+  width: 3px !important;
+  height: 3px !important;
+}
+
+.customBtnOrdered{
+  margin: 0 0 0 10px !important;
+}
+
 .modaltopContent {
   display: flex;
   justify-content: space-between;

@@ -686,11 +686,32 @@ const Maincontent = () => {
     setExtraOrder(rowExtraOrder);
   };
 
+  const totalItemsOnCart = () => {
+    let totalItems = 0;
+
+    if(mainOrder.length){
+      totalItems += mainOrder.length;
+    }
+    if(sideOrder.length){
+      totalItems += mainOrder.length;
+    }
+    if(sideOrder.length){
+      totalItems += extraOrder.length;
+    }
+
+    return totalItems;
+  }
+
+  const handleCartModal = (show) => {
+    showCart(show);
+  }
+  
   return (
     <Layout title={'Homepage - Innovuze Lunch Buddies'}>
       <div className={maincontentCSS.mainContent}>
         <Order
           show={cart}
+          handleCartModal={handleCartModal}
           mainOrder={mainOrder}
           sideOrder={sideOrder}
           deleteTableMainRow={deleteTableMainRow}
@@ -736,7 +757,11 @@ const Maincontent = () => {
                 <NavDropdown.Item onClick={signOut}>Log Out</NavDropdown.Item>
               </NavDropdown>
             </Nav>
-            <i className='bx bx-cart' onClick={() => showCart(!cart)} />
+            <i className='bx bx-cart position-relative' onClick={() => handleCartModal(true)}>
+              <span className={'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger ' + maincontentCSS.customBadge}>
+                {totalItemsOnCart()}
+              </span>
+            </i>
           </div>
         </div>
         <div className={maincontentCSS.headerContent}>
