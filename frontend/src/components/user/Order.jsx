@@ -246,7 +246,16 @@ const Order = ({
                     +
                   </Button>
                 </td>
-                <td>₱{sideOrders.dish_price_id.price}</td>
+                {/* <td>₱{sideOrders.dish_price_id.price}</td> */}
+                <td>
+                {(sideOrders.quantity === undefined ||
+                  sideOrders.quantity === 1) &&
+                  index === 0 ? (
+                  'Free'
+                ) : (
+                  '₱'+sideOrders.dish_price_id.price
+                )}
+                </td>
                 <td colSpan="3" className="remarks">
                   <span>{sideOrders.sideRemark.remarks}</span>
                 </td>
