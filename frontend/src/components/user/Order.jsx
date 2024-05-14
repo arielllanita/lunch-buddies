@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MDBTable, MDBTableHead, MDBTableBody } from 'mdb-react-ui-kit';
-import { Button, Modal } from 'react-bootstrap';
+import { Button, Modal, Container, Row, Col } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 
@@ -8,6 +8,7 @@ import './Order.css';
 
 const Order = ({
   show,
+  handleCartModal,
   mainOrder,
   sideOrder,
   deleteTableMainRow,
@@ -83,16 +84,29 @@ const Order = ({
       }
     });
   };
-
+  
   return (
     <div className={show ? 'modalContainer active' : 'modalContainer '}>
       <div className='modaltopContent'>
-        <span>Your Cart</span>
-        {getOrderedDish.length !== 0 && (
-          <Button type='submit' className='btn' onClick={handleOpenModal}>
-            Ordered
-          </Button>
-        )}
+        <Container>
+          <Row>
+            <Col className='text-start' sm={10}>
+              <span className='align-middle'>Your Cart </span>
+           
+              {getOrderedDish.length !== 0 && (
+                <>
+                  -
+                  <Button type='submit' className='btn customBtnOrdered' onClick={handleOpenModal}>
+                    Ordered
+                  </Button>
+                </>
+              )}
+            </Col>
+            <Col sm={2}>
+              <button type='button' className='btn-close customBtnClose align-middle' aria-label='Close' onClick={() => handleCartModal(false)}></button>
+            </Col>
+          </Row>
+       </Container>
       </div>
       <Modal show={showModal} onHide={handleCloseModal}>
         <Modal.Header closeButton>
@@ -232,7 +246,15 @@ const Order = ({
                     +
                   </Button>
                 </td>
-                <td>₱{sideOrders.dish_price_id.price}</td>
+                <td>
+                  {(sideOrders.quantity === undefined ||
+                    sideOrders.quantity === 1) &&
+                    index === 0 ? (
+                    'Free'
+                  ) : (
+                    '₱'+sideOrders.dish_price_id.price
+                  )}
+                </td>
                 <td colSpan="3" className="remarks">
                   <span>{sideOrders.sideRemark.remarks}</span>
                 </td>
