@@ -84,8 +84,7 @@ const Order = ({
       }
     });
   };
-  //console.log(show);
-  //console.log(showCart);
+  
   return (
     <div className={show ? 'modalContainer active' : 'modalContainer '}>
       <div className='modaltopContent'>
