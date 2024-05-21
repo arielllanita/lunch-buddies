@@ -693,9 +693,9 @@ const Maincontent = () => {
       totalItems += mainOrder.length;
     }
     if(sideOrder.length){
-      totalItems += mainOrder.length;
+      totalItems += sideOrder.length;
     }
-    if(sideOrder.length){
+    if(extraOrder.length){
       totalItems += extraOrder.length;
     }
 
@@ -914,15 +914,9 @@ const Maincontent = () => {
                             </span>
                           )}
                         </span>
-                        {itemMain.dish_price_id.dish_id.dish_name.length >= 18 ?  (
-                            <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
-                              {itemMain.dish_price_id.dish_id.dish_name}
-                            </span>
-                          ):(
-                          <span className={maincontentCSS.dish_name}>
-                            {itemMain.dish_price_id.dish_id.dish_name}
-                          </span>
-                        )}
+                        <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
+                          {itemMain.dish_price_id.dish_id.dish_name}
+                        </span>
                       </figcaption>
                     </div>
                   </button>
@@ -1030,15 +1024,9 @@ const Maincontent = () => {
                             </span>
                           )}
                         </span>
-                        {itemSide.dish_price_id.dish_id.dish_name.length >= 18 ?  (
-                            <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
-                              {itemSide.dish_price_id.dish_id.dish_name}
-                            </span>
-                          ) : (
-                            <span className={maincontentCSS.dish_name}>
-                              {itemSide.dish_price_id.dish_id.dish_name}
-                            </span>
-                        )}
+                        <span className={maincontentCSS.dish_name +' '+maincontentCSS.smallDishName}>
+                          {itemSide.dish_price_id.dish_id.dish_name}
+                        </span>
                       </figcaption>
                     </div>
                   </button>
@@ -1148,15 +1136,9 @@ const Maincontent = () => {
                             </span>
                           )}
                         </span>
-                        {itemExtraOrder.dish_price_id.dish_id.dish_name.length >= 18 ?  (
-                          <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
-                            {itemExtraOrder.dish_price_id.dish_id.dish_name}
-                          </span>
-                          ) : (
-                          <span className={maincontentCSS.dish_name}>
-                            {itemExtraOrder.dish_price_id.dish_id.dish_name}
-                          </span>
-                        )}
+                        <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
+                          {itemExtraOrder.dish_price_id.dish_id.dish_name}
+                        </span>
                       </figcaption>
                     </div>
                   </button>
