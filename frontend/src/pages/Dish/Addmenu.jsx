@@ -328,11 +328,11 @@ const Addmenu = () => {
           </div>
           <div className={addCSS.secondContent}>
             <div className={'row ' + addCSS.DishMenuHeader}>
-              <div className="col-sm-4 text-start">
+              <div className="col-sm-9 d-flex text-start align-items-center">
                 <h3 className={addCSS.DishMenuH3}>Dish Menu</h3>
-              </div> 
-              <div className="d-flex col-sm-8 text-start align-items-center">
+                
                 <select
+                  className={addCSS.SelectSupplier}
                   name="dishType"
                   onChange={(e) => handleSupplier(e)}
                   defaultValue={'default'}

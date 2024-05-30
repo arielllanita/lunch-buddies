@@ -7,6 +7,11 @@ import { useEffect } from 'react';
 import Swal from 'sweetalert2';
 import editIcon from '../../images/icon-edit.png';
 import Layout from '../../components/Layout';
+import { addDish, getDishPrice, addDishPrice, getDishPriceById, deleteDish } from '../../services/dishServices'; 
+import { getDishBySupplier, getSupplier } from '../../services/supplierServices'; 
+import { getSetDishSupplier, getSetDishMenuToday, getDishMenuByIdAndDate, updateDishMenuOfDay, createDishMenu } from '../../services/dishMenuServices'; 
+import { getMenuByDate, deleteMenuByDate, createMenu } from '../../services/menuServices'; 
+
 
 const groupedColumns = [
   {
@@ -52,9 +57,7 @@ const Dashboard = () => {
   useEffect(
     async (e) => {
       if (supplier) {
-        const { data: sup } = await axios.get(
-          `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/set/supplier/${supplier}/${date}`
-        );
+        const { data: sup } = await getSetDishSupplier(supplier, date);
         if (sup) {
           setDishes(sup);
         }
@@ -64,17 +67,13 @@ const Dashboard = () => {
   );
 
   useEffect(async () => {
-    const { data } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/supplier`
-    );
+    const { data } = await getSupplier();
     if (data) {
       setData(data);
       setSupplier(data[0].id);
     }
+    const { data: getDishMenuSetPerDate } = await getSetDishMenuToday(dateToday);
 
-    const { data: getDishMenuSetPerDate } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/dish_price_id/${dateToday}`
-    );
     if (getDishMenuSetPerDate) {
       setMenusToday(getDishMenuSetPerDate);
       if (getDishMenuSetPerDate != 0) {
@@ -221,16 +220,9 @@ const Dashboard = () => {
   const handleUpdate = async (id, e) => {
     e.preventDefault();
     let value = e.target.value;
-    const { data } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/${id}/${date}/search/`
-    );
+    const { data } = await getDishMenuByIdAndDate(id, date);
+    const updateAvailability = await updateDishMenuOfDay(data[0].id, value);
 
-    const updateAvailability = await axios.put(
-      `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/${data[0].id}/update/`,
-      {
-        dish_availability: value,
-      }
-    );
     await timeout(100);
     window.location.reload(false);
     setAvailabilityDisabled(true);
@@ -243,7 +235,7 @@ const Dashboard = () => {
     });
     setAvailabilityDisabled(true);
   };
-
+ 
   const confirmAction = async () => {
     Swal.fire({
       title: 'Are you sure to submit at',
@@ -254,42 +246,39 @@ const Dashboard = () => {
       cancelButtonColor: '#d33',
       confirmButtonText: 'Confirm',
     }).then(async (result) => {
-      // const { deleteMenus } = await axios.delete(`${process.env.REACT_APP_API_ENDPOINT}/menu/${date}/`)
-      const { data: menuDate } = await axios.post(
-        `${process.env.REACT_APP_API_ENDPOINT}/menu/`,
-        {
-          id: null,
-          date: date,
-        }
-      );
 
-      const items = menu.map(({ id, availability }) => ({
-        dish_availability: Number(availability),
-        dish_price_id: id,
-      }));
+      getMenuByDate(date)
+      .then(async (response) => {
 
-      const dishMenu = await axios.post(
-        `${process.env.REACT_APP_API_ENDPOINT}/dish_menu/`,
-        {
-          items,
-          menu_id: menuDate.id,
+        if(response.data.length !== 0){
+          await deleteMenuByDate(date);
         }
-      );
-      if (result.isConfirmed) {
-        Swal.fire({
-          position: 'center',
-          title: 'Submitted',
-          text: 'successfully.',
-          icon: 'success',
-          showConfirmButton: false,
-          timer: 1500,
-        });
-        await timeout(500);
-        window.location.reload(false);
-      }
+
+        const { data: menuDate } = await createMenu(date);  
+  
+        const items = menu.map(({ id, availability }) => ({
+          dish_availability: Number(availability),
+          dish_price_id: id,
+        }));
+  
+        const dishMenu = await createDishMenu(items, menuDate.id);
+
+        if (result.isConfirmed) {
+          Swal.fire({
+            position: 'center',
+            title: 'Submitted',
+            text: 'successfully.',
+            icon: 'success',
+            showConfirmButton: false,
+            timer: 1500,
+          });
+          await timeout(500);
+          window.location.reload(false);
+        }
+      });
     });
   };
-
+  
   const handlePost = async (e) => {
     e.preventDefault();
 
@@ -311,15 +300,13 @@ const Dashboard = () => {
       confirmButtonText: 'Confirm',
     }).then(async (result) => {
       if (result.isConfirmed) {
-        const { deleteMenus } = await axios.delete(
-          `${process.env.REACT_APP_API_ENDPOINT}/menu/${dateToday}/`
-        );
+        const { deleteMenus } = await deleteMenuByDate(dateToday);
         await timeout(500);
         window.location.reload(false);
       }
     });
   };
-
+  
   return (
     <Layout title={'Dashboard - Admin'}>
       <div className={dashCSS.mainContainer}>
