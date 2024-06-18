@@ -26,6 +26,7 @@ const Order = ({
   getOrderedDish,
 }) => {
   const [showModal, setShowModal] = useState(false);
+
   function timeout(delay) {
     return new Promise((res) => setTimeout(res, delay));
   }
@@ -90,21 +91,29 @@ const Order = ({
       <div className='modaltopContent'>
         <Container>
           <Row>
-            <Col className='text-start' sm={10}>
-              <span className='align-middle'>Your Cart </span>
-           
-              {getOrderedDish.length !== 0 && (
-                <>
-                  -
-                  <Button type='submit' className='btn customBtnOrdered' onClick={handleOpenModal}>
-                    Ordered
-                  </Button>
-                </>
-              )}
+            <Col className='text-start' sm={12}>
+              <div className="d-flex align-items-center">
+                <span className='me-1'>Your Cart </span>
+            
+                {getOrderedDish.length !== 0 && (
+                  <>
+                    -
+                    <Button type='submit' className='btn d-flex align-items-center ms-2 customBtnOrdered' onClick={handleOpenModal}>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="19" fill="currentColor" className="bi bi-clipboard-check-fill me-2" viewBox="0 0 16 16">
+                        <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708"/>
+                      </svg>
+                      Ordered
+                    </Button>
+                  </>
+                )}
+
+                <button type='button' className='btn-close customBtnClose align-middle ms-auto' aria-label='Close' onClick={() => handleCartModal(false)}></button>
+              </div>
             </Col>
-            <Col sm={2}>
+            {/* <Col sm={2}>
               <button type='button' className='btn-close customBtnClose align-middle' aria-label='Close' onClick={() => handleCartModal(false)}></button>
-            </Col>
+            </Col> */}
           </Row>
        </Container>
       </div>
@@ -346,7 +355,16 @@ const Order = ({
           </div>
         </div>
         <div className='rightFooter'>
-          <Button type='submit' className='btn' onClick={HandleOrder}>
+          <Button 
+            type='submit' 
+            className='btn btn-primary d-flex align-items-center' 
+            onClick={HandleOrder} 
+            disabled={extraOrder.length !== 0 || sideOrder.length !== 0 || mainOrder.length !==0 ? false : true}
+            style={{backgroundColor: extraOrder.length !== 0 || sideOrder.length !== 0 || mainOrder.length !==0 ? null : '#333333'}}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-check-circle-fill me-1" viewBox="0 0 16 16">
+              <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+            </svg>
             Confirm
           </Button>
           <span id='ws-id'></span>
