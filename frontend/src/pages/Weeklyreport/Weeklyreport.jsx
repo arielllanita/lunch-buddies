@@ -97,7 +97,9 @@ const Weeklyreport = () => {
   }, []);
 
   useEffect(async () => {
-    handleGo();
+    if(supplier.length !== 0){
+      handleGo();
+    }
   }, [supplier]);
 
   const handleGo = async () => {
