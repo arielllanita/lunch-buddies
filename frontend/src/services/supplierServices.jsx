@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const getSupplier = () => {
-	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/supplier`)
+	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/supplier/`)
 }
 
 const getDishBySupplier = (supplierId) => {
