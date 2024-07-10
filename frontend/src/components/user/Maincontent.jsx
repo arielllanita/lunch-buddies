@@ -11,6 +11,7 @@ import { setAdmin } from '../auth/RequireAuth';
 import { v4 as uuidv4 } from 'uuid';
 import Swal from 'sweetalert2';
 import Layout from '../Layout';
+import { getOrderByDate } from '../../services/orderServices'; 
 
 const Maincontent = () => {
   const [cart, showCart] = useState(false);
@@ -281,11 +282,15 @@ const Maincontent = () => {
     refreshside();
     refreshextra();
     //getting the order_id to set if it exists
-    axios
-      .get(`${process.env.REACT_APP_API_ENDPOINT}/order/search/${dateToday}`)
-      .then((res) => {
-        setExist(res.data);
-      });
+    
+    
+    //getOrderByDate(dateToday).then((response) => setExist(response.data))
+    
+    // axios
+    //   .get(`${process.env.REACT_APP_API_ENDPOINT}/order/search/${dateToday}`)
+    //   .then((res) => {
+    //     setExist(res.data);
+    //   });
   }, []);
 
   useEffect(() => {
