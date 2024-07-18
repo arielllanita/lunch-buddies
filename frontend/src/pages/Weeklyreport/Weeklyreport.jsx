@@ -6,9 +6,11 @@ import { orderBy } from '@progress/kendo-data-query';
 import { Button } from 'react-bootstrap';
 import axios from 'axios';
 import weeklyCSS from './Weeklyreport.module.css';
-import { ExcelExport } from '@progress/kendo-react-excel-export';
-import { Grid, GridColumn } from '@progress/kendo-react-grid';
+import { ExcelExport, ExcelExportColumn, ExcelExportColumnGroup } from '@progress/kendo-react-excel-export';
+import { Grid, GridColumn, GridRow, GridCell } from '@progress/kendo-react-grid';
 import Layout from '../../components/Layout';
+import { getUserOrderBySupplierAndDate, getUserExtraOrderBySupplierAndDate } from '../../services/orderServices'; 
+import { process } from "@progress/kendo-data-query";
 
 const getDefaultDates = () => {
   const date = new Date();
@@ -64,6 +66,28 @@ const Weeklyreport = () => {
     []
   );
 
+  // const secondColumns = useMemo(
+  //   () => [
+  //     {
+  //       Header: 'Date',
+  //       accessor: 'date',
+  //     },
+  //     {
+  //       Header: 'Number of Employees',
+  //       accessor: 'number_of_employees',
+  //     },
+  //     {
+  //       Header: 'Price',
+  //       accessor: 'price',
+  //     },
+  //     {
+  //       Header: 'Total Amount',
+  //       accessor: 'total_amount',
+  //     },
+  //   ],
+  //   []
+  // );
+
   const secondColumns = useMemo(
     () => [
       {
@@ -81,7 +105,7 @@ const Weeklyreport = () => {
       {
         Header: 'Total Amount',
         accessor: 'total_amount',
-      },
+      }
     ],
     []
   );
@@ -106,6 +130,7 @@ const Weeklyreport = () => {
     const { data: sup } = await axios.get(
       `${process.env.REACT_APP_API_ENDPOINT}/order/search/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
     );
+    //const { data: sup } = await getUserOrderBySupplierAndDate(supplier, defaultDates.startDate, defaultDates.endDate)
     if (sup) {
       setFirstTableDate(sup);
     }
@@ -113,6 +138,7 @@ const Weeklyreport = () => {
     const { data: orderSummaryData } = await axios.get(
       `${process.env.REACT_APP_API_ENDPOINT}/order_summary/search/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
     );
+    //console.log(orderSummaryData)
     setSecondTableDate(orderSummaryData);
 
     const { data: total } = await axios.get(
@@ -123,15 +149,42 @@ const Weeklyreport = () => {
     const { data: extraOrders } = await axios.get(
       `${process.env.REACT_APP_API_ENDPOINT}/order/search/by_supplier/extra/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}`
     );
+    //const { data: extraOrders } = await getUserExtraOrderBySupplierAndDate(supplier, defaultDates.startDate, defaultDates.endDate)
     setExtra(extraOrders);
   };
+  const me = firstTableDate.map((a) => { return a.order_id.order_date})
+  //console.log(me)
+  //let group;
+  //if(firstTableDate.length !== 0){
+    let group = [
+      {
+        field: "order_id?.order_date"
+      },
+    ];
+ // }
 
+  const ordersGroupByDate = process(firstTableDate, {
+    group: group,
+  }).data;
+ 
   const firstsort = firstTableDate.sort((a, b) =>
     b.order_id.order_date.localeCompare(a.order_id.order_date)
   );
+
+  const listOrderOfEmployees = ordersGroupByDate.sort((a, b) =>
+    b.order_id.order_date.localeCompare(a.order_id.order_date)
+  );
+
   const secondsort = secondTableDate.sort((a, b) =>
     b.date.localeCompare(a.date)
   );
+  console.log(firstTableDate)
+  console.log(secondTableDate)
+
+  //orginal codes
+  // const secondsort = data1.sort((a, b) =>
+  //   b.date.localeCompare(a.date)
+  // );
   const thirdsort = extra.sort((a, b) => b.date.localeCompare(a.date));
   class App extends React.Component {
     _export;
@@ -181,12 +234,13 @@ const Weeklyreport = () => {
                 title="Employee Name"
                 width="150px"
               />
-              <GridColumn field="order_id.order_date" title="Date" />
+              <GridColumn field="order_id?.order_date" title="Date" />
             </Grid>
           </ExcelExport>
 
           <ExcelExport
-            data={secondsort}
+            data={listOrderOfEmployees}
+            group={group}
             ref={(exporter) => {
               this._exportGridTwo = exporter;
             }}
@@ -199,9 +253,30 @@ const Weeklyreport = () => {
             >
               Export to Excel
             </button>
+            
+            <ExcelExportColumn
+              field="order_id.employee_name"
+              title="Name"
+              width={350}
+            />
+            <ExcelExportColumn
+              field="order_id.order_date"
+              title="Date"
+              hidden={true}
+            />
+            <ExcelExportColumnGroup
+              title="List of Employees who received the free meal from January 2-5, 2024"
+              headerCellOptions={{
+                textAlign: "center",
+              }}
+            >
+              <ExcelExportColumn title="meow" field="order_id.employee_name" />
+              <ExcelExportColumn title="meow2" field="order_id.employee_name" />
+            </ExcelExportColumnGroup>
+            {/* Original codes 
             <Grid
               data={secondsort}
-              style={{ height: '490px', display: 'none' }}
+              style={{ height: '490px', display: 'none'  }}
               resizable={true}
             >
               <GridColumn field="date" title="Date" />
@@ -212,7 +287,8 @@ const Weeklyreport = () => {
               />
               <GridColumn field="price" title="Price" />
               <GridColumn field="total_amount" title="Total Amount" />
-            </Grid>
+              <Grid field="supplier" title="Supplier" />
+            </Grid> */}
           </ExcelExport>
           <ExcelExport
             data={[grandTotal]}

@@ -80,7 +80,7 @@ const Maincontent = () => {
   const [mainDishData, setMainDishData] = useState([]);
   const [sideDishData, setSideDishData] = useState([]);
   const [extraOrderData, setExtraOrderData] = useState([]);
-  const [headername, setHeadername] = useState('None');
+  const [headername, setHeadername] = useState('');
   const [exist, setExist] = useState([]);
   const [quantity, setQuantity] = useState(1);
   const [total, setTotal] = useState(0);
@@ -283,14 +283,8 @@ const Maincontent = () => {
     refreshextra();
     //getting the order_id to set if it exists
     
-    
+    /* Commented for now, not used */
     //getOrderByDate(dateToday).then((response) => setExist(response.data))
-    
-    // axios
-    //   .get(`${process.env.REACT_APP_API_ENDPOINT}/order/search/${dateToday}`)
-    //   .then((res) => {
-    //     setExist(res.data);
-    //   });
   }, []);
 
   useEffect(() => {

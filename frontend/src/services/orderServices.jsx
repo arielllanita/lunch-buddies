@@ -4,10 +4,18 @@ const getOrderByDate = (date) => {
 	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/order/search/${date}/`)
 }
 
-// const getDishBySupplier = (supplierId) => {
-// 	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/supplier/${supplierId}`)
-// }
+const getUserOrderBySupplierAndDate = (supplier, startDate, endDate) => {
+	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/order/search/by_supplier/${supplier}/${startDate}/${endDate}`)
+}
+
+const getUserExtraOrderBySupplierAndDate = (supplier, startDate, endDate) => {
+	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/order/search/by_supplier/extra/${supplier}/${startDate}/${endDate}`)
+}
+
+
 
 export {
-    getOrderByDate
+    getOrderByDate,
+	getUserOrderBySupplierAndDate,
+	getUserExtraOrderBySupplierAndDate
 }
