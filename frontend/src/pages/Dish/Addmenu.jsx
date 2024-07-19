@@ -125,7 +125,6 @@ const Addmenu = () => {
             showConfirmButton: true,
             timer: 2000,
           });
-          console.log(image);
         });
     });
   };
@@ -194,7 +193,6 @@ const Addmenu = () => {
             const dishid = res.data.dish_id.id;
             deleteDish(dishid)
               .then((response) => {
-                console.log(response.data);
                 refreshprice();
               })
               .catch((error) => {

@@ -175,9 +175,7 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
         main_dish = []
         extra_order = []
         side_dish =[]
-        test = []
         
-
         order_dish_from_db = OrderedDish.select()
         filtered_by_dates = [OrderedDishDetails.from_orm(data) for data in order_dish_from_db if between(data.order_id.order_date, from_date, to_date)]
         filtered_by_supplier_id = filter(lambda data: data.dish_menu_id.dish_price_id.dish_id.supplier.id == uid, filtered_by_dates)
@@ -248,7 +246,7 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
                             side[0]['quantity'] = side[0]['quantity'] -1
                             side[0]['total'] = side[0]['total'] - side[0]['unit_price']
                 side_dish_extra += side
-        if side_dish[0]['side_dish_free'] == True:
+        if(len(side_dish) > 0):
             to_return = main_dish_extra + side_dish_extra + extra_order
         else:
             to_return = main_dish_extra + side_dish + extra_order
