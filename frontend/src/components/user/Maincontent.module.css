@@ -154,7 +154,7 @@ li {
 
 .Content .topContent span {
   display: flex;
-  margin-top: 30px;
+  margin-top: 15px;
   margin-left: 0px;
   padding: 0px 0px;
   color: rgba(0, 0, 0, 0.75);
@@ -276,6 +276,7 @@ li {
   margin-top: -20px;
   margin-left: 10px;
   margin-right: 10px;
+  text-decoration: underline;
 }
 
 .smallDishName {

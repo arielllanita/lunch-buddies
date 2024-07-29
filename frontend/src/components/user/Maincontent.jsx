@@ -86,6 +86,7 @@ const Maincontent = () => {
   const [mainOrder, setMainOrder] = useState([]);
   const [sideOrder, setSideOrder] = useState([]);
   const [extraOrder, setExtraOrder] = useState([]);
+  const [dishSupplier, setDishSupplier] = useState([]);
   const [mainRemark, setMainRemark] = useState({
     remarks: '',
   });
@@ -224,6 +225,8 @@ const Maincontent = () => {
         });
         localStorage.setItem('main_dish', JSON.stringify(mainDishArry));
         setMainDishData(mainDishArry);
+        setDishSupplier(mainDishArry[0].dish_price_id.dish_id.supplier.supplier_name)
+
         if (fname === undefined) {
           signOut();
         } else if (fname === 'None') {
@@ -693,9 +696,9 @@ const Maincontent = () => {
       totalItems += mainOrder.length;
     }
     if(sideOrder.length){
-      totalItems += mainOrder.length;
+      totalItems += sideOrder.length;
     }
-    if(sideOrder.length){
+    if(extraOrder.length){
       totalItems += extraOrder.length;
     }
 
@@ -705,7 +708,7 @@ const Maincontent = () => {
   const handleCartModal = (show) => {
     showCart(show);
   }
-  
+
   return (
     <Layout title={'Homepage - Innovuze Lunch Buddies'}>
       <div className={maincontentCSS.mainContent}>
@@ -758,8 +761,8 @@ const Maincontent = () => {
               </NavDropdown>
             </Nav>
             <i className='bx bx-cart position-relative' onClick={() => handleCartModal(true)}>
-              <span className={'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger ' + maincontentCSS.customBadge}>
-                {totalItemsOnCart()}
+              <span className={'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger ' + maincontentCSS.customBadge} style={{ 'display' : totalItemsOnCart() === 0 ? 'none' : '' }}>
+                {totalItemsOnCart() === 0 ? null : totalItemsOnCart()}
               </span>
             </i>
           </div>
@@ -809,7 +812,9 @@ const Maincontent = () => {
             <span style={{ color: 'white' }}>MENU FOR TODAY!!</span>
           </div>
         </div>
+        <div className="mt-4 d-flex justify-content-center align-items-center"><h5 className="fw-medium">Supplier: </h5> <h4 className="fw-bold ms-2">{ dishSupplier }</h4></div>
         <div className={maincontentCSS.Content}>
+         
           <div className={maincontentCSS.topContent}>
             <span>Main Dish</span>
             {/* <input
@@ -876,7 +881,7 @@ const Maincontent = () => {
                     onClick={handleMainSubmit}
                     disabled={mainOrder.some((c) => c.id === activeMainDish.id)}
                   >
-                    Confirm
+                    Add Dish
                   </Button>
                 </Modal.Footer>
               </Modal>
@@ -886,7 +891,7 @@ const Maincontent = () => {
                     onClick={() => handleMainDish(itemMain)}
                     type='submit'
                     className={maincontentCSS.btn}
-                    disabled={itemMain.total_orders === 0}
+                    disabled={itemMain.total_orders === 0  || getOrderedDish.length !== 0}
                   >
                     <div className={maincontentCSS.dish_container}>
                       <picture>
@@ -899,7 +904,9 @@ const Maincontent = () => {
                         </div>
                       </picture>
                       <div className={maincontentCSS.dish_btn}>
-                        <div className={maincontentCSS.dish_text}>+</div>
+                        {getOrderedDish.length === 0 ? (
+                          <div className={maincontentCSS.dish_text}>+</div>
+                        ) : null }
                       </div>
                       <figcaption className={'d-flex align-items-center ' + maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
@@ -914,15 +921,9 @@ const Maincontent = () => {
                             </span>
                           )}
                         </span>
-                        {itemMain.dish_price_id.dish_id.dish_name.length >= 18 ?  (
-                            <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
-                              {itemMain.dish_price_id.dish_id.dish_name}
-                            </span>
-                          ):(
-                          <span className={maincontentCSS.dish_name}>
-                            {itemMain.dish_price_id.dish_id.dish_name}
-                          </span>
-                        )}
+                        <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
+                          {itemMain.dish_price_id.dish_id.dish_name}
+                        </span>
                       </figcaption>
                     </div>
                   </button>
@@ -992,7 +993,7 @@ const Maincontent = () => {
                     onClick={handleSideSubmit}
                     disabled={sideOrder.some((c) => c.id === activeSideDish.id)}
                   >
-                    Confirm
+                    Add Dish
                   </Button>
                 </Modal.Footer>
               </Modal>
@@ -1002,7 +1003,7 @@ const Maincontent = () => {
                     onClick={() => handleSideDish(itemSide)}
                     type='submit'
                     className={maincontentCSS.btn}
-                    disabled={itemSide.total_orders === 0}
+                    disabled={itemSide.total_orders === 0 || getOrderedDish.length !== 0}
                   >
                     <div className={maincontentCSS.dish_container}>
                       <picture>
@@ -1015,7 +1016,9 @@ const Maincontent = () => {
                         </div>
                       </picture>
                       <div className={maincontentCSS.dish_btn}>
-                        <div className={maincontentCSS.dish_text}>+</div>
+                        {getOrderedDish.length === 0 ? (
+                          <div className={maincontentCSS.dish_text}>+</div>
+                        ) : null }
                       </div>
                       <figcaption className={'d-flex align-items-center '+maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
@@ -1030,15 +1033,9 @@ const Maincontent = () => {
                             </span>
                           )}
                         </span>
-                        {itemSide.dish_price_id.dish_id.dish_name.length >= 18 ?  (
-                            <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
-                              {itemSide.dish_price_id.dish_id.dish_name}
-                            </span>
-                          ) : (
-                            <span className={maincontentCSS.dish_name}>
-                              {itemSide.dish_price_id.dish_id.dish_name}
-                            </span>
-                        )}
+                        <span className={maincontentCSS.dish_name +' '+maincontentCSS.smallDishName}>
+                          {itemSide.dish_price_id.dish_id.dish_name}
+                        </span>
                       </figcaption>
                     </div>
                   </button>
@@ -1110,7 +1107,7 @@ const Maincontent = () => {
                       (c) => c.id === activeExtraOrder.id
                     )}
                   >
-                    Confirm
+                    Add Dish
                   </Button>
                 </Modal.Footer>
               </Modal>
@@ -1120,7 +1117,7 @@ const Maincontent = () => {
                     onClick={() => handleExtraOrder(itemExtraOrder)}
                     type='submit'
                     className={maincontentCSS.btn}
-                    disabled={itemExtraOrder.total_orders === 0}
+                    disabled={itemExtraOrder.total_orders === 0  || getOrderedDish.length !== 0}
                   >
                     <div className={maincontentCSS.dish_container}>
                       <picture>
@@ -1133,7 +1130,9 @@ const Maincontent = () => {
                         </div>
                       </picture>
                       <div className={maincontentCSS.dish_btn}>
-                        <div className={maincontentCSS.dish_text}>+</div>
+                        {getOrderedDish.length === 0 ? (
+                          <div className={maincontentCSS.dish_text}>+</div>
+                        ) : null }
                       </div>
                       <figcaption className={'d-flex align-items-center '+ maincontentCSS.dish_info}>
                         <span className={maincontentCSS.dish_avail}>
@@ -1142,21 +1141,20 @@ const Maincontent = () => {
                               Not Available
                             </span>
                           ) : (
+                            <>
                             <span>
                               Availability: {itemExtraOrder.total_orders}/
                               {itemExtraOrder.dish_availability}
                             </span>
+                            <span className="ms-5">
+                              Price: &#8369; {itemExtraOrder.dish_price_id.price}
+                            </span>
+                           </>
                           )}
                         </span>
-                        {itemExtraOrder.dish_price_id.dish_id.dish_name.length >= 18 ?  (
-                          <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
-                            {itemExtraOrder.dish_price_id.dish_id.dish_name}
-                          </span>
-                          ) : (
-                          <span className={maincontentCSS.dish_name}>
-                            {itemExtraOrder.dish_price_id.dish_id.dish_name}
-                          </span>
-                        )}
+                        <span className={maincontentCSS.dish_name +' '+ maincontentCSS.smallDishName}>
+                          {itemExtraOrder.dish_price_id.dish_id.dish_name}
+                        </span>
                       </figcaption>
                     </div>
                   </button>

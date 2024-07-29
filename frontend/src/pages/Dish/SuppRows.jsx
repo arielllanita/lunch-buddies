@@ -2,9 +2,7 @@ import suppCSS from "./Supplier.module.css";
 
 function SuppRows({ rowsData, deleteSuppRows, handleChange }) {
   return rowsData.map((data, index) => {
-    console.log(index);
     const { supplier_name } = data;
-    console.log(supplier_name);
 
     return (
       <table>

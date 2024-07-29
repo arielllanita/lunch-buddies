@@ -1,16 +1,12 @@
 import { useState,useEffect } from "react";
 import './img_holder.css';
-import axios from "axios";
 import placeHolderImg from '../../images/backgroundimage.jpg';
+import { getSupplier } from '../../services/supplierServices';
 
 function TableRows({ rowsData, deleteTableRows, handleChange,handleImage, profileimg}) {
   const [sup, setSup] = useState([]);
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_ENDPOINT}/supplier`)
-      .then(res => {
-        setSup(res.data)
-      }
-      )
+    getSupplier().then((response) => setSup(response.data))
   }, [])
 
   return rowsData.map((data, index) => {
