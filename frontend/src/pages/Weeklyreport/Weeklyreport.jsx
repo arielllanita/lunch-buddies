@@ -114,9 +114,6 @@ const Weeklyreport = () => {
       setFirstTableDate(orders);
     }
 
-    // const { data: orderSummaryData } = await axios.get(
-    //   `${process.env.REACT_APP_API_ENDPOINT}/order_summary/search/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
-    // );
     const { data: orderSummaryData } = await getOrderSummaryBySupplierAndDateRange(supplier, defaultDates.startDate, defaultDates.endDate)
 
     if(orderSummaryData){
@@ -130,9 +127,6 @@ const Weeklyreport = () => {
       setSecondTableDate(orderSummary);
     }
 
-    // const { data: total } = await axios.get(
-    //   `${process.env.REACT_APP_API_ENDPOINT}/order_summary/grand_total/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
-    // );
     const { data: total } = await getOrderGrandTotalBySupplierAndDateRange(supplier, defaultDates.startDate, defaultDates.endDate)
     setGrandTotal(total[0]);
 
