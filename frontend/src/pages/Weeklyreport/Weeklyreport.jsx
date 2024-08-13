@@ -2,15 +2,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import TableContainer from './components/TableContainer';
 import TableContainerTwo from './components/TableContainerTwo';
-import { orderBy } from '@progress/kendo-data-query';
 import { Button } from 'react-bootstrap';
 import axios from 'axios';
 import weeklyCSS from './Weeklyreport.module.css';
-import { ExcelExport, ExcelExportColumn, ExcelExportColumnGroup } from '@progress/kendo-react-excel-export';
-import { Grid, GridColumn, GridRow, GridCell } from '@progress/kendo-react-grid';
+import { ExcelExport, ExcelExportColumn } from '@progress/kendo-react-excel-export';
+import { Grid, GridColumn } from '@progress/kendo-react-grid';
 import Layout from '../../components/Layout';
-import { getUserOrderBySupplierAndDate, getUserExtraOrderBySupplierAndDate } from '../../services/orderServices'; 
-import { process } from "@progress/kendo-data-query";
+import { process, aggregateBy } from "@progress/kendo-data-query";
+import { getUserOrderBySupplierAndDate, getUserExtraOrderBySupplierAndDate } from '../../services/orderServices';
+import { getSupplier } from '../../services/supplierServices';
+import { getOrderSummaryBySupplierAndDateRange, getOrderGrandTotalBySupplierAndDateRange } from '../../services/orderSummaryServices';
 
 const getDefaultDates = () => {
   const date = new Date();
@@ -35,6 +36,7 @@ const Weeklyreport = () => {
   const [firstTableDate, setFirstTableDate] = useState([]);
   const [secondTableDate, setSecondTableDate] = useState([]);
   const [supplier, setSupplier] = useState([]);
+  const [supplierName, setSupplierName] = useState([]);
   const [data, setData] = useState([]);
   const [grandTotal, setGrandTotal] = useState([]);
   const [extra, setExtra] = useState([]);
@@ -66,28 +68,6 @@ const Weeklyreport = () => {
     []
   );
 
-  // const secondColumns = useMemo(
-  //   () => [
-  //     {
-  //       Header: 'Date',
-  //       accessor: 'date',
-  //     },
-  //     {
-  //       Header: 'Number of Employees',
-  //       accessor: 'number_of_employees',
-  //     },
-  //     {
-  //       Header: 'Price',
-  //       accessor: 'price',
-  //     },
-  //     {
-  //       Header: 'Total Amount',
-  //       accessor: 'total_amount',
-  //     },
-  //   ],
-  //   []
-  // );
-
   const secondColumns = useMemo(
     () => [
       {
@@ -105,87 +85,127 @@ const Weeklyreport = () => {
       {
         Header: 'Total Amount',
         accessor: 'total_amount',
-      }
+      },
     ],
     []
   );
 
+  const month = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
   useEffect(async () => {
-    const { data } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/supplier/`
-    );
+    const { data } = await getSupplier();
     if (data) {
       setData(data);
-      setSupplier(data[0].id);
+      supplierInfo(data[0].id);
     }
   }, []);
 
   useEffect(async () => {
     if(supplier.length !== 0){
+      const supplierData = data.find(a => a.id === supplier);
+      setSupplierName(supplierData.supplier_name)
       handleGo();
     }
   }, [supplier]);
-
+  
   const handleGo = async () => {
-    const { data: sup } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/order/search/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
-    );
-    //const { data: sup } = await getUserOrderBySupplierAndDate(supplier, defaultDates.startDate, defaultDates.endDate)
-    if (sup) {
-      setFirstTableDate(sup);
+    const { data : orders } = await getUserOrderBySupplierAndDate(supplier, defaultDates.startDate, defaultDates.endDate);
+    if(orders){
+      setFirstTableDate(orders);
     }
 
-    const { data: orderSummaryData } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/order_summary/search/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
-    );
-    //console.log(orderSummaryData)
-    setSecondTableDate(orderSummaryData);
+    // const { data: orderSummaryData } = await axios.get(
+    //   `${process.env.REACT_APP_API_ENDPOINT}/order_summary/search/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
+    // );
+    const { data: orderSummaryData } = await getOrderSummaryBySupplierAndDateRange(supplier, defaultDates.startDate, defaultDates.endDate)
 
-    const { data: total } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/order_summary/grand_total/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
-    );
+    if(orderSummaryData){
+      const orderSummary = orderSummaryData.map((a) => {
+        return {
+          ...a,
+          supplier: supplierName, 
+          orders: orders.filter((b) => b.order_id.order_date === a.date)
+        };
+      })
+      setSecondTableDate(orderSummary);
+    }
+
+    // const { data: total } = await axios.get(
+    //   `${process.env.REACT_APP_API_ENDPOINT}/order_summary/grand_total/by_supplier/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}/`
+    // );
+    const { data: total } = await getOrderGrandTotalBySupplierAndDateRange(supplier, defaultDates.startDate, defaultDates.endDate)
     setGrandTotal(total[0]);
 
-    const { data: extraOrders } = await axios.get(
-      `${process.env.REACT_APP_API_ENDPOINT}/order/search/by_supplier/extra/${supplier}/${defaultDates.startDate}/${defaultDates.endDate}`
-    );
-    //const { data: extraOrders } = await getUserExtraOrderBySupplierAndDate(supplier, defaultDates.startDate, defaultDates.endDate)
+    const { data: extraOrders } = await getUserExtraOrderBySupplierAndDate(supplier, defaultDates.startDate, defaultDates.endDate);
     setExtra(extraOrders);
   };
-  const me = firstTableDate.map((a) => { return a.order_id.order_date})
-  //console.log(me)
-  //let group;
-  //if(firstTableDate.length !== 0){
-    let group = [
-      {
-        field: "order_id?.order_date"
-      },
-    ];
- // }
-
-  const ordersGroupByDate = process(firstTableDate, {
-    group: group,
-  }).data;
  
-  const firstsort = firstTableDate.sort((a, b) =>
-    b.order_id.order_date.localeCompare(a.order_id.order_date)
-  );
+  const supplierInfo = (supplierId) => {
+    setSupplier(supplierId);
+    const supplier = data.find(a => a.id === supplierId);
+    if(supplier){
+      setSupplierName(supplier.supplier_name)
+    }
+  }
 
-  const listOrderOfEmployees = ordersGroupByDate.sort((a, b) =>
-    b.order_id.order_date.localeCompare(a.order_id.order_date)
-  );
-
+  const summary = [
+    {
+      field: "total_amount",
+      aggregate: "sum",
+    },
+    {
+      field: "number_of_employees",
+      aggregate: "sum",
+    }
+  ];
+  const sumOfSummary = aggregateBy(secondTableDate, summary);
   const secondsort = secondTableDate.sort((a, b) =>
-    b.date.localeCompare(a.date)
+    a.date.localeCompare(b.date)
   );
-  console.log(firstTableDate)
-  console.log(secondTableDate)
 
-  //orginal codes
-  // const secondsort = data1.sort((a, b) =>
-  //   b.date.localeCompare(a.date)
-  // );
+  const totalAmountSumFooter = () => {
+    return `P ${sumOfSummary.total_amount.sum.toFixed(2)}`;
+  };
+
+  const totalEmployeeSumFooter = () => {
+    return sumOfSummary.number_of_employees.sum;
+  };
+
+  const grandTotalFooter = () => {
+    return 'Grand Total';
+  };
+  
   const thirdsort = extra.sort((a, b) => b.date.localeCompare(a.date));
+
+  const startDate = new Date(defaultDates.startDate);
+  const endDate = new Date(defaultDates.endDate);
+  const startMonth = month[startDate.getMonth()];
+  const startDay = startDate.getDate();
+  const endMonth = month[endDate.getMonth()];
+  const endDay = endDate.getDate();
+  const startRangeYear = startDate.getFullYear();
+  const endRangeYear = endDate.getFullYear();
+
+  let excelReportDateRange = startMonth+' '+startDay+', '+startRangeYear+' - '+endMonth+' '+endDay+', '+endRangeYear;
+
+  const DetailComponent = (props) => {
+    const data = props.dataItem.details;
+    if (data) {
+      return (
+        <Grid data={data}>
+          <GridColumn field="order_id.employee_name" title="Employee Name" width="120px" />
+        </Grid>
+      );
+    }
+    return (
+      <div style={{ height: "50px", width: "100%" }}>
+        <div style={{ position: "absolute", width: "100%" }}>
+          <div className="k-loading-image" />
+        </div>
+      </div>
+    );
+  }
+
   class App extends React.Component {
     _export;
     export = () => {
@@ -200,6 +220,43 @@ const Weeklyreport = () => {
       optionsGridOne.sheets[1].title = 'Accounting Sheet';
       optionsGridOne.sheets[2].title = 'Grand Total';
       optionsGridOne.sheets[3].title = 'Lunch Extra Orders';
+
+      let rows = optionsGridOne.sheets[0].rows;
+      //let headerOptions = rows[0].cells[0]; Commented for now, might use this in the future
+      let data = secondsort;
+      let count = 0;
+
+      for (let idx = data.length - 1; idx >= 0; idx--) {
+        let employeeOrderKeys = Object.keys(secondsort[idx].orders)
+      
+        let employeeOrders = secondsort[idx].orders.filter((a) => 
+          a.order_id.order_date === data[idx].date
+        );
+        for (
+          let employeeIdx = employeeOrders.length - 1;
+          employeeIdx >= 0;
+          employeeIdx--
+        ) {
+          const employee = employeeOrders[employeeIdx];
+          let employeeKeys = parseInt(employeeOrderKeys[employeeIdx]) + 1;
+
+          rows.splice(idx + 5, 0, {
+            cells: [
+              { value: employeeKeys },
+              { value: employee.order_id.employee_name },
+            ],
+          });
+        }
+        // Commented for now, might use this in the future
+        // rows.splice(idx + 3, 0, {
+        //   cells: [
+        //     //{},
+        //     //Object.assign({}, headerOptions, { value: "Employee Name" }),
+        //   ],
+        // });
+        count++;
+      }
+
       this._exportGridOne.save(
         optionsGridOne,
         optionsGridTwo,
@@ -210,12 +267,12 @@ const Weeklyreport = () => {
       return (
         <div>
           <ExcelExport
-            data={firstsort}
+            data={secondsort}
             ref={(exporter) => {
               this._exportGridOne = exporter;
             }}
             fileName={`Weekly Report`}
-          >
+          > 
             <Button
               variant="success"
               title="Export PDF"
@@ -225,26 +282,33 @@ const Weeklyreport = () => {
               Export to Excel
             </Button>
             <Grid
-              data={firstsort}
-              style={{ height: '490px', display: 'none' }}
+              data={secondsort}
+              detail={DetailComponent}
+              style={{ display: 'none' }}
               resizable={true}
             >
-              <GridColumn
-                field="order_id.employee_name"
-                title="Employee Name"
-                width="150px"
-              />
-              <GridColumn field="order_id?.order_date" title="Date" />
+              <GridColumn title={"Supplier: "+ supplierName}> 
+                <GridColumn title={"Lunch Orders List. Period: "+ excelReportDateRange} >
+                  <GridColumn field="date" title="Date" cellOptions={{background: '#e6e6e6', bold: true}} />
+                  <GridColumn
+                    field="number_of_employees"
+                    title="Number of Employees"
+                    width="300px"
+                    cellOptions={{background: '#e6e6e6', bold: true}}
+                  />
+                  <GridColumn field="price" title="Price" cellOptions={{background: '#e6e6e6', bold: true}} />
+                  <GridColumn field="total_amount" title="Total Amount" cellOptions={{background: '#e6e6e6', bold: true}} />
+                </GridColumn>
+              </GridColumn>
             </Grid>
           </ExcelExport>
 
           <ExcelExport
-            data={listOrderOfEmployees}
-            group={group}
+            data={secondsort}
             ref={(exporter) => {
               this._exportGridTwo = exporter;
             }}
-          >
+          > 
             <button
               title="Export PDF"
               className="k-button k-primary"
@@ -253,43 +317,28 @@ const Weeklyreport = () => {
             >
               Export to Excel
             </button>
-            
-            <ExcelExportColumn
-              field="order_id.employee_name"
-              title="Name"
-              width={350}
-            />
-            <ExcelExportColumn
-              field="order_id.order_date"
-              title="Date"
-              hidden={true}
-            />
-            <ExcelExportColumnGroup
-              title="List of Employees who received the free meal from January 2-5, 2024"
-              headerCellOptions={{
-                textAlign: "center",
-              }}
-            >
-              <ExcelExportColumn title="meow" field="order_id.employee_name" />
-              <ExcelExportColumn title="meow2" field="order_id.employee_name" />
-            </ExcelExportColumnGroup>
-            {/* Original codes 
             <Grid
               data={secondsort}
-              style={{ height: '490px', display: 'none'  }}
+              style={{ height: '490px', display: 'none' }}
               resizable={true}
             >
-              <GridColumn field="date" title="Date" />
-              <GridColumn
-                field="number_of_employees"
-                title="Number of Employees"
-                width="150px"
-              />
-              <GridColumn field="price" title="Price" />
-              <GridColumn field="total_amount" title="Total Amount" />
-              <Grid field="supplier" title="Supplier" />
-            </Grid> */}
+              <GridColumn title={"Supplier: "+ supplierName} > 
+                <GridColumn title={"Lunch Orders Summary. Period: "+ excelReportDateRange} >
+                  <GridColumn field="date" title="Date" footerCellOptions={{bold: true}} footer={grandTotalFooter} />
+                  <GridColumn
+                    field="number_of_employees"
+                    title="Number of Employees"
+                    width="300px"
+                    footerCellOptions={{bold: true}}
+                    footer={totalEmployeeSumFooter}
+                  />
+                  <GridColumn field="price" title="Price" />
+                  <GridColumn field="total_amount" title="Total Amount" footerCellOptions={{bold: true, textAlign: "right"}} footer={totalAmountSumFooter} />
+                </GridColumn>
+              </GridColumn>
+            </Grid>
           </ExcelExport>
+
           <ExcelExport
             data={[grandTotal]}
             ref={(exporter) => {
@@ -318,13 +367,14 @@ const Weeklyreport = () => {
               <GridColumn field="grand_total" title="Grand Total" />
             </Grid>
           </ExcelExport>
+          
           <ExcelExport
             data={thirdsort}
             ref={(exporter) => {
               this._exportGridFour = exporter;
             }}
-          >
-            <button
+          > 
+           <button
               title="Export PDF"
               className="k-button k-primary"
               onClick={this.export}
@@ -360,7 +410,7 @@ const Weeklyreport = () => {
                 name="supplier"
                 value={supplier}
                 type="select"
-                onChange={(e) => setSupplier(e.target.value)}
+                onChange={(e) => supplierInfo(e.target.value)}
               >
                 {data.map((supplier, index) => (
                   <option key={index} value={supplier.id}>

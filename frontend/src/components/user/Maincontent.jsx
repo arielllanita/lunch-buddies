@@ -198,7 +198,7 @@ const Maincontent = () => {
       const { data: order } = await axios.get(
         `${process.env.REACT_APP_API_ENDPOINT}/ordered_dish/${Cookies.get(
           'userid'
-        )}/${dateToday}/user_order`
+        )}/${dateToday}/user_order/`
       );
       for (let i = 0; i < order.length; i++) {
         result.push(order[i]);
