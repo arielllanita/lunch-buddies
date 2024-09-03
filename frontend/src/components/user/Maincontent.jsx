@@ -11,6 +11,7 @@ import { setAdmin } from '../auth/RequireAuth';
 import { v4 as uuidv4 } from 'uuid';
 import Swal from 'sweetalert2';
 import Layout from '../Layout';
+import { getOrderByDate } from '../../services/orderServices'; 
 
 const Maincontent = () => {
   const [cart, showCart] = useState(false);
@@ -79,7 +80,7 @@ const Maincontent = () => {
   const [mainDishData, setMainDishData] = useState([]);
   const [sideDishData, setSideDishData] = useState([]);
   const [extraOrderData, setExtraOrderData] = useState([]);
-  const [headername, setHeadername] = useState('None');
+  const [headername, setHeadername] = useState('');
   const [exist, setExist] = useState([]);
   const [quantity, setQuantity] = useState(1);
   const [total, setTotal] = useState(0);
@@ -197,7 +198,7 @@ const Maincontent = () => {
       const { data: order } = await axios.get(
         `${process.env.REACT_APP_API_ENDPOINT}/ordered_dish/${Cookies.get(
           'userid'
-        )}/${dateToday}/user_order`
+        )}/${dateToday}/user_order/`
       );
       for (let i = 0; i < order.length; i++) {
         result.push(order[i]);
@@ -281,11 +282,9 @@ const Maincontent = () => {
     refreshside();
     refreshextra();
     //getting the order_id to set if it exists
-    axios
-      .get(`${process.env.REACT_APP_API_ENDPOINT}/order/search/${dateToday}`)
-      .then((res) => {
-        setExist(res.data);
-      });
+    
+    /* Commented for now, not used */
+    //getOrderByDate(dateToday).then((response) => setExist(response.data))
   }, []);
 
   useEffect(() => {
