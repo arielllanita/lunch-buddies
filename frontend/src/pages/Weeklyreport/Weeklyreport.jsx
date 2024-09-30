@@ -11,13 +11,20 @@ import Layout from '../../components/Layout';
 import { process, aggregateBy } from "@progress/kendo-data-query";
 import { getUserOrderBySupplierAndDate, getUserExtraOrderBySupplierAndDate } from '../../services/orderServices';
 import { getSupplier } from '../../services/supplierServices';
-import { getOrderSummaryBySupplierAndDateRange, getOrderGrandTotalBySupplierAndDateRange } from '../../services/orderSummaryServices';
+import { 
+  getOrderSummaryBySupplierAndDateRange, 
+  getOrderGrandTotalBySupplierAndDateRange,
+  getAllDishOrderByDate,
+  updateOrderSummaryByID
+} from '../../services/orderSummaryServices';
+import { getSummaryReports } from '../../services/orderDishServices';
 
 const getDefaultDates = () => {
   const date = new Date();
   const year = date.getFullYear();
   let month = date.getMonth() + 1;
   let firstDateOfMonth = new Date(year, month, 1).getDate();
+  let day = date.getDate();
 
   firstDateOfMonth =
     firstDateOfMonth < 10 ? '0' + firstDateOfMonth : firstDateOfMonth;
@@ -25,10 +32,12 @@ const getDefaultDates = () => {
 
   const startDate = `${year}-${month}-${firstDateOfMonth}`;
   const endDate = date.toISOString().substr(0, 10);
+  const dateToday =  `${year}-${month}-${day}`;
 
   return {
     startDate,
     endDate,
+    dateToday
   };
 };
 
@@ -93,6 +102,19 @@ const Weeklyreport = () => {
   const month = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
   useEffect(async () => {
+    //To sync data every page visit. For daily report. 
+    let { data: orderSummary } = await getSummaryReports(defaultDates.dateToday);
+  
+    if(orderSummary){
+      orderSummary.map(async (os) => {
+        let orderSummaryId = await getAllDishOrderByDate(defaultDates.dateToday);
+
+        if(orderSummaryId){
+          await updateOrderSummaryByID(orderSummaryId.data[0].id, os)
+        }
+      });
+    }
+    
     const { data } = await getSupplier();
     if (data) {
       setData(data);

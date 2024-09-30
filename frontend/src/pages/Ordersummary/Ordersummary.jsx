@@ -331,6 +331,7 @@ const Ordersummary = () => {
           date: os.date,
           price: os.price,
           total_amount: os.amount,
+          supplier: os.supplier
         }
       );
     });
