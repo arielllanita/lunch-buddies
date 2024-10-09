@@ -77,6 +77,13 @@ const Maincontent = () => {
     '-' +
     ('0' + today.getDate()).slice(-2);
 
+  const dateTodayTimestamp =
+    today.getFullYear() +
+    '-' +
+    ('0' + month).slice(-2) +
+    '-' +
+    ('0' + today.getDate()).slice(-2) + ' ' + today.getHours()+':'+today.getMinutes()+':'+today.getMinutes();
+
   const [mainDishData, setMainDishData] = useState([]);
   const [sideDishData, setSideDishData] = useState([]);
   const [extraOrderData, setExtraOrderData] = useState([]);
@@ -115,7 +122,6 @@ const Maincontent = () => {
   }
 
   //getting the websocket data
-
   useEffect(() => {
     const ws = new WebSocket(
       `${process.env.REACT_APP_WS_ENDPOINT}/websocket/avail/`
@@ -226,7 +232,7 @@ const Maincontent = () => {
         });
         localStorage.setItem('main_dish', JSON.stringify(mainDishArry));
         setMainDishData(mainDishArry);
-        setDishSupplier(mainDishArry[0].dish_price_id.dish_id.supplier.supplier_name)
+        setDishSupplier(mainDishArry[0]?.dish_price_id.dish_id.supplier.supplier_name)
 
         if (fname === undefined) {
           signOut();
@@ -566,6 +572,7 @@ const Maincontent = () => {
               dish_availability: dish_availability,
             })
           );
+
           let results = [];
           for (var i = 0; i < items.length; i++) {
             for (var j = 0; j < orders.length; j++) {
@@ -581,7 +588,7 @@ const Maincontent = () => {
             const { data: finalOrderData } = await axios
               .post(`${process.env.REACT_APP_API_ENDPOINT}/order/`, {
                 id: null,
-                order_date: dateToday,
+                order_date: dateTodayTimestamp,
                 user_id: Cookies.get('userid'),
               })
               .catch(function (error) {

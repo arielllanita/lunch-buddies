@@ -16,7 +16,6 @@ from datetime import date
 from datetime import datetime as current_date
 import json
 
-
 api = APIRouter(tags=['ordered_dish'])
 
 
@@ -64,9 +63,9 @@ async def create_multiple_order(ordered_dish: OrderedDishes, response:Response):
 
 @api.get('/{date}', status_code=status.HTTP_200_OK)
 async def get_all_user_orders_by_date(date: date):
-    with db_session:
-        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date == date)
-        result = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db]
+    with db_session:  
+        ordered_dish_from_db = OrderedDish.select()
+        result = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if convertToDate(data.order_id.order_date.strftime("%Y-%m-%d")) == date]
 
         if (len(result) > 0):
             return result
@@ -82,11 +81,11 @@ async def count_user_orders_by_date(date: date, response: Response):
         extra_res = []
 
         main_from_db = OrderedDish.select()
-        main = [OrderedDishDetails.from_orm(data) for data in main_from_db if data.dish_type == 'Main Dish' and data.order_id.order_date == date]
+        main = [OrderedDishDetails.from_orm(data) for data in main_from_db if data.dish_type == 'Main Dish' and convertToDate(data.order_id.order_date.strftime("%Y-%m-%d")) == date]
         side_from_db = OrderedDish.select()
-        side = [OrderedDishDetails.from_orm(data) for data in side_from_db if data.dish_type == 'Side Dish' and data.order_id.order_date == date]
+        side = [OrderedDishDetails.from_orm(data) for data in side_from_db if data.dish_type == 'Side Dish' and convertToDate(data.order_id.order_date.strftime("%Y-%m-%d")) == date]
         extra_from_db = OrderedDish.select()
-        extra = [OrderedDishDetails.from_orm(data) for data in extra_from_db if data.dish_type == 'Extra' and data.order_id.order_date == date]
+        extra = [OrderedDishDetails.from_orm(data) for data in extra_from_db if data.dish_type == 'Extra' and convertToDate(data.order_id.order_date.strftime("%Y-%m-%d")) == date]
 
         main_res.append(len(main))
         side_res.append(len(side))
@@ -105,16 +104,16 @@ async def count_quantity_of_dish_orders_by_date(date: date, response: Response):
             ordered_dish_from_db = OrderedDish.select()
             order_from_db = Order.select()
             
-            select_date = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if data.order_id.order_date == date]
+            select_date = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if convertToDate(data.order_id.order_date.strftime("%Y-%m-%d")) == date]
             ordered_dish_filtered_by_supplier = filter(lambda d: d.dish_menu_id.dish_price_id.dish_id.supplier.supplier_name, select_date)
             supplier = [OrderedDishDetails.from_orm(data) for data in ordered_dish_filtered_by_supplier]
             #user that order
-            user_orders = [OrderDetails.from_orm(data) for data in order_from_db if data.user_id and data.order_date == date]
+            user_orders = [OrderDetails.from_orm(data) for data in order_from_db if data.user_id and convertToDate(data.order_date.strftime("%Y-%m-%d")) == date]
 
             total_users.append(len(user_orders))
 
             for s in supplier:
-                if s.order_id.order_date == date:
+                if convertToDate(s.order_id.order_date.strftime("%Y-%m-%d")) == date:
                     sup.append(s.dish_menu_id.dish_price_id.dish_id.supplier.supplier_name)
 
             main_qty = 0
@@ -148,8 +147,8 @@ async def summary_report_for_free_orders(date: date):
             order_from_db = Order.select()
             ordered_dish_from_db = OrderedDish.select()
 
-            ordered_dish_by_date = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if data.order_id.order_date == date]
-            count_number_of_employees = [OrderDetails.from_orm(data) for data in order_from_db if data.user_id and data.order_date == date]
+            ordered_dish_by_date = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if convertToDate(data.order_id.order_date.strftime("%Y-%m-%d")) == date]
+            count_number_of_employees = [OrderDetails.from_orm(data) for data in order_from_db if data.user_id and convertToDate(data.order_date.strftime("%Y-%m-%d")) == date]
             total_number_of_employees.append(len(count_number_of_employees))
             
 
@@ -232,14 +231,14 @@ async def get_order(id: str, response: Response):
         response.status_code = status.HTTP_404_NOT_FOUND
         return {"message": f"Order{id} not found"}
 
-
 @api.get('/{id}/{date}/user_order/', status_code=status.HTTP_200_OK)
 async def get_user_order_by_date(id: str, date: date, response: Response):
     try:
         with db_session:
             uid = UUID(id)
             ordered_dish_from_db = OrderedDish.select()
-            res = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if data.order_id.user_id.id == uid and data.order_id.order_date == date]
+
+            res = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if data.order_id.user_id.id == uid and convertToDate(data.order_id.order_date.strftime("%Y-%m-%d")) == date]
             
         return res
     except ObjectNotFound:
@@ -269,7 +268,7 @@ async def remove_order(id: str, response: Response):
         with db_session:
             current_date_time = current_date.now()
             current_time = current_date_time.strftime("%H:%M:%S")
-            end_time = "24:00:00"
+            end_time = "10:00:00"
             ordered_dish_from_db = OrderedDish.select()
             ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if data.order_id.id == UUID(id)]
             order_details_from_db = OrderDetailsModel.select()
@@ -299,3 +298,8 @@ async def remove_order(id: str, response: Response):
     except ObjectNotFound:
         response.status_code = status.HTTP_404_NOT_FOUND
         return {"message": f"Ordere{id} not found"}
+    
+def convertToDate(date_time):
+    format = '%Y-%m-%d'
+    datetime_str = current_date.strptime(date_time, format).date()
+    return datetime_str
