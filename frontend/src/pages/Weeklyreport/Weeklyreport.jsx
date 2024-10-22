@@ -69,9 +69,9 @@ const Weeklyreport = () => {
         accessor: 'order_id.employee_name',
       },
       {
-        Header: 'Date',
+        Header: 'Date/Time',
         title: 'Date',
-        accessor: 'order_id.order_date',
+        accessor: 'order_id.order_date_timestamp',
       },
     ],
     []
@@ -132,10 +132,23 @@ const Weeklyreport = () => {
   
   const handleGo = async () => {
     const { data : orders } = await getUserOrderBySupplierAndDate(supplier, defaultDates.startDate, defaultDates.endDate);
-    if(orders){
-      setFirstTableDate(orders);
-    }
+    let customOrders = [];
 
+    if(orders){
+      customOrders = orders.map((a) => {
+        return {
+          order_id: {
+            employee_name: a.order_id.employee_name,
+            id: a.order_id.id,
+            order_date: a.order_id.order_date.substring(10,0), //trim the hour, minutes and seconds
+            order_date_timestamp: a.order_id.order_date.replace("T", ' - '),
+            user_id: a.order_id.user_id
+          }
+        }
+      });
+      setFirstTableDate(customOrders);
+    }
+  
     const { data: orderSummaryData } = await getOrderSummaryBySupplierAndDateRange(supplier, defaultDates.startDate, defaultDates.endDate)
 
     if(orderSummaryData){
@@ -143,9 +156,9 @@ const Weeklyreport = () => {
         return {
           ...a,
           supplier: supplierName, 
-          orders: orders.filter((b) => b.order_id.order_date === a.date)
+          orders: customOrders.filter((b) => b.order_id.order_date === a.date)
         };
-      })
+      });
       setSecondTableDate(orderSummary);
     }
 
@@ -178,7 +191,7 @@ const Weeklyreport = () => {
   const secondsort = secondTableDate.sort((a, b) =>
     a.date.localeCompare(b.date)
   );
-
+  
   const totalAmountSumFooter = () => {
     return `P ${sumOfSummary.total_amount.sum.toFixed(2)}`;
   };

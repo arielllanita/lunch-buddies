@@ -18,7 +18,6 @@ from uuid import UUID
 
 api = APIRouter(tags=['order'])
 
-
 @api.post('/', status_code=status.HTTP_201_CREATED)
 async def create_order_with_empployee_name(order: OrderSchema, response: Response):
     try:
@@ -26,8 +25,8 @@ async def create_order_with_empployee_name(order: OrderSchema, response: Respons
             current_date_time = current_date.now()
             current_time = current_date_time.strftime('%H:%M:%S')
             start_time = '00:00:00'
-            end_time = '24:00:00'
-            
+            end_time = '10:00:00'
+
             if (current_time < start_time):
                 response.status_code = status.HTTP_400_BAD_REQUEST
                 return {'message': "It's not time to order yet"}
@@ -61,7 +60,7 @@ async def get_all_user_order_by_supplier_sort_by_date_range(id: str, from_date: 
         uid = UUID(id)
 
         order_dish_from_db = OrderedDish.select()
-        filtered_by_dates = [OrderedDishDetails.from_orm(data) for data in order_dish_from_db if between(data.order_id.order_date, from_date, to_date)]
+        filtered_by_dates = [OrderedDishDetails.from_orm(data) for data in order_dish_from_db if between(convertToDate(data.order_id.order_date.strftime("%Y-%m-%d")), from_date, to_date)]
         filtered_by_supplier_id = filter(lambda data: data.dish_menu_id.dish_price_id.dish_id.supplier.id == uid, filtered_by_dates)
         res = [OrderSum.from_orm(data) for data in filtered_by_supplier_id]
 
@@ -85,7 +84,7 @@ async def get_all_user_order_by_supplier_sort_by_date_range(id: str, from_date: 
 async def get_all_user_orders_by_date(date: date):
     with db_session:
         orders_from_db = Order.select()
-        order_filtered_by_date = [OrderDetails.from_orm(data) for data in orders_from_db if data.order_date == date]
+        order_filtered_by_date = [OrderDetails.from_orm(data) for data in orders_from_db if convertToDate(data.order_date.strftime("%Y-%m-%d")) == date]
 
     return order_filtered_by_date
 
@@ -95,7 +94,7 @@ async def get_all_user_order_by_date_range(from_date: from_date, to_date: to_dat
     with db_session:
         order_from_db = Order.select().order_by(lambda o: o.order_date)
 
-        result = [OrderDetails.from_orm(data) for data in order_from_db if between(data.order_date, from_date, to_date )]
+        result = [OrderDetails.from_orm(data) for data in order_from_db if between(convertToDate(data.order_date.strftime("%Y-%m-%d")), from_date, to_date )]
     return result
 
 
@@ -104,8 +103,7 @@ async def get_all_user_order_by_date_arrange(from_date: from_date, to_date: to_d
     with db_session:
         order_from_db = Order.select().order_by(lambda o: o.order_date)
 
-
-        result = [OrderDetails.from_orm(data) for data in order_from_db if between(data.order_date, from_date, to_date )]
+        result = [OrderDetails.from_orm(data) for data in order_from_db if between(convertToDate(data.order_date.strftime("%Y-%m-%d")), from_date, to_date )]
     return result
 
 
@@ -113,7 +111,7 @@ async def get_all_user_order_by_date_arrange(from_date: from_date, to_date: to_d
 async def get_order_by_date(date: date, response: Response):
     with db_session:
         order_from_db = Order.select()
-        result = [OrderDetails.from_orm(data) for data in order_from_db if data.order_date == date]
+        result = [OrderDetails.from_orm(data) for data in order_from_db if convertToDate(data.order_date.strftime("%Y-%m-%d")) == date]
 
         return result
 
@@ -175,14 +173,14 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
         main_dish = []
         extra_order = []
         side_dish =[]
-        
+
         order_dish_from_db = OrderedDish.select()
-        filtered_by_dates = [OrderedDishDetails.from_orm(data) for data in order_dish_from_db if between(data.order_id.order_date, from_date, to_date)]
+        filtered_by_dates = [OrderedDishDetails.from_orm(data) for data in order_dish_from_db if between(convertToDate(data.order_id.order_date.strftime('%Y-%m-%d')), from_date, to_date)]
         filtered_by_supplier_id = filter(lambda data: data.dish_menu_id.dish_price_id.dish_id.supplier.id == uid, filtered_by_dates)
         res = [OrderedDishDetails.from_orm(data) for data in filtered_by_supplier_id]
         
         for d in res:
-            date = d.order_id.order_date
+            date = convertToDate(d.order_id.order_date.strftime("%Y-%m-%d"))
             employee = d.employee_name
             order = d.dish_name
             quantity = d.quantity
@@ -252,3 +250,8 @@ async def get_all_user_order_by_supplier_and_extra_sort_by_date_range(id: str, f
             to_return = main_dish_extra + side_dish + extra_order
 
     return to_return
+
+def convertToDate(date_time):
+    format = '%Y-%m-%d'
+    datetime_str = current_date.strptime(date_time, format).date()
+    return datetime_str
