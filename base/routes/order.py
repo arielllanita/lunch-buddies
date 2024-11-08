@@ -15,6 +15,9 @@ from datetime import date as to_date
 from datetime import date
 from datetime import datetime as current_date
 from uuid import UUID
+import os
+from dotenv import load_dotenv
+load_dotenv('.env')
 
 api = APIRouter(tags=['order'])
 
@@ -24,8 +27,8 @@ async def create_order_with_empployee_name(order: OrderSchema, response: Respons
         with db_session:
             current_date_time = current_date.now()
             current_time = current_date_time.strftime('%H:%M:%S')
-            start_time = '00:00:00'
-            end_time = '10:00:00'
+            start_time = os.getenv('START_ORDER_TIME', '00:00:00')
+            end_time = os.getenv('END_ORDER_TIME', '10:00:00')
 
             if (current_time < start_time):
                 response.status_code = status.HTTP_400_BAD_REQUEST
