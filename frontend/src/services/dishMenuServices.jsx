@@ -11,11 +11,11 @@ const createDishMenu = (items, menuId) => {
 }
 
 const getSetDishMenuToday = (dateToday) => {
-    return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/dish_price_id/${dateToday}`)
+    return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/dish_price_id/${dateToday}/`)
 }
 
 const getSetDishSupplier = (supplierId, date) => {
-	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/set/supplier/${supplierId}/${date}`)
+	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/set/supplier/${supplierId}/${date}/`)
 }
 
 const getDishMenuByIdAndDate = (menuId, date) => {

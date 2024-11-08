@@ -11,6 +11,7 @@ import { setAdmin } from '../auth/RequireAuth';
 import { v4 as uuidv4 } from 'uuid';
 import Swal from 'sweetalert2';
 import Layout from '../Layout';
+import { getOrderByDate } from '../../services/orderServices'; 
 
 const Maincontent = () => {
   const [cart, showCart] = useState(false);
@@ -76,10 +77,17 @@ const Maincontent = () => {
     '-' +
     ('0' + today.getDate()).slice(-2);
 
+  const dateTodayTimestamp =
+    today.getFullYear() +
+    '-' +
+    ('0' + month).slice(-2) +
+    '-' +
+    ('0' + today.getDate()).slice(-2) + ' ' + today.getHours()+':'+today.getMinutes()+':'+today.getMinutes();
+
   const [mainDishData, setMainDishData] = useState([]);
   const [sideDishData, setSideDishData] = useState([]);
   const [extraOrderData, setExtraOrderData] = useState([]);
-  const [headername, setHeadername] = useState('None');
+  const [headername, setHeadername] = useState('');
   const [exist, setExist] = useState([]);
   const [quantity, setQuantity] = useState(1);
   const [total, setTotal] = useState(0);
@@ -114,7 +122,6 @@ const Maincontent = () => {
   }
 
   //getting the websocket data
-
   useEffect(() => {
     const ws = new WebSocket(
       `${process.env.REACT_APP_WS_ENDPOINT}/websocket/avail/`
@@ -197,7 +204,7 @@ const Maincontent = () => {
       const { data: order } = await axios.get(
         `${process.env.REACT_APP_API_ENDPOINT}/ordered_dish/${Cookies.get(
           'userid'
-        )}/${dateToday}/user_order`
+        )}/${dateToday}/user_order/`
       );
       for (let i = 0; i < order.length; i++) {
         result.push(order[i]);
@@ -225,7 +232,7 @@ const Maincontent = () => {
         });
         localStorage.setItem('main_dish', JSON.stringify(mainDishArry));
         setMainDishData(mainDishArry);
-        setDishSupplier(mainDishArry[0].dish_price_id.dish_id.supplier.supplier_name)
+        setDishSupplier(mainDishArry[0]?.dish_price_id.dish_id.supplier.supplier_name)
 
         if (fname === undefined) {
           signOut();
@@ -281,11 +288,9 @@ const Maincontent = () => {
     refreshside();
     refreshextra();
     //getting the order_id to set if it exists
-    axios
-      .get(`${process.env.REACT_APP_API_ENDPOINT}/order/search/${dateToday}`)
-      .then((res) => {
-        setExist(res.data);
-      });
+    
+    /* Commented for now, not used */
+    //getOrderByDate(dateToday).then((response) => setExist(response.data))
   }, []);
 
   useEffect(() => {
@@ -567,6 +572,7 @@ const Maincontent = () => {
               dish_availability: dish_availability,
             })
           );
+
           let results = [];
           for (var i = 0; i < items.length; i++) {
             for (var j = 0; j < orders.length; j++) {
@@ -582,7 +588,7 @@ const Maincontent = () => {
             const { data: finalOrderData } = await axios
               .post(`${process.env.REACT_APP_API_ENDPOINT}/order/`, {
                 id: null,
-                order_date: dateToday,
+                order_date: dateTodayTimestamp,
                 user_id: Cookies.get('userid'),
               })
               .catch(function (error) {

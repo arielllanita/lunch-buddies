@@ -1,15 +1,15 @@
 from typing import Optional, List
 from pydantic import BaseModel
 from uuid import UUID
-from datetime import date
+from datetime import date, datetime
 from base.schema.menuschema import DishMenuDetails
 from base.schema.userschema import UserSchema
 
 
 class SaveOrder(BaseModel):
     id: Optional[UUID]
-    order_date: date
-
+    order_date: datetime
+    #order_date: date
     class Config: 
         orm_mode = True
 

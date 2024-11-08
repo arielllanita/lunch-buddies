@@ -60,7 +60,8 @@ class DishPrice(db.Entity):
 
 class Order(db.Entity):
     id = PrimaryKey(UUID, auto=True)
-    order_date = Required(date)
+    order_date = Required(datetime)
+    #order_date = Required(date)
     user_id = Required(User, column="user_id")
     ordered_dish = Set('OrderedDish')
     employee_name = Required(str)

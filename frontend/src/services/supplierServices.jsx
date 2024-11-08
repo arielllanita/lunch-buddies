@@ -5,7 +5,7 @@ const getSupplier = () => {
 }
 
 const getDishBySupplier = (supplierId) => {
-	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/supplier/${supplierId}`)
+	return axios.get(`${process.env.REACT_APP_API_ENDPOINT}/dish_menu/supplier/${supplierId}/`)
 }
 
 export {
