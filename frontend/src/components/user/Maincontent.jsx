@@ -117,6 +117,19 @@ const Maincontent = () => {
   const [orderDetails, setOrderDetails] = useState([]);
   const [demo, setDemo] = useState([]);
 
+  /**
+   * "main" | "side" | "extra"
+   */
+  const [activeRemarks, setActiveRemarks] = useState([]);
+
+  const remarkHandler = (remark) => {
+    setActiveRemarks(x => {
+      if (x.includes(remark)) return x.filter(v => v !== remark);
+
+      return x.concat(remark)
+    });
+  }
+
   function timeout(delay) {
     return new Promise((res) => setTimeout(res, delay));
   }
@@ -853,21 +866,25 @@ const Maincontent = () => {
                 </Modal.Header>
                 <Modal.Body>
                   <div className={maincontentCSS.modalContainer}>
-                    <br />
-                    <div>
-                      <h5>Special Instructions</h5>
-                      <p>Any specific preferences? Let the supplier know.</p>
-                      {activeMainDish ? (
-                        <Form.Control
-                          as='textarea'
-                          placeholder='Enter comment...'
-                          rows={3}
-                          value={mainRemark.remarks}
-                          onChange={handleMainChange}
-                        />
-                      ) : null}
+                    <div onClick={() => remarkHandler('main')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px', color: 'gray', marginBottom: '10px' }}>
+                      Add special instructions {activeRemarks.includes('main') ? <i class='bx bxs-chevron-up'></i> : <i class='bx bxs-chevron-down'></i>}
                     </div>
-                    <br />
+
+                    {activeRemarks.includes('main') && (
+                      <div>
+                        <h5>Special Instructions</h5>
+                        <p>Any specific preferences? Let the supplier know.</p>
+                        {activeMainDish ? (
+                          <Form.Control
+                            as='textarea'
+                            placeholder='Enter comment...'
+                            rows={3}
+                            value={mainRemark.remarks}
+                            onChange={handleMainChange}
+                          />
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                 </Modal.Body>
                 <Modal.Footer>
@@ -969,17 +986,26 @@ const Maincontent = () => {
                   </div>
                 </Modal.Header>
                 <Modal.Body>
-                  <br />
-                  <div>
-                    <h5>Special Instructions</h5>
-                    <p>Any specific preferences? Let the supplier know.</p>
-                    <Form.Control
-                      as='textarea'
-                      placeholder='Enter comment...'
-                      rows={3}
-                      value={sideRemark.remarks}
-                      onChange={handleSideChange}
-                    />
+                  <div className={maincontentCSS.modalContainer}>
+                    <div onClick={() => remarkHandler('side')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px', color: 'gray', marginBottom: '10px' }}>
+                      Add special instructions {activeRemarks.includes('side') ? <i class='bx bxs-chevron-up'></i> : <i class='bx bxs-chevron-down'></i>}
+                    </div>
+
+                    {activeRemarks.includes('side') && (
+                      <div>
+                        <h5>Special Instructions</h5>
+                        <p>Any specific preferences? Let the supplier know.</p>
+                        {activeMainDish ? (
+                          <Form.Control
+                            as='textarea'
+                            placeholder='Enter comment...'
+                            rows={3}
+                            value={sideRemark.remarks}
+                            onChange={handleSideChange}
+                          />
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                 </Modal.Body>
                 <Modal.Footer>
@@ -1081,17 +1107,26 @@ const Maincontent = () => {
                   </div>
                 </Modal.Header>
                 <Modal.Body>
-                  <br />
-                  <div>
-                    <h5>Special Instructions</h5>
-                    <p>Any specific preferences? Let the supplier know.</p>
-                    <Form.Control
-                      as='textarea'
-                      placeholder='Enter comment...'
-                      rows={3}
-                      value={extraRemark.remarks}
-                      onChange={handleExtraChange}
-                    />
+                  <div className={maincontentCSS.modalContainer}>
+                    <div onClick={() => remarkHandler('extra')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px', color: 'gray', marginBottom: '10px' }}>
+                      Add special instructions {activeRemarks.includes('extra') ? <i class='bx bxs-chevron-up'></i> : <i class='bx bxs-chevron-down'></i>}
+                    </div>
+
+                    {activeRemarks.includes('extra') && (
+                      <div>
+                        <h5>Special Instructions</h5>
+                        <p>Any specific preferences? Let the supplier know.</p>
+                        {activeMainDish ? (
+                          <Form.Control
+                            as='textarea'
+                            placeholder='Enter comment...'
+                            rows={3}
+                            value={extraRemark.remarks}
+                            onChange={handleExtraChange}
+                          />
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                 </Modal.Body>
                 <Modal.Footer>

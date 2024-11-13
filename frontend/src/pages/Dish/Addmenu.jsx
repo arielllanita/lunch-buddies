@@ -218,6 +218,8 @@ const Addmenu = () => {
     rowKey: null,
   });
   const [unitPrice, setUnitPrice] = useState(null);
+  const [newDishName, setNewDishName] = useState("");
+  
   /**
    * @param id
    * @param currentUnitPrice
@@ -233,7 +235,7 @@ const Addmenu = () => {
    * @param id
    * @param newUnitPrice
    */
-  const updateInventory = ({ id, dish_id, newUnitPrice }) => {
+  const updateInventory = ({ id, dish_id, newUnitPrice, newDishName }) => {
     fetch(`${process.env.REACT_APP_API_ENDPOINT}/dish_price/${id}`, {
       method: 'PUT',
       headers: {
@@ -244,12 +246,14 @@ const Addmenu = () => {
         price: newUnitPrice,
         is_active: true,
         dish_id: dish_id,
+        dish_name: newDishName,
       }),
       
     })
       .then((response) => response.json())
       .then((json) => {
         onCancel();
+        window.location.reload(true);
       });
   };
   /**
@@ -257,9 +261,8 @@ const Addmenu = () => {
    * @param id
    * @param newUnitPrice
    */
-  const onSave = ({ id, dish_id, newUnitPrice }) => {
-    updateInventory({ id, dish_id, newUnitPrice });
-    window.location.reload(true);
+  const onSave = ({ id, dish_id, newUnitPrice, newDishName }) => {
+    updateInventory({ id, dish_id, newUnitPrice, newDishName });
   };
 
   const onCancel = () => {
@@ -268,6 +271,7 @@ const Addmenu = () => {
       rowKey: null,
     });
     setUnitPrice(null);
+    setNewDishName("");
   };
 
   const handleSupplier = (e) => {
@@ -358,7 +362,12 @@ const Addmenu = () => {
                 <tbody>
                   {records.map((dish, index) => (
                     <tr key={index}>
-                      <td>{dish.dish_id.dish_name}</td>
+                      <td>
+                        {inEditMode.status && inEditMode.rowKey === dish.id
+                          ? <input type="text" defaultValue={dish.dish_id.dish_name} onChange={e => setNewDishName(e.target.value)} style={{ width: '100%' }} required />
+                          : dish.dish_id.dish_name
+                        }
+                      </td>
                       <td>{dish.dish_id.dish_type === 'Extra' ? 'Extra Order' : dish.dish_id.dish_type}</td>
                       <td>{dish.dish_id.supplier.supplier_name}</td>
                       <td className={addCSS.updatePrice}>
@@ -379,12 +388,14 @@ const Addmenu = () => {
                           <React.Fragment>
                             <button
                               className={'btn btn-success'}
-                              onClick={() =>
+                              onClick={() => {
                                 onSave({
                                   id: dish.id,
                                   dish_id: dish.dish_id.id,
                                   newUnitPrice: unitPrice,
+                                  newDishName: newDishName,
                                 })
+                              }
                               }
                             >
                               Save
