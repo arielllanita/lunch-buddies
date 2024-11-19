@@ -23,7 +23,9 @@ api = FastAPI()
 
 origins = [
     "http://localhost:3000",
-    "http://192.168.12.90:3000",
+    "http://localhost:3005",
+    "http://172.22.0.100:4000", # staging
+    "http://192.168.12.90:3000", # production
 ]
 
 api.add_middleware(
