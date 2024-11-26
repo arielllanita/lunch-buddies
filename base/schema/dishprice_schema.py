@@ -16,6 +16,7 @@ class SaveDishPrice(BaseModel):
 
 class DishPriceSchema(SaveDishPrice):
     dish_id: str
+    dish_name: Optional[str]
     
     class Config: 
         orm_mode = True

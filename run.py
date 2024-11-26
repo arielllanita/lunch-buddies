@@ -21,12 +21,19 @@ from base.routes import (
 
 api = FastAPI()
 
+origins = [
+    "http://localhost:3000",
+    "http://localhost:3005",
+    "http://172.22.0.100:4000", # staging
+    "http://192.168.12.90:3000", # production
+]
+
 api.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    allow_credentials=True,
 )
 
 api.include_router(user.api, prefix="/user")

@@ -108,7 +108,7 @@ async def get_all_dish_menus_by_date_side_dish(date: date):
         dish_menu_from_db = DishMenu.select()
         
         result = [DishMenuDetails.from_orm(data) for data in dish_menu_from_db if data.menu_id.date == date and data.dish_price_id.dish_id.dish_type == 'Side Dish']
-        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date == date)
+        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date.date() == date)
         ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db]
         side_menu = result.copy()
         for data in side_menu:
@@ -129,7 +129,7 @@ async def get_all_dish_menus_by_date_main_dish(date: date):
         dish_menu_from_db = DishMenu.select()
 
         result = [DishMenuDetails.from_orm(data) for data in dish_menu_from_db if data.menu_id.date == date and data.dish_price_id.dish_id.dish_type == 'Main Dish']
-        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date == date)
+        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date.date() == date)
         ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db]
         main_menu = result.copy()
         for data in main_menu:
@@ -150,7 +150,7 @@ async def get_all_dish_menus_by_date_extra(date: date):
         dish_menu_from_db = DishMenu.select()
         
         result = [DishMenuDetails.from_orm(data) for data in dish_menu_from_db if data.menu_id.date == date and data.dish_price_id.dish_id.dish_type == 'Extra']
-        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date == date)
+        ordered_dish_from_db = OrderedDish.select(lambda d: d.order_id.order_date.date() == date)
         ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db]
         extra_menu = result.copy()
         for data in extra_menu:

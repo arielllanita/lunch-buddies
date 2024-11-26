@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import FastAPI, Response, status, APIRouter
 from fastapi.responses import HTMLResponse, JSONResponse
 from pony.orm import *
-from base.models.model import db, DishMenu, DishPrice
+from base.models.model import db, DishMenu, DishPrice, Dish
 from base.schema.dishprice_schema import (
     SaveDishPrice,
     DishPriceSchema,
@@ -58,6 +58,12 @@ async def update_dish_price(id: str, dish_price: DishPriceSchema, response: Resp
             updated_dish = DishPrice[id]
             updated_dish.set(price=dish_price.price, is_active=dish_price.is_active, 
                              dish_id=dish_price.dish_id)
+
+            newDishName = dish_price.dish_name
+            if (newDishName):
+                updated_dish_name = Dish[dish_price.dish_id]
+                updated_dish_name.set(dish_name=newDishName)
+
             commit()
 
         result = SaveDishPrice.from_orm(updated_dish)
