@@ -16,6 +16,10 @@ from datetime import date
 from datetime import datetime as current_date
 import json
 
+import os
+from dotenv import load_dotenv
+load_dotenv('.env')
+
 api = APIRouter(tags=['ordered_dish'])
 
 
@@ -268,7 +272,7 @@ async def remove_order(id: str, response: Response):
         with db_session:
             current_date_time = current_date.now()
             current_time = current_date_time.strftime("%H:%M:%S")
-            end_time = "10:00:00"
+            end_time = os.getenv('END_ORDER_TIME', '10:00:00')
             ordered_dish_from_db = OrderedDish.select()
             ordered_dish = [OrderedDishDetails.from_orm(data) for data in ordered_dish_from_db if data.order_id.id == UUID(id)]
             order_details_from_db = OrderDetailsModel.select()
