@@ -1,0 +1,56 @@
+"use server";
+
+import { auth_options } from "@/lib/auth_options";
+import prisma from "@/prisma/client";
+import { endOfDay } from "date-fns/endOfDay";
+import { startOfDay } from "date-fns/startOfDay";
+import { getServerSession } from "next-auth";
+import {
+  checkIfUserOrdered,
+  checkOrderIfReachedLimit,
+  createOrders,
+  getOrdersByDateRange,
+} from "./services/order";
+
+export async function getUserOrders() {
+  const session = await getServerSession(auth_options);
+  const userId = session!.user.id as string;
+
+  const today = new Date();
+
+  const orders = await prisma.order.findMany({
+    where: { createdAt: { gte: startOfDay(today), lte: endOfDay(today) }, userId },
+    include: { menu: { include: { dish: true } } },
+  });
+
+  return orders;
+}
+
+export type CreateOrder = { menuId: string; orderQuantity: number; note: string }[];
+
+export async function createOrder(
+  data: CreateOrder
+): Promise<{ status: "error" | "success"; msg: string }> {
+  const session = await getServerSession(auth_options);
+  const userId = session!.user.id as string;
+
+  const isUserHasOrders = await checkIfUserOrdered(userId);
+  if (isUserHasOrders) {
+    return { status: "error", msg: "You have already submitted your order" };
+  }
+
+  const isDishNotAvailable = await checkOrderIfReachedLimit(data);
+  if (isDishNotAvailable) {
+    return { status: "error", msg: "Your order reached the maximum quantity" };
+  }
+
+  await createOrders(data, userId);
+
+  return { status: "success", msg: "Order successfully added" };
+}
+
+export async function getOrderSummary(arg: { startDate: Date; endDate: Date }) {
+  const orders = await getOrdersByDateRange(arg);
+
+  return orders;
+}
