@@ -16,7 +16,11 @@ export type DishWIthSupplier = Prisma.DishGetPayload<{ include: { supplier: true
 export async function getDishAndSupplier(
   where?: Prisma.DishWhereInput
 ): Promise<DishWIthSupplier[]> {
-  const dishes = await prisma.dish.findMany({ where, include: { supplier: true } });
+  const dishes = await prisma.dish.findMany({
+    where,
+    include: { supplier: true },
+    orderBy: { createdAt: "desc" },
+  });
   return dishes;
 }
 

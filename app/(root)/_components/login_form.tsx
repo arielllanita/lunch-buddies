@@ -42,14 +42,16 @@ export default function LoginForm() {
     });
 
     if (!response?.ok) {
-      toast.error("Invalid credentials!");
-      form.reset();
+      form.setError("email", { type: "manual", message: "Invalid credential" });
+      form.setError("password", { type: "manual", message: "Invalid credential" });
       return;
     }
 
     toast.success("You are signed in!");
     router.replace(searchParams.get("callbackUrl") ?? "/homepage");
   }
+
+  const { isSubmitSuccessful, isSubmitted, isSubmitting } = form.formState;
 
   return (
     <Card className="w-[450px]">
@@ -87,7 +89,11 @@ export default function LoginForm() {
                 )}
               />
 
-              <Button type="submit" loading={form.formState.isSubmitting} className="w-full">
+              <Button
+                type="submit"
+                loading={isSubmitting || (isSubmitSuccessful && isSubmitted)}
+                className="w-full"
+              >
                 Login Now <ChevronRight />
               </Button>
             </form>

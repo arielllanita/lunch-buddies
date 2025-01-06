@@ -8,10 +8,11 @@ import OrderList from "../_components/order_list";
 import Overview from "../_components/overview";
 import RefreshBtn from "../_components/refresh_btn";
 import { getOrderSummary } from "@/actions/order.actions";
+import { structureTableData } from "../_helpers/structure_table_data";
 
 export default async function Page({
   params,
-  searchParams
+  searchParams,
 }: {
   params: { date: string };
   searchParams: { query: string };
@@ -22,6 +23,7 @@ export default async function Page({
 
   // TODO: ADD searchParams.query TO FILTER
   const orders = await getOrderSummary({ endDate: dateFilter, startDate: dateFilter });
+  const structuredOrders = structureTableData(orders);
 
   return (
     <div className="flex flex-col gap-6 p-7">
@@ -35,12 +37,12 @@ export default async function Page({
           <Separator className="mx-1" orientation="vertical" />
           <RefreshBtn />
           <Separator className="mx-1" orientation="vertical" />
-          <DownloadXlsBtn />
+          <DownloadXlsBtn data={structuredOrders} orders={orders} date={params.date} />
         </div>
       </div>
 
       <Overview orders={orders} />
-      <OrderList orders={orders} />
+      <OrderList orders={structuredOrders} />
     </div>
   );
 }

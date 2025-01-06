@@ -49,7 +49,7 @@ export async function createOrder(
   return { status: "success", msg: "Order successfully added" };
 }
 
-export async function getOrderSummary(arg: { startDate: Date; endDate: Date }) {
+export async function getOrderSummary(arg: { startDate: Date; endDate: Date; term?: string }) {
   const orders = await getOrdersByDateRange(arg);
 
   return orders;

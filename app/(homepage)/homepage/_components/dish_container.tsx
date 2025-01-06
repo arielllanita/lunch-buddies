@@ -51,7 +51,7 @@ export default function DishContainer({
       <div
         style={{ "--image-url": `url(${dish.imgUrl})` } as React.CSSProperties}
         className={
-          "group relative flex items-center justify-center h-[20rem] bg-cover bg-bottom bg-no-repeat bg-[image:var(--image-url)]"
+          "group relative flex items-center justify-center h-[20rem] bg-cover bg-bottom bg-no-repeat bg-[image:var(--image-url),url('/images/default-dish-img.jpg')]"
         }
       >
         <div className="absolute left-3 top-3 flex flex-col space-y-2">
