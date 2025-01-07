@@ -101,26 +101,30 @@ export default function Reports({
                   </TableRow>
                 ))}
 
-                <TableRow className="bg-[color:#5E852B] hover:bg-[color:#5E852B]">
-                  <TableCell>
-                    <span className="font-bold text-white">GRAND TOTAL</span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="font-bold text-white">{uniqBy(orders, "userId").length}</span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="font-bold text-white">
-                      &#x20B1;
-                      {sumBy(
-                        orders.filter((o) => o.menu.dish.type === "EXTRA"),
-                        (o) => o.total
-                      ).toFixed(2)}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="font-bold text-white">&#x20B1;{0}</span>
-                  </TableCell>
-                </TableRow>
+                {orders.length > 1 && (
+                  <TableRow className="bg-[color:#5E852B] hover:bg-[color:#5E852B]">
+                    <TableCell>
+                      <span className="font-bold text-white">GRAND TOTAL</span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="font-bold text-white">
+                        {uniqBy(orders, "userId").length}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="font-bold text-white">
+                        &#x20B1;
+                        {sumBy(
+                          orders.filter((o) => o.menu.dish.type === "EXTRA"),
+                          (o) => o.total
+                        ).toFixed(2)}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="font-bold text-white">&#x20B1;{0}</span>
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </div>
