@@ -14,17 +14,18 @@ type Props = {
   className?: React.HTMLAttributes<HTMLDivElement>;
   date?: DateRange;
   setDate: React.Dispatch<React.SetStateAction<DateRange | undefined>>;
+  dayGap?: number;
 };
 
-export default function DateRangePicker({ className, date, setDate }: Props) {
+export default function DateRangePicker({ className, date, setDate, dayGap }: Props) {
   useEffect(() => {
     if (date) return;
 
     setDate({
       from: new Date(),
-      to: addDays(new Date(), 5),
+      to: addDays(new Date(), dayGap ?? 5),
     });
-  }, [date, setDate]);
+  }, [date, setDate, dayGap]);
 
   return (
     <div className={cn("grid gap-2", className)}>

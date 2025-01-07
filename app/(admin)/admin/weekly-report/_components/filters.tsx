@@ -11,22 +11,44 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import React, { useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DateRange } from "react-day-picker";
+import { format } from "date-fns/format";
+import { Supplier } from "@prisma/client";
 
-export default function Filters() {
-  const [suppliers, setSuppliers] = useState<{ id: string; name: string }[]>([]);
+export default function Filters({ suppliers }: { suppliers: Supplier[] }) {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
 
-  const [selectedSupplier, setSelectedSupplier] = useState("");
+  const [selectedSupplier, setSelectedSupplier] = useState(suppliers?.[0]?.id ?? "");
   const [dateRange, setDateRange] = useState<DateRange>();
 
-  useEffect(() => {
-    (async () => {
-      const suppliers = await getSuppliers();
-      setSuppliers(suppliers);
-    })();
-  }, []);
+  function handleSearch() {
+    const params = new URLSearchParams(searchParams);
 
-  function viewHandle() {}
+    if (selectedSupplier) {
+      params.set("supplier", selectedSupplier);
+    } else {
+      params.delete("supplier");
+    }
+
+    if (dateRange?.from) {
+      const fromDate = format(dateRange.from, "yyyy-MM-dd");
+      params.set("startDate", fromDate);
+    } else {
+      params.delete("startDate");
+    }
+
+    if (dateRange?.to) {
+      const fromDate = format(dateRange.to, "yyyy-MM-dd");
+      params.set("endDate", fromDate);
+    } else {
+      params.delete("endDate");
+    }
+
+    router.replace(`${pathname}?${params.toString()}`);
+  }
 
   return (
     <div className="flex items-center justify-between">
@@ -36,9 +58,9 @@ export default function Filters() {
             <SelectValue placeholder="Supplier name" />
           </SelectTrigger>
           <SelectContent>
-            {suppliers.map((o) => (
-              <SelectItem key={o.id} value={o.id}>
-                {o.name}
+            {suppliers.map((supplier) => (
+              <SelectItem key={supplier.id} value={supplier.id}>
+                {supplier.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -46,8 +68,8 @@ export default function Filters() {
       </div>
 
       <div className="flex items-center gap-3">
-        <DateRangePicker date={dateRange} setDate={setDateRange} />
-        <Button onClick={viewHandle}>View</Button>
+        <DateRangePicker date={dateRange} setDate={setDateRange} dayGap={5} />
+        <Button onClick={handleSearch}>View</Button>
         <DownloadXlsBtn />
       </div>
     </div>
