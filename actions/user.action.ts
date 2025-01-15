@@ -2,9 +2,11 @@
 
 "use server";
 
+import { auth_options } from "@/lib/auth_options";
 import prisma from "@/prisma/client";
 import { Prisma, type User } from "@prisma/client";
 import bcrypt from "bcrypt";
+import { getServerSession } from "next-auth";
 
 type UserCreate = Prisma.Args<typeof prisma.user, "create">["data"];
 
@@ -34,4 +36,17 @@ export async function removeUser(id: string) {
 export async function getUsers() {
   const users = await prisma.user.findMany();
   return users;
+}
+
+export async function updatePassword(password: string) {
+  const session = await getServerSession(auth_options);
+  const userId = session!.user.id as string;
+
+  const hashedPw = await bcrypt.hash(password, 10);
+
+  const updatedData = await prisma.user.update({
+    where: { id: userId },
+    data: { password: hashedPw },
+  });
+  return updatedData;
 }

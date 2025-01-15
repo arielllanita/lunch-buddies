@@ -9,6 +9,14 @@ export default function useSockets() {
     const socket = io();
     setSocket(socket);
 
+    socket.on("connect", () => {
+      console.log("Connected to websocket server!");
+    });
+
+    socket.on("disconnect", (reason) => {
+      console.log(`Websocket disconnected: ${reason}`);
+    });
+
     return () => {
       socket.disconnect();
     };

@@ -2,6 +2,7 @@
 
 import { createMenu, getMenus, removeMenuByDate } from "@/actions/menu.actions";
 import { DatePickerWithPresets } from "@/components/date_picker_with_presets";
+import InputNumber from "@/components/input_number";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -13,7 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -32,7 +32,6 @@ import { Dispatch, useContext, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardContext } from "../_context/dashboard.context";
 import { IDashboardAction, IDashboardState } from "../_context/dashboard.reducer";
-import InputNumber from "@/components/input_number";
 
 export default function Pantry() {
   const { state, dispatch } = useContext(DashboardContext);
@@ -126,7 +125,7 @@ export default function Pantry() {
                       onClick={() => dispatch({ type: "REMOVE_FROM_PANTRY", payload: item.id })}
                       disabled={state.isPantryAlreadyAdded}
                     >
-                      <Minus className="text-destructive" />
+                      <Minus className="text-primary" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -182,7 +181,7 @@ function ClearPantryBtn({
           <DialogDescription>
             Are you sure you want to clear the pantry?{" "}
             {state.isPantryAlreadyAdded && (
-              <span className="font-bold">Any existing orders will also be deleted.</span>
+              <span className="font-bold">All existing orders will be deleted as well</span>
             )}
           </DialogDescription>
         </DialogHeader>

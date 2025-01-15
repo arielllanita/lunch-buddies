@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/table";
 import { capitalCase } from "change-case";
 import { debounce } from "lodash";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { ChangeEvent, useContext, useEffect, useRef, useState } from "react";
 import { DashboardContext } from "../_context/dashboard.context";
 
@@ -86,14 +86,29 @@ export default function Suppliers() {
             </SelectContent>
           </Select>
 
-          <Input
-            placeholder="Search"
-            onChange={debounce(function (e: ChangeEvent<HTMLInputElement>) {
-              const value = e.target.value.trim();
-              setDishNameFilter(value);
-            }, 1500)}
-            disabled={state.isPantryAlreadyAdded}
-          />
+          <div className="relative">
+            {/* <Button
+              size="icon"
+              variant="ghost"
+              className="absolute left-0 top-0 h-full"
+              aria-label="Search"
+            >
+            </Button> */}
+            <div className="flex justify-center items-center w-10 h-full absolute left-0 top-0">
+              <Search className="h-4 w-4 text-primary" />
+            </div>
+
+            <Input
+              type="search"
+              placeholder="Search"
+              className="pl-10"
+              onChange={debounce(function (e: ChangeEvent<HTMLInputElement>) {
+                const value = e.target.value.trim();
+                setDishNameFilter(value);
+              }, 1500)}
+              disabled={state.isPantryAlreadyAdded}
+            />
+          </div>
         </div>
 
         <ScrollArea className="h-[30rem]">

@@ -14,7 +14,7 @@ export default function HomepageWrapper() {
   return (
     <>
       {mainDish.length > 0 && (
-        <section className="px-16 py-5">
+        <section className="px-5 sm:px-16 py-5">
           <h2 className="text-3xl font-bold">Main Dish</h2>
           <p className="text-primary mb-5">with Rice</p>
 
@@ -27,7 +27,7 @@ export default function HomepageWrapper() {
       )}
 
       {sideDish.length > 0 && (
-        <section className="px-16 py-5 bg-slate-50">
+        <section className="px-5 sm:px-16 py-5 bg-slate-50">
           <h2 className="text-3xl font-bold">Side Dish</h2>
           <p className="text-primary mb-5">{sideDish.length} meal/s listed</p>
 
@@ -40,7 +40,7 @@ export default function HomepageWrapper() {
       )}
 
       {extraDish.length > 0 && (
-        <section className="px-16 py-5">
+        <section className="px-5 sm:px-16 py-5">
           <h2 className="text-3xl font-bold">Extra Dish</h2>
           <p className="text-primary mb-5">{extraDish.length} meal/s listed</p>
 
@@ -56,5 +56,9 @@ export default function HomepageWrapper() {
 }
 
 function GridWrapper({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">{children}</div>;
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+      {children}
+    </div>
+  );
 }

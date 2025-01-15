@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -66,7 +67,11 @@ export default function DishContainer({
         </div>
 
         <div className="z-40">
-          {isOutOfStock ? <SoldOutBanner /> : <AddToCartBtn menu={{ dish, id, quantity }} />}
+          {isOutOfStock ? (
+            <SoldOutBanner />
+          ) : (
+            <AddToCartBtn menu={{ dish, id, quantity }} isPriceCrashOut={isPriceCrashOut} />
+          )}
         </div>
       </div>
 
@@ -107,11 +112,18 @@ export default function DishContainer({
   );
 }
 
-function AddToCartBtn({ menu }: { menu: Pick<MenuToday, "id" | "dish" | "quantity"> }) {
+function AddToCartBtn({
+  menu,
+  isPriceCrashOut,
+}: {
+  menu: Pick<MenuToday, "id" | "dish" | "quantity">;
+  isPriceCrashOut: boolean;
+}) {
   const { state, dispatch } = useContext(HomepageContext);
 
   const [orderNote, setOrderNote] = useState("");
   const [isNoteExpanded, setIsNoteExpanded] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const onAddToCart = () => {
     const isFreeMainDishApplicable =
@@ -133,7 +145,7 @@ function AddToCartBtn({ menu }: { menu: Pick<MenuToday, "id" | "dish" | "quantit
         discount,
       },
     });
-    setOrderNote("");
+    onDialogClose();
   };
 
   const onCollapseNote = () => {
@@ -141,8 +153,14 @@ function AddToCartBtn({ menu }: { menu: Pick<MenuToday, "id" | "dish" | "quantit
     setOrderNote("");
   };
 
+  const onDialogClose = () => {
+    setOrderNote("");
+    setIsNoteExpanded(false);
+    setIsDialogOpen(false);
+  };
+
   return (
-    <Dialog>
+    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <DialogTrigger asChild>
         <div className="w-fit opacity-0 invisible transition-opacity duration-300 ease-in-out group-hover:opacity-100 group-hover:visible">
           <Button size={"icon"} className="rounded-full p-6">
@@ -150,43 +168,69 @@ function AddToCartBtn({ menu }: { menu: Pick<MenuToday, "id" | "dish" | "quantit
           </Button>
         </div>
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{menu.dish.name}</DialogTitle>
-          <DialogDescription />
-        </DialogHeader>
-
+      <DialogContent className="p-0 border-none overflow-hidden">
         <div
-          className="flex items-center gap-1 cursor-pointer"
-          role="button"
-          onClick={onCollapseNote}
-        >
-          {isNoteExpanded ? (
-            <Minus size={18} className="text-muted-foreground" />
-          ) : (
-            <Plus size={18} className="text-muted-foreground" />
+          style={{ "--image-url": `url(${menu.dish.imgUrl})` } as React.CSSProperties}
+          className="h-[20rem] bg-cover bg-bottom bg-no-repeat bg-[image:var(--image-url),url('/images/default-dish-img.jpg')]"
+        ></div>
+
+        <div className="p-6 pt-0 grid gap-4">
+          <Alert className="bg-[color:#F3F9EC] border-none rounded-none">
+            <AlertDescription>
+              DISCLAIMER: Image on above are for presentation purposes only. Actual food item may
+              vary.
+            </AlertDescription>
+          </Alert>
+
+          <div className="flex flex-col sm:flex-row items-center">
+            <div className="grow">
+              <DialogHeader>
+                <DialogTitle>{menu.dish.name}</DialogTitle>
+                <DialogDescription />
+              </DialogHeader>
+            </div>
+
+            <div className="flex-none">
+              <span
+                className={cn(
+                  "text-primary font-bold text-base",
+                  isPriceCrashOut && "line-through"
+                )}
+              >
+                &#8369;{menu.dish.price.toFixed(2)}
+              </span>
+            </div>
+          </div>
+
+          <div
+            className="flex items-center gap-1 cursor-pointer"
+            role="button"
+            onClick={onCollapseNote}
+          >
+            {isNoteExpanded ? (
+              <Minus size={18} className="text-muted-foreground" />
+            ) : (
+              <Plus size={18} className="text-muted-foreground" />
+            )}
+            <span className="text-sm text-muted-foreground">Special instructions (optional)</span>
+          </div>
+          {isNoteExpanded && (
+            <Textarea
+              onChange={(e) => setOrderNote(e.target.value)}
+              value={orderNote}
+              placeholder="Special requests are subject to the restaurant's approval. Tell us here!"
+            />
           )}
-          <span className="text-sm text-muted-foreground">Special instructions (optional)</span>
-        </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant={"outline"}>Cancel</Button>
+            </DialogClose>
 
-        {isNoteExpanded && (
-          <Textarea
-            onChange={(e) => setOrderNote(e.target.value)}
-            value={orderNote}
-            placeholder="Special requests are subject to the restaurant's approval. Tell us here!"
-          />
-        )}
-
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant={"outline"}>Cancel</Button>
-          </DialogClose>
-          <DialogClose asChild>
             <Button onClick={onAddToCart}>
               Add to My Cart <Plus />
             </Button>
-          </DialogClose>
-        </DialogFooter>
+          </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );

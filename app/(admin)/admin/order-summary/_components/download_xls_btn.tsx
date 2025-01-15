@@ -2,8 +2,8 @@
 
 import { type getOrderSummary } from "@/actions/order.actions";
 import { Button } from "@/components/ui/button";
-import * as XLSX from "xlsx";
 import { type structureTableData } from "../_helpers/structure_table_data";
+import { setColumnWidth, styleHeader } from "@/lib/xlsx";
 
 type Data = {
   data: ReturnType<typeof structureTableData>;
@@ -12,81 +12,88 @@ type Data = {
 };
 
 export default function DownloadXlsBtn({ data, date, orders }: Data) {
-  function downloadHandler() {
-    const wsData1 = data.map((o) => ({
-      name: `${o.user.firstName} ${o.user.lastName}`,
-      mainDish: o.mainDish?.name,
-      mainQty: o.mainDish?.quantity,
-      mainRemarks: o.mainDish?.remarks,
-      sideDish: o.sideDish?.name,
-      sideQty: o.sideDish?.quantity,
-      sideRemarks: o.sideDish?.remarks,
-      extraDish: o.extraDish?.name,
-      extraQty: o.extraDish?.quantity,
-      extraRemarks: o.extraDish?.remarks,
-    }));
+  const createExcel = async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const saveAs = (await import("file-saver")).default;
+
+    const workbook = new ExcelJS.Workbook();
+
+    // EMPLOYEE ORDERS SHEET
+    const sheetOne = workbook.addWorksheet("Employee Orders", {
+      views: [{ state: "frozen", ySplit: 1 }],
+    });
+
+    const sheetOneHeader = sheetOne.addRow([
+      "Name",
+      "Main Dish",
+      "Main Dish Qty",
+      "Main Dish Remarks",
+      "Side Dish",
+      "Side Dish Qty",
+      "Side Dish Remarks",
+      "Extra Dish",
+      "Extra Dish Qty",
+      "Extra Dish Remarks",
+    ]);
+
+    styleHeader(sheetOneHeader);
+
+    const sheetOneData = data.map((o) => [
+      `${o.user.firstName} ${o.user.lastName}`,
+      o.mainDish?.name,
+      o.mainDish?.quantity,
+      o.mainDish?.remarks,
+      o.sideDish?.name,
+      o.sideDish?.quantity,
+      o.sideDish?.remarks,
+      o.extraDish?.name,
+      o.extraDish?.quantity,
+      o.extraDish?.remarks,
+    ]);
+
+    sheetOneData.forEach((data) => {
+      sheetOne.addRow(data);
+    });
+
+    setColumnWidth(sheetOne);
+
+    // ORDER SUMMARY SHEET
+    const sheetTwo = workbook.addWorksheet("Order Summary", {
+      views: [{ state: "frozen", ySplit: 1 }],
+    });
+    const sheetTwoHeader = sheetTwo.addRow([
+      "Supplier",
+      "Total Main Dish",
+      "Total Side Dish",
+      "Total Extra Dish",
+      "Total of Employees Ordered",
+    ]);
+
+    styleHeader(sheetTwoHeader);
 
     const calculateDishTotal = (dishType: string) => {
       const filteredOrders = orders.filter((o) => o.menu.dish.type === dishType);
       return filteredOrders.reduce((sum, order) => sum + order.quantity, 0);
     };
 
-    const wsData2 = [
-      {
-        supplier: orders[0].menu.dish.supplier.name,
-        totalMainDish: calculateDishTotal("MAIN"),
-        totalSideDish: calculateDishTotal("SIDE"),
-        totalExtraDish: calculateDishTotal("EXTRA"),
-        totalOfEmployeesOrdered: Array.from(new Set(orders.map((o) => o.userId))).length,
-      },
+    const sheetTwoData = [
+      orders[0].menu.dish.supplier.name,
+      calculateDishTotal("MAIN"),
+      calculateDishTotal("SIDE"),
+      calculateDishTotal("EXTRA"),
+      Array.from(new Set(orders.map((o) => o.userId))).length,
     ];
 
-    const workbook = XLSX.utils.book_new();
+    sheetTwo.addRow(sheetTwoData);
 
-    // Create Employee Orders sheet
-    const worksheet1 = XLSX.utils.json_to_sheet(wsData1);
-    const headers1 = [
-      "Name",
-      "Main Dish",
-      "Main Quantity",
-      "Main Remarks",
-      "Side Dish",
-      "Side Quantity",
-      "Side Remarks",
-      "Extra Dish",
-      "Extra Quantity",
-      "Extra Remarks",
-    ];
-    XLSX.utils.sheet_add_aoa(worksheet1, [headers1], { origin: "A1" });
-    applyHeaderStyles(worksheet1, headers1);
-    setColumnWidths(worksheet1, headers1, wsData1);
+    setColumnWidth(sheetTwo);
 
-    // Create Order Summary sheet
-    const worksheet2 = XLSX.utils.json_to_sheet(wsData2);
-    const headers2 = [
-      "Supplier",
-      "Total Main Dish",
-      "Total Side Dish",
-      "Total Extra Dish",
-      "Total of Employees Ordered",
-    ];
-    XLSX.utils.sheet_add_aoa(worksheet2, [headers2], { origin: "A1" });
-    applyHeaderStyles(worksheet2, headers2);
-    setColumnWidths(worksheet2, headers2, wsData2);
-
-    XLSX.utils.book_append_sheet(workbook, worksheet1, "Employee Orders");
-    XLSX.utils.book_append_sheet(workbook, worksheet2, "Order Summary");
-
-    XLSX.writeFile(workbook, `order-summary-${date}.xlsx`);
-  }
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer]), `Order summary (${date}).xlsx`);
+  };
 
   return (
-    <Button
-      variant={"ghost"}
-      className="p-0"
-      onClick={downloadHandler}
-      disabled={orders.length === 0}
-    >
+    <Button variant={"ghost"} className="p-0" onClick={createExcel} disabled={orders.length === 0}>
       <svg
         width="25"
         height="26"
@@ -104,39 +111,4 @@ export default function DownloadXlsBtn({ data, date, orders }: Data) {
       Download XLS
     </Button>
   );
-}
-
-// Utility function to apply header styles
-function applyHeaderStyles(
-  worksheet: XLSX.WorkSheet,
-  headers: string[],
-  startRow: number = 0
-): void {
-  headers.forEach((_, index) => {
-    const cellAddress = XLSX.utils.encode_cell({ r: startRow, c: index });
-    if (!worksheet[cellAddress]) return;
-
-    worksheet[cellAddress].s = {
-      font: { bold: true, color: { rgb: "FFFFFF" } },
-      fill: { patternType: "solid", fgColor: { rgb: "0070C0" } },
-      alignment: { horizontal: "center", vertical: "center" },
-    };
-  });
-}
-
-// Utility function to set column widths with a default width
-function setColumnWidths(
-  worksheet: XLSX.WorkSheet,
-  headers: string[],
-  data: Record<string, any>[]
-): void {
-  const defaultWidth = 15; // Default width for headers
-  const columnWidths: XLSX.ColInfo[] = headers.map((header) => {
-    const maxContentWidth = Math.max(
-      header.length, // Header length
-      ...data.map((row) => (row[header] ? row[header].toString().length : 0)) // Data cell length
-    );
-    return { wch: Math.max(defaultWidth, maxContentWidth) }; // Use the larger of default or calculated width
-  });
-  worksheet["!cols"] = columnWidths; // Apply the widths to the worksheet
 }

@@ -40,10 +40,6 @@ export function HomepageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!socket) return;
 
-    socket.on("connect", () => {
-      console.log("Connected to websocket server");
-    });
-
     socket.on("receive_menu_today", (menus) => {
       if (menus != null) {
         dispatch({ type: "FETCH_MENU_TODAY", payload: menus });

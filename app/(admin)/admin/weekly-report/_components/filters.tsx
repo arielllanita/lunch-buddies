@@ -1,6 +1,5 @@
 "use client";
 
-import { getSuppliers } from "@/actions/supplier.action";
 import DateRangePicker from "@/components/date_range_picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,19 +9,42 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { DateRange } from "react-day-picker";
+import { setColumnWidth, styleHeader } from "@/lib/xlsx";
+import { Prisma, Supplier } from "@prisma/client";
 import { format } from "date-fns/format";
-import { Supplier } from "@prisma/client";
+import { groupBy, sumBy, uniqBy } from "lodash";
 
-export default function Filters({ suppliers }: { suppliers: Supplier[] }) {
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { DateRange } from "react-day-picker";
+
+type Orders = Prisma.OrderGetPayload<{
+  include: {
+    user: { select: { firstName: true; lastName: true; email: true } };
+    menu: { include: { dish: { include: { supplier: true } } } };
+  };
+}>[];
+
+export default function Filters({
+  suppliers,
+  orders,
+  startDate,
+  endDate,
+}: {
+  suppliers: Supplier[];
+  orders: Orders;
+  startDate: Date;
+  endDate: Date;
+}) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
 
   const [selectedSupplier, setSelectedSupplier] = useState(suppliers?.[0]?.id ?? "");
-  const [dateRange, setDateRange] = useState<DateRange>();
+  const [dateRange, setDateRange] = useState<DateRange | undefined>({
+    from: startDate,
+    to: endDate,
+  });
 
   function handleSearch() {
     const params = new URLSearchParams(searchParams);
@@ -34,15 +56,15 @@ export default function Filters({ suppliers }: { suppliers: Supplier[] }) {
     }
 
     if (dateRange?.from) {
-      const fromDate = format(dateRange.from, "yyyy-MM-dd");
-      params.set("startDate", fromDate);
+      const formattedDate = format(dateRange.from, "yyyy-MM-dd");
+      params.set("startDate", formattedDate);
     } else {
       params.delete("startDate");
     }
 
     if (dateRange?.to) {
-      const fromDate = format(dateRange.to, "yyyy-MM-dd");
-      params.set("endDate", fromDate);
+      const formattedDate = format(dateRange.to, "yyyy-MM-dd");
+      params.set("endDate", formattedDate);
     } else {
       params.delete("endDate");
     }
@@ -52,37 +74,189 @@ export default function Filters({ suppliers }: { suppliers: Supplier[] }) {
 
   return (
     <div className="flex items-center justify-between">
-      <div>
-        <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Supplier name" />
-          </SelectTrigger>
-          <SelectContent>
-            {suppliers.map((supplier) => (
-              <SelectItem key={supplier.id} value={supplier.id}>
-                {supplier.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
+        <SelectTrigger className="w-[200px]">
+          <SelectValue placeholder="Supplier name" />
+        </SelectTrigger>
+        <SelectContent>
+          {suppliers.map((supplier) => (
+            <SelectItem key={supplier.id} value={supplier.id}>
+              {supplier.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <div className="flex items-center gap-3">
         <DateRangePicker date={dateRange} setDate={setDateRange} dayGap={5} />
         <Button onClick={handleSearch}>View</Button>
-        <DownloadXlsBtn />
+        <DownloadXlsBtn orders={orders} startDate={startDate} endDate={endDate} />
       </div>
     </div>
   );
 }
 
-function DownloadXlsBtn() {
+function DownloadXlsBtn({
+  orders,
+  startDate,
+  endDate,
+}: {
+  orders: Orders;
+  startDate: Date;
+  endDate: Date;
+}) {
+  const createExcel = async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const saveAs = (await import("file-saver")).default;
+
+    const startDateLongFormat = format(startDate, "MMM dd, yyyy");
+    const endDateLongFormat = format(endDate, "MMM dd, yyyy");
+
+    const ordersByDate = groupBy(orders, (o) => format(o.createdAt, "yyyy-MM-dd"));
+
+    const workbook = new ExcelJS.Workbook();
+
+    // --------- EMPLOYEE ORDERS NAME SHEET
+    const ws1 = workbook.addWorksheet("Employee Orders Name", {
+      views: [{ state: "frozen", ySplit: 3 }],
+    });
+
+    const ws1Info = ws1.addRow([`Supplier: ${orders[0].menu.dish.supplier.name}`]);
+    ws1.mergeCells("A1:D1");
+    styleHeader(ws1Info, { bold: false });
+
+    const ws1Period = ws1.addRow([
+      `Lunch Orders List. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
+    ]);
+    ws1.mergeCells("A2:D2");
+    styleHeader(ws1Period, { bold: false });
+
+    const ws1Header = ws1.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
+    styleHeader(ws1Header, { bold: false });
+
+    Object.keys(ordersByDate).forEach((date) => {
+      const currentOrders = ordersByDate[date].filter((o) => o.menu.dish.type === "MAIN");
+
+      // header
+      ws1.addRow([
+        date,
+        uniqBy(currentOrders, (o) => o.userId).length,
+        Math.max.apply(
+          null,
+          currentOrders.map((o) => o.dishPrice)
+        ),
+        sumBy(currentOrders, (o) => o.total + o.discount),
+      ]);
+
+      // users
+      for (let i = 0; i < currentOrders.length; i++) {
+        const order = currentOrders[i];
+        ws1.addRow([i + 1, `${order.user.firstName} ${order.user.lastName}`, "", ""]);
+      }
+    });
+
+    setColumnWidth(ws1, 0);
+
+    // --------- ACCOUNTING SHEET
+    const ws2 = workbook.addWorksheet("Accounting Sheet", {
+      views: [{ state: "frozen", ySplit: 3 }],
+    });
+
+    const ws2Info = ws2.addRow([`Supplier: ${orders[0].menu.dish.supplier.name}`]);
+    ws2.mergeCells("A1:D1");
+    styleHeader(ws2Info, { bold: false });
+
+    const ws2Period = ws2.addRow([
+      `Lunch Orders Summary. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
+    ]);
+    ws2.mergeCells("A2:D2");
+    styleHeader(ws2Period, { bold: false });
+
+    const ws2Header = ws2.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
+    styleHeader(ws2Header, { bold: false });
+
+    let grandTotalUsers = 0;
+    let grandTotalAmount = 0;
+
+    Object.keys(ordersByDate).forEach((date) => {
+      const currentOrders = ordersByDate[date].filter((o) => o.menu.dish.type === "MAIN");
+
+      const uniqueUsers = uniqBy(currentOrders, (o) => o.userId).length;
+      grandTotalUsers += uniqueUsers;
+
+      const totalAmount = sumBy(currentOrders, (o) => o.total + o.discount);
+      grandTotalAmount += totalAmount;
+
+      ws2.addRow([
+        date,
+        uniqueUsers,
+        Math.max.apply(
+          null,
+          currentOrders.map((o) => o.dishPrice)
+        ),
+        totalAmount,
+      ]);
+    });
+
+    ws2.addRow(["Grand Total", grandTotalUsers, "", grandTotalAmount]);
+
+    setColumnWidth(ws2, 0);
+
+    // --------- GRAND TOTAL
+    const ws3 = workbook.addWorksheet("Grand Total", {
+      views: [{ state: "frozen", ySplit: 1 }],
+    });
+
+    const ws3Header = ws3.addRow(["Total Employees", "Total Price", "Grand Total"]);
+    styleHeader(ws3Header, { bold: false });
+
+    ws3.addRow([
+      grandTotalUsers,
+      Math.max.apply(
+        null,
+        orders.map((o) => o.dishPrice)
+      ),
+      grandTotalAmount,
+    ]);
+
+    setColumnWidth(ws3);
+
+    // --------- LUNCH EXTRA ORDERS
+    const ws4 = workbook.addWorksheet("Lunch Extra Orders", {
+      views: [{ state: "frozen", ySplit: 1 }],
+    });
+
+    const ws4Header = ws4.addRow(["Date", "Employee", "Order", "Qty", "Unit Price", "Total"]);
+    styleHeader(ws4Header, { bold: false });
+
+    orders
+      .filter((o) => ["EXTRA", "SIDE"].includes(o.menu.dish.type))
+      .forEach((o) => {
+        ws4.addRow([
+          format(o.createdAt, "yyyy-MM-dd"),
+          `${o.user.firstName} ${o.user.lastName}`,
+          o.menu.dish.name,
+          o.quantity,
+          o.dishPrice,
+          o.total + o.discount,
+        ]);
+      });
+
+    setColumnWidth(ws4);
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(
+      new Blob([buffer]),
+      `Weekly report (${startDateLongFormat} - ${endDateLongFormat}).xlsx`
+    );
+  };
+
   return (
     <Button
       variant={"ghost"}
-      className="p-0"
-      onClick={() => {}}
-      // disabled={orders.length === 0}
+      className="p-0 ml-2"
+      onClick={createExcel}
+      disabled={orders.length === 0}
     >
       <svg
         width="25"

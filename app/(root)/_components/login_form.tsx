@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "@/components/input_password";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -22,7 +23,7 @@ import NeedHelp from "./need_help";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),
-  password: z.string().min(1, { message: "Must be 1 or more characters long" }),
+  password: z.string().min(6, { message: "Must be 6 or more characters long" }),
 });
 
 export default function LoginForm() {
@@ -69,7 +70,7 @@ export default function LoginForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input type="email" placeholder="Email" {...field} />
+                      <Input type="email" placeholder="Email" autoComplete="email" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -82,7 +83,11 @@ export default function LoginForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input type="password" placeholder="Password" {...field} />
+                      <PasswordInput
+                        placeholder="Password"
+                        autoComplete="current-password"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
