@@ -60,7 +60,16 @@ export default function AdminSidebar() {
       <SidebarHeader className="justify-center bg-black h-16 p-0 pl-6">
         <SidebarMenu>
           <SidebarMenuItem>
-            <Image src={"/images/logo-lunch-buddies.png"} width={200} height={50} alt="Logo" />
+            <Link href={"/homepage"}>
+              <Image
+                src={"/images/logo-lunch-buddies.png"}
+                width={192}
+                height={36}
+                priority
+                className="w-[192px] h-[36px]"
+                alt="Logo"
+              />
+            </Link>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>

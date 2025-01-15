@@ -3,10 +3,21 @@
 import { getMenuToday } from "@/actions/menu.actions";
 import { createOrder, getUserOrders } from "@/actions/order.actions";
 import InputNumber from "@/components/input_number";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -14,7 +25,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import {
   Table,
@@ -24,75 +34,55 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { capitalCase } from "change-case";
 import { sumBy } from "lodash";
 import { ChevronRight, ShoppingCart, Trash2 } from "lucide-react";
+import Image from "next/image";
 import { useContext, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { HomepageContext } from "../homepage/_context/homepage.context";
 
 export default function UserCart() {
-  const { state, dispatch, socket } = useContext(HomepageContext);
+  const isMobile = useIsMobile();
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isCartSubmitting, cartSubmitTransition] = useTransition();
+  const { state, dispatch } = useContext(HomepageContext);
+
+  const [isOrderConfirmAlertOpen, setIsOrderConfirmAlertOpen] = useState(false);
 
   const totalCost = sumBy(state.cart, (o) => o.dish.price * o.orderQuantity);
   const totalDiscount = sumBy(state.cart, "discount");
   const totalAmountDue = totalCost - totalDiscount;
 
-  function onCartSubmit() {
-    cartSubmitTransition(async () => {
-      const payload = state.cart.map((item) => ({
-        menuId: item.id,
-        orderQuantity: item.orderQuantity,
-        note: item.note,
-      }));
-
-      const { status, msg } = await createOrder(payload);
-
-      if (status === "success") {
-        const updatedMenus = await getMenuToday();
-        socket!.emit("fetch_menu_today", updatedMenus);
-
-        const userOrders = await getUserOrders();
-        dispatch({ type: "FETCH_USER_ORDER", payload: userOrders });
-
-        toast.success(msg);
-        dispatch({ type: "CLEAR_CART" });
-      } else {
-        toast.error(msg);
-      }
-
-      setIsDialogOpen(false);
-    });
-  }
-
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-      <DialogTrigger asChild>
-        <div className="relative cursor-pointer" role="button" title="My Cart">
-          {state.cart.length > 0 && (
-            <Badge className="absolute -left-2 -top-2 bg-orange-500 hover:bg-orange-500 px-1 py-0 rounded-full">
-              {state.cart.length}
-            </Badge>
-          )}
-          <ShoppingCart className="text-primary" />
-        </div>
-      </DialogTrigger>
+    <>
+      <Dialog>
+        <DialogTrigger asChild>
+          <div className="relative cursor-pointer" role="button" title="My Cart">
+            {state.cart.length > 0 && (
+              <Badge className="absolute -left-2 -top-2 bg-orange-500 hover:bg-orange-500 px-1 py-0 rounded-full">
+                {state.cart.length}
+              </Badge>
+            )}
+            <ShoppingCart className="text-primary" />
+          </div>
+        </DialogTrigger>
 
-      <DialogContent className="left-[50%] lg:left-[70%] xl:left-[80%] 2xl:left-[84%] top-[23rem] p-0 max-w-lg md:max-w-xl">
-        <DialogHeader className="p-6 pb-0">
-          <DialogTitle>
-            <div className="flex items-center gap-2">
-              <ShoppingCart /> <span>My Cart</span>
-            </div>
-          </DialogTitle>
-          <DialogDescription />
-        </DialogHeader>
+        <DialogContent
+          position={isMobile ? "default" : "tr"}
+          size={isMobile ? "fullscreen" : "default"}
+          className="p-0"
+        >
+          <DialogHeader className="p-6 pb-0">
+            <DialogTitle>
+              <div className="flex items-center gap-2">
+                <ShoppingCart /> <span>My Cart</span>
+              </div>
+            </DialogTitle>
+            <DialogDescription />
+          </DialogHeader>
 
-        <ScrollArea className="h-[20rem]">
           <Table>
             <TableHeader className="bg-transparent">
               <TableRow>
@@ -150,42 +140,137 @@ export default function UserCart() {
               ))}
             </TableBody>
           </Table>
-        </ScrollArea>
 
-        <div className="grid grid-cols-4 px-3">
-          <div className="col-start-3">
-            <p className="text-right">Total cost:</p>
-          </div>
-          <div className="col-start-4">
-            <p className="font-bold text-right">&#x20B1;{totalCost.toFixed(2)}</p>
-          </div>
-          <div className="col-start-3">
-            <p className="text-right">Discount:</p>
-          </div>
-          <div className="col-start-4">
-            <p className="font-bold text-right text-primary">&#x20B1;{totalDiscount.toFixed(2)}</p>
-          </div>
-          <div className="col-start-1 col-end-5 mt-3">
-            <Separator />
-          </div>
+          {state.cart.length > 0 && (
+            <div className="grid grid-cols-4 px-3">
+              <div className="col-start-3">
+                <p className="text-right">Total cost:</p>
+              </div>
+              <div className="col-start-4">
+                <p className="font-bold text-right">&#x20B1;{totalCost.toFixed(2)}</p>
+              </div>
+              <div className="col-start-3">
+                <p className="text-right">Discount:</p>
+              </div>
+              <div className="col-start-4">
+                <p className="font-bold text-right text-primary">
+                  &#x20B1;{totalDiscount.toFixed(2)}
+                </p>
+              </div>
+              <div className="col-start-1 col-end-5 mt-3">
+                <Separator />
+              </div>
+            </div>
+          )}
+
+          {state.cart.length > 0 && (
+            <div className="flex items-center justify-between px-3">
+              <p>Total Amount Due</p>
+              <p className="font-bold text-2xl">&#x20B1;{totalAmountDue.toFixed(2)}</p>
+            </div>
+          )}
+
+          <DialogFooter className="px-6 pb-6 pt-0">
+            <DialogClose asChild>
+              <Button
+                className="w-full"
+                disabled={state.cart.length === 0}
+                onClick={() => setIsOrderConfirmAlertOpen(true)}
+              >
+                Confirm my Orders <ChevronRight />
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <OrderConfirmation
+        isAlertOpen={isOrderConfirmAlertOpen}
+        setAlertState={setIsOrderConfirmAlertOpen}
+      />
+    </>
+  );
+}
+
+function OrderConfirmation({
+  isAlertOpen,
+  setAlertState,
+}: {
+  isAlertOpen: boolean;
+  setAlertState: (b: boolean) => void;
+}) {
+  const { state, dispatch, socket } = useContext(HomepageContext);
+
+  const [isPending, startTransition] = useTransition();
+  const [isOrderSubmitSuccess, setIsOrderSubmitSuccess] = useState(false);
+
+  function submitOrders() {
+    const payload = state.cart.map((order) => ({
+      menuId: order.id,
+      orderQuantity: order.orderQuantity,
+      note: order.note,
+    }));
+
+    startTransition(async () => {
+      const { status, msg } = await createOrder(payload);
+
+      if (status === "success") {
+        const updatedMenu = await getMenuToday();
+        socket!.emit("fetch_menu_today", updatedMenu);
+
+        const userOrders = await getUserOrders();
+        dispatch({ type: "FETCH_USER_ORDER", payload: userOrders });
+
+        setIsOrderSubmitSuccess(true);
+        dispatch({ type: "CLEAR_CART" });
+
+        setTimeout(() => {
+          setAlertState(false);
+          setIsOrderSubmitSuccess(false);
+        }, 2000);
+      } else {
+        setAlertState(false);
+        toast.error(msg);
+      }
+    });
+  }
+
+  return (
+    <AlertDialog open={isAlertOpen}>
+      <AlertDialogContent>
+        <div className="flex justify-center">
+          <Image
+            src={isOrderSubmitSuccess ? "/svg/check.svg" : "/svg/question-help.svg"}
+            width={50}
+            height={50}
+            alt="Question"
+            className="w-auto h-auto"
+          />
         </div>
 
-        <div className="flex items-center justify-between px-3">
-          <p>Total Amount Due</p>
-          <p className="font-bold text-2xl">&#x20B1;{totalAmountDue.toFixed(2)}</p>
-        </div>
-
-        <DialogFooter className="px-6 pb-6 pt-0">
-          <Button
-            className="w-full"
-            disabled={state.cart.length === 0}
-            loading={isCartSubmitting}
-            onClick={onCartSubmit}
-          >
-            Confirm my Orders <ChevronRight />
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <AlertDialogHeader className="space-y-0">
+          <AlertDialogTitle className="text-center">
+            {isOrderSubmitSuccess
+              ? "Your order has been successfully confirmed"
+              : "Do you wish to continue your orders?"}
+          </AlertDialogTitle>
+          {!isOrderSubmitSuccess && (
+            <AlertDialogDescription className="text-center italic">
+              No cancellation of orders once confirmed.
+            </AlertDialogDescription>
+          )}
+        </AlertDialogHeader>
+        {!isOrderSubmitSuccess && (
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending} onClick={() => setAlertState(false)}>
+              Cancel Order
+            </AlertDialogCancel>
+            <AlertDialogAction loading={isPending} onClick={submitOrders}>
+              Confirm my Orders <ChevronRight />
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        )}
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

@@ -32,8 +32,8 @@ export default async function WeeklyReport({
     <div className="flex flex-col gap-6 p-7">
       <h1 className="text-4xl">Weekly Report</h1>
 
-      <Filters suppliers={suppliers} />
-      <Reports orders={orders} startDate={startDate} endDate={endDate} />
+      <Filters suppliers={suppliers} orders={orders} startDate={startDate} endDate={endDate} />
+      <Reports orders={orders} />
     </div>
   );
 }

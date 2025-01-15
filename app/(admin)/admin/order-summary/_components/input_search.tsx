@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { debounce } from "lodash";
+import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 
@@ -24,12 +25,16 @@ export default function InputSearch() {
   }
 
   return (
-    <div>
+    <div className="relative">
       <Input
         placeholder="Search"
         defaultValue={searchParams.get("query")?.toString()}
         onChange={debounce(handleSearch, 1500)}
+        className="pr-10"
       />
+      <div className="flex justify-center items-center w-10 h-full absolute right-0 top-0">
+        <Search className="h-4 w-4 text-primary" />
+      </div>
     </div>
   );
 }

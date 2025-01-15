@@ -7,7 +7,7 @@ export default async function Employee() {
 
   return (
     <main className="pb-14">
-      <div className="px-16 py-10">
+      <div className="px-5 sm:px-16 py-10">
         <h1 className="text-4xl">Good morning, {session?.user.first_name}!</h1>
         <p className="text-lg">What&apos;s your food mood today?</p>
       </div>

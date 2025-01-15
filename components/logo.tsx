@@ -1,15 +1,19 @@
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 
-export default function Logo() {
+export default function Logo({
+  className,
+}: {
+  className?: React.ComponentPropsWithoutRef<"div">["className"];
+}) {
   return (
-    <div>
-      <Image
-        src={"/images/logo-lunch-buddies.png"}
-        className="cursor-pointer"
-        width={200}
-        height={50}
-        alt="Logo"
-      />
-    </div>
+    <Image
+      src={"/images/logo-lunch-buddies.png"}
+      className={cn("cursor-pointer w-auto h-auto", className)}
+      width={140}
+      height={36}
+      priority
+      alt="Logo"
+    />
   );
 }
