@@ -161,10 +161,10 @@ export default function AddUser() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Button>
+                    <Button type="submit">
                       Add User <Plus />
                     </Button>
-                    <Button variant={"outline"} onClick={() => setshowForm(false)}>
+                    <Button type="button" variant={"outline"} onClick={() => setshowForm(false)}>
                       Cancel
                     </Button>
                   </div>
