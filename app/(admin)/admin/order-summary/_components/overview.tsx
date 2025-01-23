@@ -35,7 +35,7 @@ export default function Overview({ orders }: OverviewProps) {
 
   temp["employee"] = {
     totalOrder: uniqBy(orders, "userId").length,
-    totalAmount: sumBy(orders, "total"),
+    totalAmount: sumBy(orders, (o) => o.total + o.discount),
   };
 
   const analytics = temp as Overview;

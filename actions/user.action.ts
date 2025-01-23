@@ -38,15 +38,21 @@ export async function getUsers() {
   return users;
 }
 
-export async function updatePassword(password: string) {
+export async function updatePassword(oldPw: string, newPw: string) {
   const session = await getServerSession(auth_options);
   const userId = session!.user.id as string;
 
-  const hashedPw = await bcrypt.hash(password, 10);
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { password: true } });
+  if (!user) return { success: false };
 
-  const updatedData = await prisma.user.update({
+  const isCorrectPassword = await bcrypt.compare(oldPw, user.password);
+  if (!isCorrectPassword) return { success: false };
+
+  const hashedPw = await bcrypt.hash(newPw, 10);
+  await prisma.user.update({
     where: { id: userId },
     data: { password: hashedPw },
   });
-  return updatedData;
+
+  return { success: true };
 }

@@ -30,14 +30,25 @@ import z from "zod";
 import ImgUpload, { ImgUploadRef } from "./img_upload";
 
 const formSchema = z.object({
-  dish_name: z.string().min(1, { message: "This is required" }),
+  dish_name: z.string().min(1, { message: "Required" }),
   dish_type: z.string({ required_error: "Please select dish type" }),
   supplier: z.string({ required_error: "Please select a supplier" }),
-  // See https://stackoverflow.com/a/75291616/14047061
-  price: z.coerce.number().refine((x) => Math.abs(x * 100 - Math.round(x * 100)) < Number.EPSILON, {
-    message: "Number must be within floating-point precision.",
-  }),
-  tags: z.string().min(1, { message: "This is required" }),
+  price: z.preprocess(
+    (val) => {
+      return typeof val === "string" && val
+        ? parseFloat(val)
+        : typeof val === "number"
+        ? val
+        : undefined;
+    },
+    z
+      .number()
+      .positive("Price must be greater than 0")
+      .refine((val) => /^\d+(\.\d{1,2})?$/.test(String(val)), {
+        message: "Price must have at most two decimal places",
+      })
+  ),
+  tags: z.string(),
 });
 
 export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
@@ -78,14 +89,8 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <h1 className="text-4xl">Add Dish</h1>
-        <Button
-          variant={"ghost"}
-          className="rounded-full p-0"
-          size={"icon"}
-          asChild
-          onClick={() => setshowForm(true)}
-        >
-          <Plus className="text-primary" size={30} strokeWidth={3} absoluteStrokeWidth />
+        <Button className="rounded-full p-0" size={"icon"} onClick={() => setshowForm(true)}>
+          <Plus className="text-white" />
         </Button>
       </div>
 
@@ -172,7 +177,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
                           <FormItem className="flex-1">
                             <FormLabel>Price</FormLabel>
                             <FormControl>
-                              <Input type="number" step={"0.01"} placeholder="Price" {...field} />
+                              <Input type="number" placeholder="Price" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>

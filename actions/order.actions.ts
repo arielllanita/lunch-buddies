@@ -10,6 +10,7 @@ import {
   checkOrderIfReachedLimit,
   createOrders,
   getOrdersByDateRange,
+  checkCuttOffTime,
 } from "./services/order";
 
 export async function getUserOrders() {
@@ -34,6 +35,14 @@ export async function createOrder(
   const session = await getServerSession(auth_options);
   const userId = session!.user.id as string;
 
+  const isOrderTimeValid = await checkCuttOffTime();
+  if (!isOrderTimeValid) {
+    return {
+      status: "error",
+      msg: "Sorry, we're not accepting orders as it's past the cutoff time.",
+    };
+  }
+
   const isUserHasOrders = await checkIfUserOrdered(userId);
   if (isUserHasOrders) {
     return { status: "error", msg: "You have already submitted your order" };
@@ -45,7 +54,6 @@ export async function createOrder(
   }
 
   await createOrders(data, userId);
-
   return { status: "success", msg: "Order successfully added" };
 }
 

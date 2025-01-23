@@ -4,6 +4,7 @@ import { type getOrderSummary } from "@/actions/order.actions";
 import { Button } from "@/components/ui/button";
 import { type structureTableData } from "../_helpers/structure_table_data";
 import { setColumnWidth, styleHeader } from "@/lib/xlsx";
+import { format } from "date-fns/format";
 
 type Data = {
   data: ReturnType<typeof structureTableData>;
@@ -89,7 +90,8 @@ export default function DownloadXlsBtn({ data, date, orders }: Data) {
     setColumnWidth(sheetTwo);
 
     const buffer = await workbook.xlsx.writeBuffer();
-    saveAs(new Blob([buffer]), `Order summary (${date}).xlsx`);
+    const formattedDate = format(new Date(date), "PP");
+    saveAs(new Blob([buffer]), `Order summary (${formattedDate}).xlsx`);
   };
 
   return (

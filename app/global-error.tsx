@@ -1,7 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-
 export default function GlobalError({
   error,
   reset,
@@ -13,8 +11,7 @@ export default function GlobalError({
     <html>
       <body>
         <h2>Something went wrong!</h2>
-        <Button onClick={reset}>Try again</Button>
-        {/* <button onClick={() => reset()}>Try again</button> */}
+        <button onClick={() => reset()}>Try again</button>
       </body>
     </html>
   );

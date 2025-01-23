@@ -83,104 +83,106 @@ export default function UserCart() {
             <DialogDescription />
           </DialogHeader>
 
-          <Table>
-            <TableHeader className="bg-transparent">
-              <TableRow>
-                <TableHead className="text-black font-bold">Order</TableHead>
-                <TableHead className="text-black font-bold">Quantity</TableHead>
-                <TableHead className="text-black font-bold">Price</TableHead>
-                <TableHead className="text-black font-bold">Discount</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {state.cart.map((menu) => (
-                <TableRow key={menu.id}>
-                  <TableCell className="w-[27%]">
-                    <div className="flex flex-col">
-                      <span className="text-sm">{menu.dish.name}</span>
-                      <span className="text-primary text-xs">
-                        {capitalCase(menu.dish.type)} Dish
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <InputNumber
-                      value={menu.orderQuantity}
-                      onChange={(value) => {
-                        dispatch({
-                          type: "EDIT_CART",
-                          payload: { ...menu, orderQuantity: value },
-                        });
-                      }}
-                      max={
-                        menu.quantity -
-                        (state.menu.find(({ id }) => id === menu.id)?.totalOrder ?? 0)
-                      }
-                      min={1}
-                    />
-                  </TableCell>
-                  <TableCell>&#x20B1;{menu.dish.price.toFixed(2)}</TableCell>
-                  <TableCell>
-                    <span className={cn(menu.discount === menu.dish.price && "text-primary")}>
-                      &#x20B1;{menu.discount.toFixed(2)}{" "}
-                      {menu.discount === menu.dish.price && "(Free)"}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      size={"icon"}
-                      variant={"ghost"}
-                      onClick={() => dispatch({ type: "REMOVE_TO_CART", payload: menu.id })}
-                    >
-                      <Trash2 className="text-primary" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          {state.cart.length < 1 ? (
+            <p className="px-6 pb-6 text-center text-muted-foreground">No items in cart</p>
+          ) : (
+            <>
+              <Table>
+                <TableHeader className="bg-transparent">
+                  <TableRow>
+                    <TableHead className="text-black font-bold">Order</TableHead>
+                    <TableHead className="text-black font-bold">Quantity</TableHead>
+                    <TableHead className="text-black font-bold">Price</TableHead>
+                    <TableHead className="text-black font-bold">Discount</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {state.cart.map((menu) => (
+                    <TableRow key={menu.id}>
+                      <TableCell className="w-[27%]">
+                        <div className="flex flex-col">
+                          <span className="text-sm">{menu.dish.name}</span>
+                          <span className="text-primary text-xs">
+                            {capitalCase(menu.dish.type)} Dish
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <InputNumber
+                          value={menu.orderQuantity}
+                          onChange={(value) => {
+                            dispatch({
+                              type: "EDIT_CART",
+                              payload: { ...menu, orderQuantity: value },
+                            });
+                          }}
+                          max={
+                            menu.quantity -
+                            (state.menu.find(({ id }) => id === menu.id)?.totalOrder ?? 0)
+                          }
+                          min={1}
+                        />
+                      </TableCell>
+                      <TableCell>&#x20B1;{menu.dish.price.toFixed(2)}</TableCell>
+                      <TableCell>
+                        <span className={cn(menu.discount === menu.dish.price && "text-primary")}>
+                          &#x20B1;{menu.discount.toFixed(2)}{" "}
+                          {menu.discount === menu.dish.price && "(Free)"}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          size={"icon"}
+                          variant={"ghost"}
+                          onClick={() => dispatch({ type: "REMOVE_TO_CART", payload: menu.id })}
+                        >
+                          <Trash2 className="text-primary" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
 
-          {state.cart.length > 0 && (
-            <div className="grid grid-cols-4 px-3">
-              <div className="col-start-3">
-                <p className="text-right">Total cost:</p>
+              <div className="grid grid-cols-4 px-3">
+                <div className="col-start-3">
+                  <p className="text-right">Total cost:</p>
+                </div>
+                <div className="col-start-4">
+                  <p className="font-bold text-right">&#x20B1;{totalCost.toFixed(2)}</p>
+                </div>
+                <div className="col-start-3">
+                  <p className="text-right">Discount:</p>
+                </div>
+                <div className="col-start-4">
+                  <p className="font-bold text-right text-primary">
+                    &#x20B1;{totalDiscount.toFixed(2)}
+                  </p>
+                </div>
+                <div className="col-start-1 col-end-5 mt-3">
+                  <Separator />
+                </div>
               </div>
-              <div className="col-start-4">
-                <p className="font-bold text-right">&#x20B1;{totalCost.toFixed(2)}</p>
+
+              <div className="flex items-center justify-between px-3">
+                <p>Total Amount Due</p>
+                <p className="font-bold text-2xl">&#x20B1;{totalAmountDue.toFixed(2)}</p>
               </div>
-              <div className="col-start-3">
-                <p className="text-right">Discount:</p>
-              </div>
-              <div className="col-start-4">
-                <p className="font-bold text-right text-primary">
-                  &#x20B1;{totalDiscount.toFixed(2)}
-                </p>
-              </div>
-              <div className="col-start-1 col-end-5 mt-3">
-                <Separator />
-              </div>
-            </div>
+
+              <DialogFooter className="px-6 pb-6 pt-0">
+                <DialogClose asChild>
+                  <Button
+                    className="w-full"
+                    disabled={state.cart.length === 0}
+                    onClick={() => setIsOrderConfirmAlertOpen(true)}
+                  >
+                    Confirm my Orders <ChevronRight />
+                  </Button>
+                </DialogClose>
+              </DialogFooter>
+            </>
           )}
-
-          {state.cart.length > 0 && (
-            <div className="flex items-center justify-between px-3">
-              <p>Total Amount Due</p>
-              <p className="font-bold text-2xl">&#x20B1;{totalAmountDue.toFixed(2)}</p>
-            </div>
-          )}
-
-          <DialogFooter className="px-6 pb-6 pt-0">
-            <DialogClose asChild>
-              <Button
-                className="w-full"
-                disabled={state.cart.length === 0}
-                onClick={() => setIsOrderConfirmAlertOpen(true)}
-              >
-                Confirm my Orders <ChevronRight />
-              </Button>
-            </DialogClose>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
