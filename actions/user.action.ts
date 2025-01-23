@@ -34,7 +34,7 @@ export async function removeUser(id: string) {
 }
 
 export async function getUsers() {
-  const users = await prisma.user.findMany();
+  const users = await prisma.user.findMany({ orderBy: { lastName: "asc" } });
   return users;
 }
 
