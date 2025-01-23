@@ -77,7 +77,6 @@ export default function ChangePassword({
         }, 1500);
       });
     } catch (error) {
-      console.error("Error resetting password", error);
       toast.error("Failed to reset the password. Please try again.");
     }
   }
