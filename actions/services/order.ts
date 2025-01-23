@@ -3,6 +3,25 @@ import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
 import { sumBy } from "lodash";
 import { CreateOrder } from "../order.actions";
+import { isBefore, parse } from "date-fns";
+import { getAppConfig } from "@/lib/app_config";
+
+/**
+ * Returns true if cutoff time is disabled, otherwise it checks if current time is before cutoff
+ */
+export async function checkCuttOffTime() {
+  const cutoffSetting = await getAppConfig("CUTOFF_ENABLE");
+  const isCutOffDisabled = typeof cutoffSetting === "string" && cutoffSetting === "false";
+
+  // Ignore time checking if time limit is disabled
+  if (isCutOffDisabled) return true;
+
+  const orderTime = new Date();
+  const cutoffTimeSetting = (await getAppConfig("ORDER_CUTOFF_TIME")) ?? "10:00:00";
+  const cutoffTime = parse(cutoffTimeSetting, "HH:mm:ss", new Date());
+
+  return isBefore(orderTime, cutoffTime);
+}
 
 export async function checkIfUserOrdered(userId: string) {
   const today = new Date();

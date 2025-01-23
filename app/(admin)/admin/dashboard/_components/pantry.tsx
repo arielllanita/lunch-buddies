@@ -27,11 +27,13 @@ import {
 import { capitalCase } from "change-case";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
-import { Clock10, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { Dispatch, useContext, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardContext } from "../_context/dashboard.context";
 import { IDashboardAction, IDashboardState } from "../_context/dashboard.reducer";
+import CutoffTime from "./cutoff";
+import TimeSwitch from "./time_switch";
 
 export default function Pantry() {
   const { state, dispatch } = useContext(DashboardContext);
@@ -68,18 +70,10 @@ export default function Pantry() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <DatePickerWithPresets date={date} setDate={setDate} />
-          </div>
-          <div className="flex items-center justify-between border rounded py-1 px-3">
-            <span className="text-sm text-muted-foreground">10:00 AM</span>{" "}
-            <Clock10 className="text-primary" />
-          </div>
-          <div className="flex items-center gap-3">
-            <Switch defaultChecked />
-            <span className="text-sm text-muted-foreground">Time Limit</span>
-          </div>
+        <div className="grid xl:grid-cols-3 gap-3">
+          <DatePickerWithPresets date={date} setDate={setDate} />
+          <CutoffTime />
+          <TimeSwitch />
         </div>
 
         <ScrollArea className="h-[30rem]">

@@ -10,6 +10,13 @@ async function seed() {
   await prisma.user.createMany({
     data: [
       {
+        "email": "ariel@test.com",
+       "firstName": "Ariel",
+        "lastName": "Llanita",
+        "password": "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
+        "role": "ADMIN",
+      },
+      {
         "email": "ellen@test.com",
         "firstName": "Ma. Vic Ellen",
         "lastName": "Apares",

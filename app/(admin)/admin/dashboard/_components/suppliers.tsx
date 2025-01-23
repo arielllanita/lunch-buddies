@@ -29,7 +29,7 @@ import { DashboardContext } from "../_context/dashboard.context";
 
 export default function Suppliers() {
   const [selectedSupplier, setSelectedSupplier] = useState("");
-  const [dishNameFilter, setDishNameFilter] = useState("");
+  const [dishNameFilter, setDishNameFilter] = useState<string>();
 
   const { state, dispatch } = useContext(DashboardContext);
 
@@ -41,25 +41,17 @@ export default function Suppliers() {
     })();
   }, [dispatch]);
 
-  // Fetch dish by supplier
+  // Fetch dish by supplier and dish name
   useEffect(() => {
     (async () => {
       if (!selectedSupplier) return;
 
-      // TODO: FIX TYPESCRIPT ISSUE
-      let dishes = [];
-      if (dishNameFilter) {
-        const res = await getDish({
-          supplierId: selectedSupplier,
-          name: { contains: dishNameFilter, mode: "insensitive" },
-        });
-        dishes = res;
-      } else {
-        const res = await getDish({ supplierId: selectedSupplier });
-        dishes = res;
-      }
+      const res = await getDish({
+        supplierId: selectedSupplier,
+        name: { contains: dishNameFilter, mode: "insensitive" },
+      });
 
-      dispatch({ type: "ADD_DISH", payload: dishes });
+      dispatch({ type: "ADD_DISH", payload: res });
     })();
   }, [dispatch, selectedSupplier, dishNameFilter]);
 
@@ -68,7 +60,7 @@ export default function Suppliers() {
       <CardContent className="flex flex-col gap-3 p-4">
         <h1 className="text-3xl">Suppliers</h1>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid md:grid-cols-2 gap-3">
           <Select
             value={selectedSupplier}
             onValueChange={setSelectedSupplier}
@@ -87,13 +79,6 @@ export default function Suppliers() {
           </Select>
 
           <div className="relative">
-            {/* <Button
-              size="icon"
-              variant="ghost"
-              className="absolute left-0 top-0 h-full"
-              aria-label="Search"
-            >
-            </Button> */}
             <div className="flex justify-center items-center w-10 h-full absolute left-0 top-0">
               <Search className="h-4 w-4 text-primary" />
             </div>
@@ -103,7 +88,7 @@ export default function Suppliers() {
               placeholder="Search"
               className="pl-10"
               onChange={debounce(function (e: ChangeEvent<HTMLInputElement>) {
-                const value = e.target.value.trim();
+                const value = e.target.value.trim() || undefined;
                 setDishNameFilter(value);
               }, 1500)}
               disabled={state.isPantryAlreadyAdded}

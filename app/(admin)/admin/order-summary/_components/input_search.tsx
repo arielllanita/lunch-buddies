@@ -28,7 +28,7 @@ export default function InputSearch() {
     <div className="relative">
       <Input
         placeholder="Search"
-        defaultValue={searchParams.get("query")?.toString()}
+        defaultValue={searchParams.get("query") ?? ""}
         onChange={debounce(handleSearch, 1500)}
         className="pr-10"
       />

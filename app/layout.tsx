@@ -11,7 +11,14 @@ const font = IBM_Plex_Sans({
 
 export const metadata: Metadata = {
   title: "Innovuze Lunch Buddies",
-  description: "Lunch app for Innovuze",
+  description: "Culinary delights at your fingertips with Innovuze's lunch food app",
+  openGraph: {
+    type: "website",
+    title: "Innovuze Lunch Buddies",
+    description: "Culinary delights at your fingertips with Innovuze's lunch food app",
+    url: process.env.NEXTAUTH_URL,
+    images: [{ url: `${process.env.NEXTAUTH_URL}/images/logo-lunch-buddies.png` }],
+  },
 };
 
 export default function RootLayout({

@@ -14,12 +14,12 @@ export default async function WeeklyReport({
   const suppliers = await getSuppliers();
 
   const startDate = searchParams.startDate ? new Date(searchParams.startDate) : new Date();
-  const endDate = searchParams.endDate ? new Date(searchParams.endDate) : addDays(new Date(), 5);
+  const endDate = searchParams.endDate ? new Date(searchParams.endDate) : addDays(startDate, 5);
 
   const orders = await prisma.order.findMany({
     where: {
       createdAt: { gte: startOfDay(startDate), lte: endOfDay(endDate) },
-      menu: { dish: { supplierId: searchParams.supplier ?? suppliers[0].id } },
+      menu: { dish: { supplierId: searchParams.supplier ?? suppliers?.[0]?.id } },
     },
     orderBy: { createdAt: "desc" },
     include: {

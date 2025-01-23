@@ -13,7 +13,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -24,13 +24,18 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useTransition } from "react";
+import { signOut } from "next-auth/react";
 
+// accepted password symbols ! @ # $ % ^ & * ( ) _ + - = [ ] { } ; : ' " \ | , . < > / ?
 const formSchema = z
   .object({
+    oldPassword: z.string(),
     password: z
       .string()
       .min(6, { message: "Password must be at least 6 characters long" })
-      .regex(/[a-zA-Z0-9]/, { message: "Password must be alphanumeric" }),
+      .regex(/[a-zA-Z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/, {
+        message: "Password must contain alphanumeric characters or symbols",
+      }),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -58,10 +63,18 @@ export default function ChangePassword({
   function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       startTransition(async () => {
-        await updatePassword(values.password);
+        const { success } = await updatePassword(values.oldPassword, values.password);
+
+        if (!success) {
+          form.setError("oldPassword", { message: "Invalid password" });
+          return;
+        }
 
         onOpenChange(false);
-        toast.success("Password reset successful. You can now log in with your new password.");
+        toast.success("You can now log in with your new password.");
+        setTimeout(() => {
+          signOut({ callbackUrl: "/" });
+        }, 1500);
       });
     } catch (error) {
       console.error("Error resetting password", error);
@@ -87,6 +100,20 @@ export default function ChangePassword({
             <div className="grid gap-4">
               <FormField
                 control={form.control}
+                name="oldPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Old Password</FormLabel>
+                    <FormControl>
+                      <PasswordInput id="oldPassword" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="password"
                 render={({ field }) => (
                   <FormItem>
@@ -104,7 +131,7 @@ export default function ChangePassword({
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Confirm Password</FormLabel>
+                    <FormLabel>Confirm New Password</FormLabel>
                     <FormControl>
                       <PasswordInput id="confirmPassword" {...field} />
                     </FormControl>

@@ -7,7 +7,7 @@ import prisma from "@/prisma/client";
 import { DishType, Prisma } from "@prisma/client";
 
 export async function getDish(where?: Prisma.DishWhereInput) {
-  const dishes = await prisma.dish.findMany({ where });
+  const dishes = await prisma.dish.findMany({ where, orderBy: { createdAt: "desc" } });
   return dishes;
 }
 
