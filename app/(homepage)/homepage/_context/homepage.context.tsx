@@ -51,19 +51,19 @@ export function HomepageProvider({ children }: { children: React.ReactNode }) {
     };
   }, [socket]);
 
-  useEffect(() => {
-    // fetch existing cart
-    // document.co
+  // useEffect(() => {
+  //   // fetch existing cart
+  //   // document.co
     
-    return () => {
-      const CART_COOKIE_NAME = "user:cart";
-      const CART_COOKIE_VALUE = JSON.stringify(state.cart);
-      const CART_COOKIE_MAX_AGE = 60 * 60 * 8;
+  //   return () => {
+  //     const CART_COOKIE_NAME = "user:cart";
+  //     const CART_COOKIE_VALUE = JSON.stringify(state.cart);
+  //     const CART_COOKIE_MAX_AGE = 60 * 60 * 8;
 
-      document.cookie = `${CART_COOKIE_NAME}=${CART_COOKIE_VALUE}; path=/; max-age=${CART_COOKIE_MAX_AGE}`;
-    };
+  //     document.cookie = `${CART_COOKIE_NAME}=${CART_COOKIE_VALUE}; path=/; max-age=${CART_COOKIE_MAX_AGE}`;
+  //   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // }, []);
 
   return (
     <HomepageContext.Provider value={{ state, dispatch, socket }}>

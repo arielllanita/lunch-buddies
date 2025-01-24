@@ -1,6 +1,6 @@
 "use client";
 
-import { removeUser } from "@/actions/user.action";
+import { removeUser, updatePasswordById } from "@/actions/user.action";
 import ClientPagination from "@/components/client_pagination";
 import { PasswordInput } from "@/components/input_password";
 import { Button } from "@/components/ui/button";
@@ -96,7 +96,24 @@ function Row({ user }: { user: User }) {
 }
 
 function EditingRow({ user, cancelEditing }: { user: User; cancelEditing: () => void }) {
-  async function saveHandle() {}
+  const router = useRouter();
+
+  const [dataUpdate, setDataUpdate] = useState({ password: "" });
+
+  async function saveHandle() {
+    const { password } = dataUpdate;
+
+    if (password.trim() === "") return;
+
+    const { success } = await updatePasswordById(password, user.id);
+    if (!success) {
+      toast.error(`Failed to update password`);
+    } else {
+      toast.success("Password updated successfully");
+    }
+    cancelEditing();
+    router.refresh();
+  }
 
   return (
     <TableRow>
@@ -105,7 +122,11 @@ function EditingRow({ user, cancelEditing }: { user: User; cancelEditing: () => 
       <TableCell>{user.email}</TableCell>
       <TableCell>{capitalCase(user.role)}</TableCell>
       <TableCell>
-        <PasswordInput />
+        <PasswordInput
+          value={dataUpdate.password}
+          onChange={(e) => setDataUpdate((x) => ({ ...x, password: e.target.value }))}
+          required
+        />
       </TableCell>
       <TableCell>
         <div className="flex justify-end gap-3">

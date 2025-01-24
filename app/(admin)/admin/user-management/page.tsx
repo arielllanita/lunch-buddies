@@ -8,13 +8,16 @@ export default async function UserManagement({
   searchParams: Record<"page" | "query", string>;
 }) {
   const users = await prisma.user.findMany({
-    where: {
-      OR: [
-        { firstName: { contains: query, mode: "insensitive" } },
-        { lastName: { contains: query, mode: "insensitive" } },
-        { email: { contains: query, mode: "insensitive" } },
-      ],
-    },
+    where:
+      typeof query !== "undefined"
+        ? {
+            OR: [
+              { firstName: { contains: query, mode: "insensitive" } },
+              { lastName: { contains: query, mode: "insensitive" } },
+              { email: { contains: query, mode: "insensitive" } },
+            ],
+          }
+        : {},
     orderBy: { lastName: "asc" },
   });
 
