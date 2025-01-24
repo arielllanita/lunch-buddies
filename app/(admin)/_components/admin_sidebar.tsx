@@ -45,11 +45,11 @@ const items = [
     url: "/admin/user-management",
     icon: Users,
   },
-  {
-    title: "Archive",
-    url: "/admin/archive",
-    icon: Archive,
-  },
+  // {
+  //   title: "Archive",
+  //   url: "/admin/archive",
+  //   icon: Archive,
+  // },
 ];
 
 export default function AdminSidebar() {

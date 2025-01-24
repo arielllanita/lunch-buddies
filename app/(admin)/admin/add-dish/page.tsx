@@ -11,8 +11,6 @@ export default async function Page({
 }) {
   const suppliers = await getSuppliers();
 
-  console.log("params", { page, page_size });
-
   // TODO: CONTINUE WITH skip and take
   const dishes = await prisma.dish.findMany({
     // skip:  page * page_size,

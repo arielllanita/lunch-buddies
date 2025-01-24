@@ -11,7 +11,7 @@ export default async function TopNav() {
     <div className="flex gap-2 pr-6 pt-2">
       <Timer className="mr-2" />
       <ProfileDropDown profile={session!} />
-      <ShoppingCart className="text-primary" />
+      {/* <ShoppingCart className="text-primary" /> */}
     </div>
   );
 }

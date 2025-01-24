@@ -105,10 +105,10 @@ export default function LoginForm() {
           </Form>
         </div>
       </CardContent>
-      <CardFooter className="justify-center space-x-2">
+      {/* <CardFooter className="justify-center space-x-2">
         <p className="text-opacity-15">Need help on your account?</p>
         <NeedHelp />
-      </CardFooter>
+      </CardFooter> */}
     </Card>
   );
 }

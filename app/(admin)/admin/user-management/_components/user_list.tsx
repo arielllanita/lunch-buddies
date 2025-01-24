@@ -1,23 +1,10 @@
 "use client";
 
+import { removeUser, updatePasswordById } from "@/actions/user.action";
+import ClientPagination from "@/components/client_pagination";
+import { PasswordInput } from "@/components/input_password";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { usePaginator } from "@/hooks/use-paginator";
-import { User } from "@prisma/client";
-import { debounce } from "lodash";
-import { Save, Search, SquarePen, Trash, X } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { ChangeEvent, useState } from "react";
-import { toast } from "sonner";
 import {
   Dialog,
   DialogClose,
@@ -28,10 +15,22 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { usePaginator } from "@/hooks/use-paginator";
+import { User } from "@prisma/client";
 import { capitalCase } from "change-case";
-import ClientPagination from "@/components/client_pagination";
-import { removeUser } from "@/actions/user.action";
-import { PasswordInput } from "@/components/input_password";
+import { Save, SquarePen, Trash, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import InputSearch from "./input_search";
 
 export default function UserList({ users }: { users: User[] }) {
   const itemsPerPage = 10;
@@ -42,22 +41,7 @@ export default function UserList({ users }: { users: User[] }) {
       <CardContent className="p-4">
         <div className="flex justify-between mb-4">
           <h1 className="text-3xl">Users List</h1>
-
-          <div className="relative w-[300px]">
-            <div className="flex justify-center items-center w-10 h-full absolute left-0 top-0">
-              <Search className="h-4 w-4 text-primary" />
-            </div>
-
-            <Input
-              type="search"
-              placeholder="Search"
-              className="pl-10"
-              onChange={debounce(function (e: ChangeEvent<HTMLInputElement>) {
-                const value = e.target.value.trim() || undefined;
-                console.log("value", value);
-              }, 1500)}
-            />
-          </div>
+          <InputSearch />
         </div>
 
         <Table>
@@ -88,9 +72,7 @@ function Row({ user }: { user: User }) {
   const [isEditMode, setIsEditMode] = useState(false);
 
   if (isEditMode) {
-    return (
-      <EditingRow user={user} cancelEditing={() => setIsEditMode(false)}  />
-    );
+    return <EditingRow user={user} cancelEditing={() => setIsEditMode(false)} />;
   }
 
   return (
@@ -114,7 +96,24 @@ function Row({ user }: { user: User }) {
 }
 
 function EditingRow({ user, cancelEditing }: { user: User; cancelEditing: () => void }) {
-  async function saveHandle() {}
+  const router = useRouter();
+
+  const [dataUpdate, setDataUpdate] = useState({ password: "" });
+
+  async function saveHandle() {
+    const { password } = dataUpdate;
+
+    if (password.trim() === "") return;
+
+    const { success } = await updatePasswordById(password, user.id);
+    if (!success) {
+      toast.error(`Failed to update password`);
+    } else {
+      toast.success("Password updated successfully");
+    }
+    cancelEditing();
+    router.refresh();
+  }
 
   return (
     <TableRow>
@@ -123,7 +122,11 @@ function EditingRow({ user, cancelEditing }: { user: User; cancelEditing: () => 
       <TableCell>{user.email}</TableCell>
       <TableCell>{capitalCase(user.role)}</TableCell>
       <TableCell>
-        <PasswordInput />
+        <PasswordInput
+          value={dataUpdate.password}
+          onChange={(e) => setDataUpdate((x) => ({ ...x, password: e.target.value }))}
+          required
+        />
       </TableCell>
       <TableCell>
         <div className="flex justify-end gap-3">

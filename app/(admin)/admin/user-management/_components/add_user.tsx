@@ -1,14 +1,15 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import z from "zod";
-import { useRouter } from "next/navigation";
 import { $Enums } from "@prisma/client";
+import { Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import z from "zod";
 
+import { createUser } from "@/actions/user.action";
+import { PasswordInput } from "@/components/input_password";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -16,8 +17,7 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
-  FormMessage,
+  FormMessage
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,8 +27,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createUser } from "@/actions/user.action";
-import { PasswordInput } from "@/components/input_password";
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: "Required field" }),
@@ -161,10 +159,10 @@ export default function AddUser() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Button>
+                    <Button type="submit">
                       Add User <Plus />
                     </Button>
-                    <Button variant={"outline"} onClick={() => setshowForm(false)}>
+                    <Button type="button" variant={"outline"} onClick={() => setshowForm(false)}>
                       Cancel
                     </Button>
                   </div>

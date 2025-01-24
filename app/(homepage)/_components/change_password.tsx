@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { updatePassword } from "@/actions/user.action";
+import { updatePasswordWithOld } from "@/actions/user.action";
 import { PasswordInput } from "@/components/input_password";
 import { Button } from "@/components/ui/button";
 import {
@@ -63,7 +63,7 @@ export default function ChangePassword({
   function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       startTransition(async () => {
-        const { success } = await updatePassword(values.oldPassword, values.password);
+        const { success } = await updatePasswordWithOld(values.oldPassword, values.password);
 
         if (!success) {
           form.setError("oldPassword", { message: "Invalid password" });
@@ -77,7 +77,6 @@ export default function ChangePassword({
         }, 1500);
       });
     } catch (error) {
-      console.error("Error resetting password", error);
       toast.error("Failed to reset the password. Please try again.");
     }
   }

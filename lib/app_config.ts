@@ -33,7 +33,7 @@ export async function setAppConfig(key: ConfigKeys, value: string) {
 
     await fs.writeFile(CONFIG_FILE, updatedLines.join("\n"), { encoding: "utf8" });
   } catch (err) {
-    console.error("Error setting app config:", err);
+    // console.error("Error setting app config:", err);
   }
 }
 
@@ -51,7 +51,7 @@ export async function getAppConfig(key: ConfigKeys): Promise<string | undefined>
 
     return undefined; // Key not found
   } catch (err) {
-    console.error("Error getting app config:", err);
+    // console.error("Error getting app config:", err);
     return undefined;
   }
 }
