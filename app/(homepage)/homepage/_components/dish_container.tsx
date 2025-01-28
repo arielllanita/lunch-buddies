@@ -57,12 +57,14 @@ export default function DishContainer({
       >
         <div className="absolute left-3 top-3 flex flex-col space-y-2">
           {dish.tags.split(",").map((tag) => (
-            <p
-              key={tag}
-              className="bg-primary text-primary-foreground px-3 py-2 rounded-xl opacity-75 w-fit"
-            >
-              {tag}
-            </p>
+            tag.trim() !== "" && (
+              <p
+                key={tag}
+                className="bg-primary text-primary-foreground px-3 py-2 rounded-xl opacity-75 w-fit"
+              >
+                {tag.trim()}
+              </p>
+            )
           ))}
         </div>
 

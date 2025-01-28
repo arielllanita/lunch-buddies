@@ -14,76 +14,94 @@ import {
   KeyRound,
   LogOut,
   ShoppingCart,
-  UserCog,
+  UserCog
 } from "lucide-react";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import ChangePassword from "@/components/change_password";
+import MyOrders from "@/app/(homepage)/_components/my_orders";
 
 export default function ProfileDropDown({ profile: { user } }: { profile: Session }) {
   const pathname = usePathname();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMyOrdersDialogOpen, setIsMyOrdersDialogOpen] = useState(false);
+  const [isChangePasswordDialogOpen, setisChangePasswordDialogOpen] = useState(false);
 
   const isAdmin = user.role === "ADMIN";
   const isInAdminRoutes = pathname.startsWith("/admin");
   const isShowAdminMenu = isAdmin && !isInAdminRoutes;
 
-  const myOrdersHandler = () => {};
-  const changePasswordHandler = () => {};
+  const myOrdersHandler = () => {
+    setIsDropdownOpen(false);
+    setIsMyOrdersDialogOpen(true);
+  };
+  const changePasswordHandler = () => {
+    setIsDropdownOpen(false);
+    setisChangePasswordDialogOpen(true);
+  };
   const signOutHandler = () => signOut({ callbackUrl: "/" });
 
   return (
-    <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-      <DropdownMenuTrigger asChild className="border-none">
-        <div className="text-white flex cursor-pointer">
-          <span>
-            {user.last_name}, {user.first_name}
-          </span>
-          {isDropdownOpen ? (
-            <ChevronUp className="text-primary" />
-          ) : (
-            <ChevronDown className="text-primary" />
+    <>
+      <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
+        <DropdownMenuTrigger asChild className="border-none">
+          <div className="text-white flex cursor-pointer">
+            <span>
+              {user.last_name}, {user.first_name}
+            </span>
+            {isDropdownOpen ? (
+              <ChevronUp className="text-primary" />
+            ) : (
+              <ChevronDown className="text-primary" />
+            )}
+          </div>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent>
+          {isShowAdminMenu && (
+            <DropdownMenuItem asChild>
+              <Link href={"/admin/dashboard"} className="text-black cursor-pointer">
+                <UserCog />
+                <span>Admin</span>
+              </Link>
+            </DropdownMenuItem>
           )}
-        </div>
-      </DropdownMenuTrigger>
 
-      <DropdownMenuContent>
-        {isShowAdminMenu && (
-          <DropdownMenuItem asChild>
-            <Link href={"/admin/dashboard"} className="text-black cursor-pointer">
-              <UserCog />
-              <span>Admin</span>
-            </Link>
-          </DropdownMenuItem>
-        )}
+          {isInAdminRoutes ? (
+            <DropdownMenuItem asChild>
+              <Link href={"/homepage"} className="text-black cursor-pointer">
+                <Home />
+                <span>Homepage</span>
+              </Link>
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onSelect={myOrdersHandler} className="cursor-pointer">
+              <ShoppingCart />
+              <span>My Orders</span>
+            </DropdownMenuItem>
+          )}
 
-        {isInAdminRoutes ? (
-          <DropdownMenuItem asChild>
-            <Link href={"/homepage"} className="text-black cursor-pointer">
-              <Home />
-              <span>Homepage</span>
-            </Link>
+          <DropdownMenuItem onSelect={changePasswordHandler} className="cursor-pointer">
+            <KeyRound />
+            <span>Change Password</span>
           </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem onSelect={myOrdersHandler} className="cursor-pointer">
-            <ShoppingCart />
-            <span>My Orders</span>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={signOutHandler} className="cursor-pointer">
+            <LogOut />
+            <span>Logout</span>
           </DropdownMenuItem>
-        )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-        <DropdownMenuItem onSelect={changePasswordHandler} className="cursor-pointer">
-          <KeyRound />
-          <span>Change Password</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={signOutHandler} className="cursor-pointer">
-          <LogOut />
-          <span>Logout</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      <MyOrders isDialogOpen={isMyOrdersDialogOpen} setDialogState={setIsMyOrdersDialogOpen} />
+      <ChangePassword
+        isDialogOpen={isChangePasswordDialogOpen}
+        setDialogState={setisChangePasswordDialogOpen}
+      />
+    </>
   );
 }
