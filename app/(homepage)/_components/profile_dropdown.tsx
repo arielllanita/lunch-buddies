@@ -21,8 +21,8 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import ChangePassword from "./change_password";
 import MyOrders from "./my_orders";
+import ChangePassword from "@/components/change_password";
 
 export default function ProfileDropDown({ profile: { user } }: { profile: Session }) {
   const pathname = usePathname();

@@ -74,7 +74,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
     formData.append("name", values.dish_name);
     formData.append("type", values.dish_type);
     formData.append("supplierId", values.supplier);
-    formData.append("tags", values.tags);
+    formData.append("tags", values.tags.trim());
     formData.append("price", `${values.price}`);
 
     await createDish(formData);
