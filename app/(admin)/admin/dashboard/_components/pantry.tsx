@@ -1,8 +1,18 @@
 "use client";
 
-import { createMenu, getMenus, removeMenuByDate } from "@/actions/menu.actions";
+import { createMenu, getMenus, removeMenuByDate, updateMenu } from "@/actions/menu.actions";
 import { DatePickerWithPresets } from "@/components/date_picker_with_presets";
 import InputNumber from "@/components/input_number";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -15,7 +25,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -28,7 +37,7 @@ import { capitalCase } from "change-case";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
 import { Minus, Plus } from "lucide-react";
-import { Dispatch, useContext, useEffect, useState } from "react";
+import { Dispatch, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { DashboardContext } from "../_context/dashboard.context";
 import { IDashboardAction, IDashboardState } from "../_context/dashboard.reducer";
@@ -39,6 +48,8 @@ export default function Pantry() {
   const { state, dispatch } = useContext(DashboardContext);
 
   const [date, setDate] = useState<Date | undefined>(new Date());
+
+  const pantryFromDb = useRef<{ dishId: string; menuId: string }[]>([]);
 
   // Check if pantry is already set
   useEffect(() => {
@@ -53,10 +64,19 @@ export default function Pantry() {
 
       if (isPantryAlreadyAdded) {
         const dishes = menus.map((menu) => ({ ...menu.dish, dish_availability: menu.quantity }));
+        pantryFromDb.current = menus.map((menu) => ({ dishId: menu.dish.id, menuId: menu.id }));
         dispatch({ type: "ADD_TO_PANTRY", payload: dishes });
+      } else {
+        pantryFromDb.current = [];
       }
     })();
   }, [date, dispatch, state.triggerFetch]);
+
+  const handleUpdatePantry = () => {
+    if (state.isPantryUpdating) dispatch({ type: "TRIGGER_FETCH" });
+    dispatch({ type: "IS_PANTRY_UPDATING", payload: !state.isPantryUpdating });
+    dispatch({ type: "IS_PANTRY_CLOSE", payload: !state.isPantryAlreadyAdded });
+  };
 
   return (
     <Card>
@@ -66,7 +86,16 @@ export default function Pantry() {
 
           <div className="flex gap-2">
             <ClearPantryBtn state={state} dispatch={dispatch} date={date} />
-            <SubmitPantryBtn state={state} dispatch={dispatch} date={date!} />
+            {(state.isPantryAlreadyAdded || state.isPantryUpdating) && (
+              <Button
+                variant={"outline"}
+                className="border-primary text-primary hover:text-primary"
+                onClick={handleUpdatePantry}
+              >
+                {state.isPantryUpdating ? "Cancel" : "Update"}
+              </Button>
+            )}
+            <SubmitPantryBtn date={date} postAddedDishIds={pantryFromDb.current} />
           </div>
         </div>
 
@@ -87,43 +116,56 @@ export default function Pantry() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {state.pantry.map((item) => (
-                <TableRow
-                  key={item.id}
-                  className={
-                    state.isPantryAlreadyAdded
-                      ? "text-muted-foreground hover:bg-card hover:cursor-not-allowed"
-                      : ""
-                  }
-                >
-                  <TableCell className="w-[20%]">{capitalCase(`${item.type} Dish`)}</TableCell>
-                  <TableCell>{item.name}</TableCell>
-                  <TableCell className="w-[20%]">
-                    <InputNumber
-                      value={item.dish_availability}
-                      max={300} // TODO: set max to be optional
-                      min={1}
-                      onChange={(value) => {
-                        dispatch({
-                          type: "EDIT_PANTRY",
-                          payload: { ...item, dish_availability: value },
-                        });
-                      }}
-                      disabled={state.isPantryAlreadyAdded}
-                    />
-                  </TableCell>
-                  <TableCell className="w-[10%]">
-                    <Button
-                      size={"icon"}
-                      variant={"ghost"}
-                      onClick={() => dispatch({ type: "REMOVE_FROM_PANTRY", payload: item.id })}
-                      disabled={state.isPantryAlreadyAdded}
-                    >
-                      <Minus className="text-primary" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {state.pantry.map((dish) => {
+                const isDishAlreadyAdded = pantryFromDb.current.some((x) => x.dishId === dish.id);
+
+                return (
+                  <TableRow
+                    key={dish.id}
+                    className={
+                      state.isPantryAlreadyAdded
+                        ? "text-muted-foreground hover:bg-card hover:cursor-not-allowed"
+                        : ""
+                    }
+                  >
+                    <TableCell className="w-[20%]">{capitalCase(`${dish.type} Dish`)}</TableCell>
+                    <TableCell>{dish.name}</TableCell>
+                    <TableCell className="w-[20%]">
+                      <InputNumber
+                        value={dish.dish_availability}
+                        max={Infinity}
+                        min={1}
+                        onChange={(availability) => {
+                          // if pantry is updating and value is less than the current availability
+                          if (state.isPantryUpdating && availability < dish.dish_availability) {
+                            // dont decrement if dish is already submitted
+                            if (isDishAlreadyAdded) return;
+                          }
+                          dispatch({
+                            type: "EDIT_PANTRY",
+                            payload: { ...dish, dish_availability: availability },
+                          });
+                        }}
+                        disabledDecrement={state.isPantryAlreadyAdded || isDishAlreadyAdded}
+                        disabled={state.isPantryAlreadyAdded}
+                      />
+                    </TableCell>
+                    <TableCell className="w-[10%]">
+                      <Button
+                        size={"icon"}
+                        variant={"ghost"}
+                        onClick={() => {
+                          if (isDishAlreadyAdded) return;
+                          dispatch({ type: "REMOVE_FROM_PANTRY", payload: dish.id });
+                        }}
+                        disabled={state.isPantryAlreadyAdded || isDishAlreadyAdded}
+                      >
+                        <Minus className="text-primary" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </ScrollArea>
@@ -194,55 +236,79 @@ function ClearPantryBtn({
 }
 
 function SubmitPantryBtn({
-  state,
   date,
-  dispatch,
+  postAddedDishIds,
 }: {
-  state: IDashboardState;
-  dispatch: Dispatch<IDashboardAction>;
-  date: Date;
+  date?: Date;
+  postAddedDishIds: { dishId: string; menuId: string }[];
 }) {
+  const { state, dispatch } = useContext(DashboardContext);
   const [isOpenDialog, setIsOpenDialog] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
-  async function submitPantry() {
+  function submitPantry() {
     if (state.pantry.length < 1) {
-      setIsOpenDialog(false);
       toast.error("Please add dish to your pantry");
+      setIsOpenDialog(false);
       return;
     }
 
-    const menus = await createMenu(
-      state.pantry.map((x) => ({ dishId: x.id, quantity: x.dish_availability, date }))
-    );
-
-    if (menus.count > 0) {
-      toast.success("Pantry added successfully!");
+    if (!date) {
+      toast.error("Please set the date");
       setIsOpenDialog(false);
-      dispatch({ type: "TRIGGER_FETCH" });
+      return;
     }
+
+    startTransition(async () => {
+      const newDish = state.pantry.filter((x) => !postAddedDishIds.some((y) => y.dishId === x.id));
+      const oldDish = postAddedDishIds.map((x) => ({
+        id: x.menuId,
+        dish_availability: state.pantry.find((y) => y.id === x.dishId)!.dish_availability,
+      }));
+
+      if (newDish.length > 0) {
+        await createMenu(
+          newDish.map((x) => ({ dishId: x.id, quantity: x.dish_availability, date }))
+        );
+      }
+
+      if (oldDish.length > 0) {
+        await updateMenu(oldDish.map((x) => ({ id: x.id, quantity: x.dish_availability })));
+      }
+
+      dispatch({ type: "IS_PANTRY_UPDATING", payload: false });
+      dispatch({ type: "IS_PANTRY_CLOSE", payload: true });
+      dispatch({ type: "TRIGGER_FETCH" });
+      setIsOpenDialog(false);
+    });
   }
 
   return (
-    <Dialog open={isOpenDialog} onOpenChange={setIsOpenDialog}>
+    <AlertDialog open={isOpenDialog}>
       <Button onClick={() => setIsOpenDialog(true)} disabled={state.isPantryAlreadyAdded}>
-        Add to Pantry <Plus />
+        {state.isPantryUpdating ? "Update Pantry" : "Add to Pantry"} <Plus />
       </Button>
 
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Add dish on your pantry</DialogTitle>
-          <DialogDescription>
-            Are you sure do you want to add these dishes on your pantry?
-          </DialogDescription>
-        </DialogHeader>
+      <AlertDialogContent className="sm:max-w-[425px]">
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {state.isPantryUpdating ? "Update Pantry" : "Add to Pantry"}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            Are you sure do you want to {state.isPantryUpdating ? "update" : "add"} these dishes on
+            your pantry?
+          </AlertDialogDescription>
+        </AlertDialogHeader>
 
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant={"ghost"}>Cancel</Button>
-          </DialogClose>
-          <Button onClick={submitPantry}>Yes, Proceed</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => setIsOpenDialog(false)} disabled={isPending}>
+            Cancel
+          </AlertDialogCancel>
+          <AlertDialogAction loading={isPending} onClick={submitPantry}>
+            Yes, Proceed
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

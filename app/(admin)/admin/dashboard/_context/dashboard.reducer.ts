@@ -1,7 +1,7 @@
 import type { Supplier, Dish } from "@prisma/client";
 import { uniqBy } from "lodash";
 
-type PantryType = Dish & { dish_availability: number };
+export type PantryType = Dish & { dish_availability: number };
 
 export type IDashboardAction =
   | { type: "ADD_DISH"; payload: Dish[] }
@@ -11,6 +11,7 @@ export type IDashboardAction =
   | { type: "REMOVE_FROM_PANTRY"; payload: string }
   | { type: "CLEAR_PANTRY" }
   | { type: "IS_PANTRY_CLOSE"; payload: boolean }
+  | { type: "IS_PANTRY_UPDATING"; payload: boolean }
   | { type: "ADD_SUPPLIER"; payload: Supplier[] }
   | { type: "TRIGGER_FETCH" };
 
@@ -19,6 +20,7 @@ export type IDashboardState = {
   suppliers: Supplier[];
   pantry: PantryType[];
   isPantryAlreadyAdded: boolean;
+  isPantryUpdating: boolean;
   triggerFetch: number;
 };
 
@@ -27,6 +29,7 @@ export const initState: IDashboardState = {
   suppliers: [],
   pantry: [],
   isPantryAlreadyAdded: false,
+  isPantryUpdating: false,
   triggerFetch: 0,
 };
 
@@ -44,6 +47,9 @@ export function reducer(state: IDashboardState, action: IDashboardAction): IDash
     }
     case "ADD_TO_PANTRY": {
       const pantry = uniqBy(state.pantry.concat(action.payload), "id");
+      // if (state.pantry.every((p) => p.id === action.payload)) {
+      //   return { ...state, pantry: state.pantry };
+      // }
       return { ...state, pantry };
     }
     case "EDIT_PANTRY": {
@@ -63,6 +69,9 @@ export function reducer(state: IDashboardState, action: IDashboardAction): IDash
     }
     case "IS_PANTRY_CLOSE": {
       return { ...state, isPantryAlreadyAdded: action.payload };
+    }
+    case "IS_PANTRY_UPDATING": {
+      return { ...state, isPantryUpdating: action.payload };
     }
     case "TRIGGER_FETCH": {
       return { ...state, triggerFetch: state.triggerFetch + 1 };

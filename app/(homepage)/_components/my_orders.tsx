@@ -1,15 +1,17 @@
 "use client";
 
+import { getMenuToday } from "@/actions/menu.actions";
+import { getUserOrders, removeOrder } from "@/actions/order.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover-dialog";
 import { Separator } from "@/components/ui/separator";
 import {
   Table,
@@ -22,8 +24,9 @@ import {
 import { cn } from "@/lib/utils";
 import { capitalCase } from "change-case";
 import { sumBy } from "lodash";
-import { Check, Frown, ShoppingCart } from "lucide-react";
-import { useContext } from "react";
+import { Check, Frown, ShoppingCart, Trash2 } from "lucide-react";
+import { useContext, useState } from "react";
+import { toast } from "sonner";
 import { HomepageContext } from "../homepage/_context/homepage.context";
 
 export default function MyOrders({
@@ -40,8 +43,8 @@ export default function MyOrders({
   const totalAmountDue = totalCost - totalDiscount;
 
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setDialogState}>
-      <DialogContent className="p-0">
+    <Dialog open={isDialogOpen}>
+      <DialogContent className="p-0" showCloseBtn={false}>
         <DialogHeader className="p-6 pb-0">
           <DialogTitle>
             <div className="flex items-center gap-2">
@@ -60,6 +63,7 @@ export default function MyOrders({
                   <TableHead className="text-black font-bold">Quantity</TableHead>
                   <TableHead className="text-black font-bold">Price</TableHead>
                   <TableHead className="text-black font-bold">Discount</TableHead>
+                  <TableHead></TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
@@ -81,8 +85,11 @@ export default function MyOrders({
                         &#x20B1;{order.discount.toFixed(2)} {order.discount > 0 && "(Free)"}
                       </span>
                     </TableCell>
-                    <TableCell>
-                      <Check className="text-primary" />
+                    <TableCell className="px-0 text-center">
+                      <Check className="text-primary w-5 h-5" />
+                    </TableCell>
+                    <TableCell className="px-0">
+                      <DeleteOrderBtn orderId={order.id} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -125,11 +132,55 @@ export default function MyOrders({
         )}
 
         <DialogFooter className="p-6 pt-0">
-          <DialogClose asChild>
-            <Button className="w-full">Back to Home</Button>
-          </DialogClose>
+          <Button onClick={() => setDialogState(false)} className="w-full">
+            Back to Home
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function DeleteOrderBtn({ orderId }: { orderId: string }) {
+  const { dispatch, socket } = useContext(HomepageContext);
+
+  const [isOpen, setIsOpen] = useState(false);
+
+  async function onDelete() {
+    const { status, msg } = await removeOrder(orderId);
+
+    if (status === "success") {
+      const updatedMenu = await getMenuToday();
+      socket!.emit("fetch_menu_today", updatedMenu);
+
+      const userOrders = await getUserOrders();
+      dispatch({ type: "FETCH_USER_ORDER", payload: userOrders });
+
+      toast.success(msg);
+    } else {
+      toast.error(msg);
+    }
+    setIsOpen(false);
+  }
+
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger>
+        <Trash2 className="text-primary w-5 h-5" />
+      </PopoverTrigger>
+      <PopoverContent>
+        <div className="grid">
+          Are you sure you want to delete this order?
+          <div className="flex justify-end gap-3">
+            <Button variant={"ghost"} onClick={() => setIsOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant={"destructive"} onClick={onDelete}>
+              Delete
+            </Button>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

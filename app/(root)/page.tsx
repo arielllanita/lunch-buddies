@@ -13,8 +13,16 @@ export default async function Home() {
   }
 
   return (
-    <div className="h-screen bg-no-repeat bg-cover bg-[url('/images/pancit-shrimp.jpeg')]">
-      <div className="h-full flex flex-col justify-center items-center space-y-2">
+    <div className="h-screen relative">
+      <Image
+        src="/images/bowl-noodles-with-green-leaf.png"
+        fill
+        priority
+        className="object-cover sm:object-fill"
+        quality={75}
+        alt="Background"
+      />
+      <div className="relative h-full flex flex-col justify-center items-center gap-2">
         <Image
           src={"/images/logo-lunch-buddies.png"}
           width={440}

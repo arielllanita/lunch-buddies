@@ -2,9 +2,9 @@
 
 import { type getOrderSummary } from "@/actions/order.actions";
 import { Button } from "@/components/ui/button";
-import { type structureTableData } from "../_helpers/structure_table_data";
 import { setColumnWidth, styleHeader } from "@/lib/xlsx";
 import { format } from "date-fns/format";
+import { type structureTableData } from "../_helpers/structure_table_data";
 
 type Data = {
   data: ReturnType<typeof structureTableData>;
@@ -25,6 +25,7 @@ export default function DownloadXlsBtn({ data, date, orders }: Data) {
     });
 
     const sheetOneHeader = sheetOne.addRow([
+      "Order Time",
       "Name",
       "Main Dish",
       "Main Dish Qty",
@@ -40,6 +41,7 @@ export default function DownloadXlsBtn({ data, date, orders }: Data) {
     styleHeader(sheetOneHeader);
 
     const sheetOneData = data.map((o) => [
+      o.orderTime,
       `${o.user.firstName} ${o.user.lastName}`,
       o.mainDish?.name,
       o.mainDish?.quantity,

@@ -7,9 +7,9 @@ import DishContainer from "./dish_container";
 export default function HomepageWrapper() {
   const { state } = useContext(HomepageContext);
 
-  const mainDish = state.menu.filter(({ dish }) => dish.type === "MAIN");
-  const sideDish = state.menu.filter(({ dish }) => dish.type === "SIDE");
-  const extraDish = state.menu.filter(({ dish }) => dish.type === "EXTRA");
+  const mainDish = state.menu.filter(({ dish: { type } }) => type === "MAIN");
+  const sideDish = state.menu.filter(({ dish: { type } }) => type === "SIDE");
+  const extraDish = state.menu.filter(({ dish: { type } }) => type === "EXTRA");
 
   return (
     <>

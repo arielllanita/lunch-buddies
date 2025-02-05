@@ -18,6 +18,16 @@ export async function createMenu(data: Prisma.MenuCreateManyInput[]) {
   return menu;
 }
 
+export async function updateMenu(data: { id: string; quantity: number }[]) {
+  for (let index = 0; index < data.length; index++) {
+    const element = data[index];
+    await prisma.menu.update({
+      where: { id: element.id },
+      data: { quantity: element.quantity },
+    });
+  }
+}
+
 export async function removeMenuByDate(date: Date) {
   const menus = prisma.menu.deleteMany({
     where: { date: { gte: startOfDay(date), lte: endOfDay(date) } },

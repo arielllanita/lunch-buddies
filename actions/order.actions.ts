@@ -32,6 +32,43 @@ export type CreateOrder = { menuId: string; orderQuantity: number; note: string 
 export async function createOrder(
   data: CreateOrder
 ): Promise<{ status: "error" | "success"; msg: string }> {
+  return await prisma.$transaction(async (tx) => {
+    const session = await getServerSession(auth_options);
+    const userId = session!.user.id as string;
+
+    const isOrderTimeValid = await checkCuttOffTime();
+    if (!isOrderTimeValid) {
+      return {
+        status: "error",
+        msg: "Sorry, we're not accepting orders as it's past the cutoff time.",
+      };
+    }
+
+    const isUserHasOrders = await checkIfUserOrdered(userId, tx);
+    if (isUserHasOrders) {
+      return { status: "error", msg: "You have already submitted your order" };
+    }
+
+    const isDishNotAvailable = await checkOrderIfReachedLimit(data, tx);
+    if (isDishNotAvailable) {
+      return { status: "error", msg: "Your order reached the maximum quantity" };
+    }
+
+    await createOrders(data, userId, tx);
+
+    return { status: "success", msg: "Order successfully added" };
+  });
+}
+
+export async function getOrderSummary(arg: { startDate: Date; endDate: Date; term?: string }) {
+  const orders = await getOrdersByDateRange(arg);
+
+  return orders;
+}
+
+export async function removeOrder(
+  orderId: string
+): Promise<{ status: "error" | "success"; msg: string }> {
   const session = await getServerSession(auth_options);
   const userId = session!.user.id as string;
 
@@ -39,26 +76,17 @@ export async function createOrder(
   if (!isOrderTimeValid) {
     return {
       status: "error",
-      msg: "Sorry, we're not accepting orders as it's past the cutoff time.",
+      msg: "Cannot delete order beyond cutoff time",
     };
   }
 
-  const isUserHasOrders = await checkIfUserOrdered(userId);
-  if (isUserHasOrders) {
-    return { status: "error", msg: "You have already submitted your order" };
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { userId: true } });
+
+  if (order?.userId !== userId) {
+    return { status: "error", msg: "Error deleting order" };
   }
 
-  const isDishNotAvailable = await checkOrderIfReachedLimit(data);
-  if (isDishNotAvailable) {
-    return { status: "error", msg: "Your order reached the maximum quantity" };
-  }
+  await prisma.order.delete({ where: { id: orderId } });
 
-  await createOrders(data, userId);
-  return { status: "success", msg: "Order successfully added" };
-}
-
-export async function getOrderSummary(arg: { startDate: Date; endDate: Date; term?: string }) {
-  const orders = await getOrdersByDateRange(arg);
-
-  return orders;
+  return { status: "success", msg: "Order deleted succesfully" };
 }

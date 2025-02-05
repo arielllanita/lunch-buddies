@@ -48,9 +48,6 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
         (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish
       );
 
-      console.clear();
-      console.log("cart", cart);
-
       return { ...state, cart, isFreeMainDishInCart, isFreeSideDishInCart };
     }
     case "REMOVE_TO_CART": {
