@@ -1,13 +1,19 @@
 import { groupBy } from "lodash";
-import { type getOrderSummary } from "@/actions/order.actions";
+import { format } from "date-fns/format";
+import { Prisma } from "@prisma/client";
 
-type Orders = Awaited<ReturnType<typeof getOrderSummary>>;
+type Orders = Prisma.OrderGetPayload<{
+  include: {
+    user: { select: { firstName: true; lastName: true; email: true } };
+    menu: { include: { dish: { include: { supplier: true } } } };
+  };
+}>;
 
-export const structureTableData = (orders: Orders) => {
-  const groupedOrders = groupBy(orders, (order) => order.user.email);
+export const structureTableData = (orders: Orders[]) => {
+  const ordersByEmail = groupBy(orders, (order) => order.user.email);
 
-  const newOrderStructure = Object.keys(groupedOrders).flatMap((email) => {
-    const userOrders = groupedOrders[email];
+  const newOrderStructure = Object.keys(ordersByEmail).flatMap((email) => {
+    const userOrders = ordersByEmail[email];
     const user = userOrders[0].user;
 
     const dishesByType = ["MAIN", "SIDE", "EXTRA"].reduce<Record<string, typeof userOrders>>(
@@ -25,10 +31,10 @@ export const structureTableData = (orders: Orders) => {
     );
 
     return Array.from({ length: maxLength }, (_, i) => {
-      const createDish = (type: string) => {
+      const getDish = (type: string) => {
         const dish = dishesByType[type][i];
+        if (!dish) return;
 
-        if (!dish) return null;
         return {
           name: dish.menu.dish.name,
           quantity: dish.quantity,
@@ -37,15 +43,16 @@ export const structureTableData = (orders: Orders) => {
       };
 
       return {
+        orderTime: format(userOrders[userOrders.length - 1].createdAt, "pp"),
         user: {
           id: userOrders[0].userId,
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
         },
-        mainDish: createDish("MAIN"),
-        sideDish: createDish("SIDE"),
-        extraDish: createDish("EXTRA"),
+        mainDish: getDish("MAIN"),
+        sideDish: getDish("SIDE"),
+        extraDish: getDish("EXTRA"),
       };
     });
   });

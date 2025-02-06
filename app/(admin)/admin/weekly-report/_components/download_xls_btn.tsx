@@ -19,6 +19,12 @@ type DownloadXlsBtnProps = {
 };
 
 export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadXlsBtnProps) {
+  const getMinMax = (numbers: number[]) => {
+    const max = Math.max.apply(null, numbers);
+    const min = Math.min.apply(null, numbers);
+    return max === min ? max.toString() : `${min} - ${max}`;
+  };
+
   const createExcel = async () => {
     const ExcelJS = (await import("exceljs")).default;
     const saveAs = (await import("file-saver")).default;
@@ -53,21 +59,19 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       const currentOrders = ordersByDate[date].filter((o) =>
         ["MAIN", "SIDE"].includes(o.menu.dish.type)
       );
+      const uniqUsers = uniqBy(currentOrders, "userId");
 
       // header
       ws1.addRow([
         date,
-        uniqBy(currentOrders, "userId").length,
-        Math.max.apply(
-          null,
-          currentOrders.map((o) => o.dishPrice)
-        ),
+        uniqUsers.length,
+        getMinMax(currentOrders.map((o) => o.dishPrice)),
         sumBy(currentOrders, (o) => o.total + o.discount),
       ]);
 
       // users
-      for (let index = 0; index < currentOrders.length; index++) {
-        const order = currentOrders[index];
+      for (let index = 0; index < uniqUsers.length; index++) {
+        const order = uniqUsers[index];
         ws1.addRow([index + 1, `${order.user.firstName} ${order.user.lastName}`, "", ""]);
       }
     });
@@ -109,10 +113,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       ws2.addRow([
         date,
         uniqueUsers,
-        Math.max.apply(
-          null,
-          currentOrders.map((o) => o.dishPrice)
-        ),
+        getMinMax(currentOrders.map((o) => o.dishPrice)),
         totalAmount,
       ]);
     });
@@ -156,19 +157,21 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     ]);
     styleHeader(ws4Header, { bold: false });
 
-    orders
-      .filter((o) => ["EXTRA", "SIDE"].includes(o.menu.dish.type))
-      .forEach((o) => {
-        ws4.addRow([
-          format(o.createdAt, "yyyy-MM-dd"),
-          capitalCase(`${o.menu.dish.type} Dish`),
-          `${o.user.firstName} ${o.user.lastName}`,
-          o.menu.dish.name,
-          o.quantity,
-          o.dishPrice,
-          o.total,
-        ]);
-      });
+    const sideAndExtraOrders = orders.filter((o) => ["EXTRA", "SIDE"].includes(o.menu.dish.type));
+
+    sideAndExtraOrders.forEach((o) => {
+      ws4.addRow([
+        format(o.createdAt, "yyyy-MM-dd"),
+        capitalCase(`${o.menu.dish.type} Dish`),
+        `${o.user.firstName} ${o.user.lastName}`,
+        o.menu.dish.name,
+        o.quantity,
+        o.dishPrice,
+        o.total,
+      ]);
+    });
+
+    ws4.addRow(["Grand Total", "", "", "", "", "", sumBy(sideAndExtraOrders, (o) => o.total)]);
 
     setColumnWidth(ws4);
 

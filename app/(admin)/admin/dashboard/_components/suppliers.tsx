@@ -24,7 +24,7 @@ import {
 import { capitalCase } from "change-case";
 import { debounce } from "lodash";
 import { Plus, Search } from "lucide-react";
-import { ChangeEvent, useContext, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useContext, useEffect, useState } from "react";
 import { DashboardContext } from "../_context/dashboard.context";
 
 export default function Suppliers() {
@@ -41,10 +41,23 @@ export default function Suppliers() {
     })();
   }, [dispatch]);
 
+  // Reset selected supplier filter when pantry is updating
+  useEffect(() => {
+    if (state.pantry.length > 0) {
+      setSelectedSupplier(state.pantry[0].supplierId);
+    } else {
+      setSelectedSupplier("");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.isPantryUpdating, state.isPantryAlreadyAdded]);
+
   // Fetch dish by supplier and dish name
   useEffect(() => {
     (async () => {
-      if (!selectedSupplier) return;
+      if (!selectedSupplier) {
+        dispatch({ type: "CLEAR_DISH" });
+        return;
+      }
 
       const res = await getDish({
         supplierId: selectedSupplier,
@@ -55,6 +68,11 @@ export default function Suppliers() {
     })();
   }, [dispatch, selectedSupplier, dishNameFilter]);
 
+  const handleSupplierChange = (value: string) => {
+    setSelectedSupplier(value);
+    dispatch({ type: "CLEAR_PANTRY" });
+  };
+
   return (
     <Card>
       <CardContent className="flex flex-col gap-3 p-4">
@@ -63,8 +81,8 @@ export default function Suppliers() {
         <div className="grid md:grid-cols-2 gap-3">
           <Select
             value={selectedSupplier}
-            onValueChange={setSelectedSupplier}
-            disabled={state.isPantryAlreadyAdded}
+            onValueChange={handleSupplierChange}
+            disabled={state.isPantryAlreadyAdded || state.isPantryUpdating}
           >
             <SelectTrigger>
               <SelectValue placeholder="Supplier name" />

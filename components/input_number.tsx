@@ -8,6 +8,8 @@ type InputNumberProps = {
   onChange: (value: number) => void;
   max: number;
   min: number;
+  disabledIncrement?: boolean;
+  disabledDecrement?: boolean;
   disabled?: boolean;
 };
 
@@ -16,6 +18,8 @@ export default function InputNumber({
   onChange,
   max,
   min,
+  disabledIncrement = false,
+  disabledDecrement = false,
   disabled = false,
 }: InputNumberProps) {
   const onClickHandle = (type: "increment" | "decrement") => {
@@ -38,7 +42,7 @@ export default function InputNumber({
         variant={"outline"}
         className="rounded-none border-r border-y-0 border-l-0"
         onClick={() => onClickHandle("decrement")}
-        disabled={disabled}
+        disabled={disabledDecrement || disabled}
       >
         <Minus />
       </Button>
@@ -50,7 +54,7 @@ export default function InputNumber({
         variant={"outline"}
         className="rounded-none border-l border-y-0 border-r-0"
         onClick={() => onClickHandle("increment")}
-        disabled={disabled}
+        disabled={disabledIncrement || disabled}
       >
         <Plus />
       </Button>

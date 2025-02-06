@@ -1,9 +1,8 @@
-import { getOrderSummary } from "@/actions/order.actions";
+import { Separator } from "@/components/ui/separator";
+import { isValidDateFormat } from "@/lib/utils";
 import prisma from "@/prisma/client";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
-import { Separator } from "@/components/ui/separator";
-import { isValidDateFormat } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import DatePick from "../_components/date_pick";
 import DownloadXlsBtn from "../_components/download_xls_btn";
@@ -15,7 +14,7 @@ import { structureTableData } from "../_helpers/structure_table_data";
 
 export default async function Page({
   params,
-  searchParams,
+  searchParams: { query },
 }: {
   params: { date: string };
   searchParams: { query: string };
@@ -28,14 +27,10 @@ export default async function Page({
     where: {
       createdAt: { gte: startOfDay(dateFilter), lte: endOfDay(dateFilter) },
       OR: [
-        { menu: { dish: { name: { contains: searchParams.query, mode: "insensitive" } } } },
-        {
-          menu: {
-            dish: { supplier: { name: { contains: searchParams.query, mode: "insensitive" } } },
-          },
-        },
-        { user: { lastName: { contains: searchParams.query, mode: "insensitive" } } },
-        { user: { firstName: { contains: searchParams.query, mode: "insensitive" } } },
+        { menu: { dish: { name: { contains: query, mode: "insensitive" } } } },
+        { menu: { dish: { supplier: { name: { contains: query, mode: "insensitive" } } } } },
+        { user: { lastName: { contains: query, mode: "insensitive" } } },
+        { user: { firstName: { contains: query, mode: "insensitive" } } },
       ],
     },
     orderBy: { createdAt: "desc" },

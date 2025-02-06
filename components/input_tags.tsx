@@ -57,7 +57,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
           onValueChange([...value, val]);
         }
       },
-      [value]
+      [value, parseMaxItems]
     );
 
     const RemoveValue = React.useCallback(
@@ -66,7 +66,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
           onValueChange(value.filter((item) => item !== val));
         }
       },
-      [value]
+      [value, parseMinItems]
     );
 
     const handlePaste = React.useCallback(

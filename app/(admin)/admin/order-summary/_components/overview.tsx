@@ -1,12 +1,17 @@
-import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { sumBy, uniqBy } from "lodash";
-import { type getOrderSummary } from "@/actions/order.actions";
 import Image from "next/image";
+import React from "react";
+import { Prisma } from "@prisma/client";
 
 type OverviewProps = {
-  orders: Awaited<ReturnType<typeof getOrderSummary>>;
+  orders: Prisma.OrderGetPayload<{
+    include: {
+      user: { select: { firstName: true; lastName: true; email: true } };
+      menu: { include: { dish: { include: { supplier: true } } } };
+    };
+  }>[];
 };
 
 export default function Overview({ orders }: OverviewProps) {

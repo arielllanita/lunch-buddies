@@ -1,5 +1,6 @@
 "use client";
 
+import ImageWithFallback from "@/components/image_with_fallback";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { sentenceCase } from "change-case";
 import { Minus, Plus } from "lucide-react";
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { HomepageContext } from "../_context/homepage.context";
 import { MenuToday } from "../_context/homepage.reducer";
 
@@ -49,26 +50,32 @@ export default function DishContainer({
         isOutOfStock && "grayscale cursor-not-allowed"
       )}
     >
-      <div
-        style={{ "--image-url": `url(${dish.imgUrl})` } as React.CSSProperties}
-        className={
-          "group relative flex items-center justify-center h-[20rem] bg-cover bg-bottom bg-no-repeat bg-[image:var(--image-url),url('/images/default-dish-img.jpg')]"
-        }
-      >
+      <div className="group relative flex items-center justify-center h-[20rem] overflow-hidden">
+        <ImageWithFallback
+          src={`/api${dish.imgUrl}`}
+          alt={dish.name}
+          fill
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          fallbackSrc="/images/default-dish-img.jpg"
+        />
+
         <div className="absolute left-3 top-3 flex flex-col space-y-2">
-          {dish.tags.split(",").map((tag) => (
-            tag.trim() !== "" && (
+          {dish.tags.split(",").map((item) => {
+            const tag = item.trim();
+            if (tag === "") return null;
+            return (
               <p
                 key={tag}
                 className="bg-primary text-primary-foreground px-3 py-2 rounded-xl opacity-75 w-fit"
               >
-                {tag.trim()}
+                {tag}
               </p>
-            )
-          ))}
+            );
+          })}
         </div>
 
-        <div className="z-40">
+        <div className="absolute z-40">
           {isOutOfStock ? (
             <SoldOutBanner />
           ) : (
@@ -97,7 +104,30 @@ export default function DishContainer({
           )}
 
           <div className="flex items-center gap-1 text-white">
-            <MenuCakeSvg />
+            <svg
+              width="11"
+              height="11"
+              viewBox="0 0 11 11"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6 3C6.82843 3 7.5 2.32843 7.5 1.5C7.5 0.671573 6.82843 0 6 0C5.17157 0 4.5 0.671573 4.5 1.5C4.5 2.32843 5.17157 3 6 3Z"
+                fill="white"
+              />
+              <path
+                d="M0.75 4.5C0.335786 4.5 0 4.83579 0 5.25C0 5.66421 0.335786 6 0.75 6H11.25C11.6642 6 12 5.66421 12 5.25C12 4.83579 11.6642 4.5 11.25 4.5H0.75Z"
+                fill="white"
+              />
+              <path
+                d="M0 8.25C0 7.83579 0.335786 7.5 0.75 7.5H11.25C11.6642 7.5 12 7.83579 12 8.25C12 8.66421 11.6642 9 11.25 9H0.75C0.335786 9 0 8.66421 0 8.25Z"
+                fill="white"
+              />
+              <path
+                d="M0.75 10.5C0.335786 10.5 0 10.8358 0 11.25C0 11.6642 0.335786 12 0.75 12H11.25C11.6642 12 12 11.6642 12 11.25C12 10.8358 11.6642 10.5 11.25 10.5H0.75Z"
+                fill="white"
+              />
+            </svg>
             <span className="text-sm">{sentenceCase(dish.type)} Dish</span>
           </div>
         </div>
@@ -171,10 +201,16 @@ function AddToCartBtn({
         </div>
       </DialogTrigger>
       <DialogContent className="p-0 border-none overflow-hidden">
-        <div
-          style={{ "--image-url": `url(${menu.dish.imgUrl})` } as React.CSSProperties}
-          className="h-[20rem] bg-cover bg-bottom bg-no-repeat bg-[image:var(--image-url),url('/images/default-dish-img.jpg')]"
-        ></div>
+        <div className="relative h-[20rem] overflow-hidden">
+          <ImageWithFallback
+            src={`/api${menu.dish.imgUrl}`}
+            alt={menu.dish.name}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            fallbackSrc="/images/default-dish-img.jpg"
+          />
+        </div>
 
         <div className="p-6 pt-0 grid gap-4">
           <Alert className="bg-[color:#F3F9EC] border-none rounded-none">
@@ -244,28 +280,5 @@ function SoldOutBanner() {
       <h1 className="text-3xl font-bold text-white">SOLD OUT</h1>
       <p className="italic text-white">This item is out of stock</p>
     </div>
-  );
-}
-
-function MenuCakeSvg() {
-  return (
-    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M6 3C6.82843 3 7.5 2.32843 7.5 1.5C7.5 0.671573 6.82843 0 6 0C5.17157 0 4.5 0.671573 4.5 1.5C4.5 2.32843 5.17157 3 6 3Z"
-        fill="white"
-      />
-      <path
-        d="M0.75 4.5C0.335786 4.5 0 4.83579 0 5.25C0 5.66421 0.335786 6 0.75 6H11.25C11.6642 6 12 5.66421 12 5.25C12 4.83579 11.6642 4.5 11.25 4.5H0.75Z"
-        fill="white"
-      />
-      <path
-        d="M0 8.25C0 7.83579 0.335786 7.5 0.75 7.5H11.25C11.6642 7.5 12 7.83579 12 8.25C12 8.66421 11.6642 9 11.25 9H0.75C0.335786 9 0 8.66421 0 8.25Z"
-        fill="white"
-      />
-      <path
-        d="M0.75 10.5C0.335786 10.5 0 10.8358 0 11.25C0 11.6642 0.335786 12 0.75 12H11.25C11.6642 12 12 11.6642 12 11.25C12 10.8358 11.6642 10.5 11.25 10.5H0.75Z"
-        fill="white"
-      />
-    </svg>
   );
 }

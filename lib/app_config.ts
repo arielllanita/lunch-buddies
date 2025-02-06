@@ -10,30 +10,31 @@ const CONFIG_FILE = path.join(process.cwd(), "config.txt");
 
 export async function setAppConfig(key: ConfigKeys, value: string) {
   try {
-    let content = "";
-    try {
-      content = await fs.readFile(CONFIG_FILE, { encoding: "utf8" });
-    } catch (err) {}
+    // Read existing config or start with empty string if file doesn't exist
+    const content = await fs.readFile(CONFIG_FILE, { encoding: "utf8" }).catch(() => "");
 
-    const lines = content.split("\n").filter((line) => line.trim());
-    let found = false;
+    // Split into lines and create config entries map
+    const configs = new Map(
+      content
+        .split("\n")
+        .filter(Boolean)
+        .map(line => {
+          const [key, ...values] = line.split("=");
+          return [key, values.join("=")] as const;
+        })
+    );
 
-    const updatedLines = lines.map((line) => {
-      const [currentKey] = line.split("=");
-      if (currentKey === key) {
-        found = true;
-        return `${key}=${value}`;
-      }
-      return line;
-    });
+    // Update or add new config
+    configs.set(key, value);
 
-    if (!found) {
-      updatedLines.push(`${key}=${value}`);
-    }
+    // Write back to file
+    const newContent = Array.from(configs.entries())
+      .map(([k, v]) => `${k}=${v}`)
+      .join("\n");
 
-    await fs.writeFile(CONFIG_FILE, updatedLines.join("\n"), { encoding: "utf8" });
+    await fs.writeFile(CONFIG_FILE, newContent, { encoding: "utf8" });
   } catch (err) {
-    // console.error("Error setting app config:", err);
+    // Silently handle errors
   }
 }
 

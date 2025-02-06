@@ -6,9 +6,8 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
-  CardTitle,
+  CardTitle
 } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -19,7 +18,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
-import NeedHelp from "./need_help";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),
@@ -55,7 +53,7 @@ export default function LoginForm() {
   const { isSubmitSuccessful, isSubmitted, isSubmitting } = form.formState;
 
   return (
-    <Card className="w-[450px]">
+    <Card className="w-full sm:w-[450px]">
       <CardHeader>
         <CardDescription>Welcome back</CardDescription>
         <CardTitle>Login to your account</CardTitle>

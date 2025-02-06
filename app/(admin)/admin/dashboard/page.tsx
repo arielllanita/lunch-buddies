@@ -12,7 +12,7 @@ const Pantry = dynamic(() => import("./_components/pantry"), {
   ssr: false,
 });
 
-export default function Page() {
+export default function Dashboard() {
   return (
     <div className="flex flex-col gap-6 p-7">
       <h1 className="text-4xl">Dashboard</h1>
