@@ -55,16 +55,19 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     styleHeader(ws1Header, { bold: false });
 
     Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date];
+      const currentOrders = ordersByDate[date].filter((o) =>
+        ["MAIN", "SIDE"].includes(o.menu.dish.type)
+      );
       const uniqUsers = uniqBy(currentOrders, "userId");
 
       // header
-      ws1.addRow([
+      const ws1DateHeaders = ws1.addRow([
         date,
         uniqUsers.length,
         Math.max(...currentOrders.map((o) => o.dishPrice)),
-        sumBy(currentOrders, (o) => o.total + o.discount),
+        sumBy(currentOrders, (o) => o.discount),
       ]);
+      styleHeader(ws1DateHeaders, { fgColor: "F4F9EC", color: "000000" });
 
       // users
       for (let index = 0; index < uniqUsers.length; index++) {
@@ -97,12 +100,14 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     let grandTotalAmount = 0;
 
     Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date];
+      const currentOrders = ordersByDate[date].filter((o) =>
+        ["MAIN", "SIDE"].includes(o.menu.dish.type)
+      );
 
       const uniqueUsers = uniqBy(currentOrders, "userId").length;
       grandTotalUsers += uniqueUsers;
 
-      const totalAmount = sumBy(currentOrders, (o) => o.total + o.discount);
+      const totalAmount = sumBy(currentOrders, (o) => o.discount);
       grandTotalAmount += totalAmount;
 
       ws2.addRow([
@@ -126,7 +131,13 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     const ws3Header = ws3.addRow(["Total Employees", "Total Price", "Grand Total"]);
     styleHeader(ws3Header, { bold: false });
 
-    ws3.addRow([grandTotalUsers, Math.max(...orders.map((o) => o.dishPrice)), grandTotalAmount]);
+    ws3.addRow([
+      grandTotalUsers,
+      Math.max(
+        ...orders.filter((o) => ["MAIN", "SIDE"].includes(o.menu.dish.type)).map((o) => o.dishPrice)
+      ),
+      grandTotalAmount,
+    ]);
 
     setColumnWidth(ws3);
 
