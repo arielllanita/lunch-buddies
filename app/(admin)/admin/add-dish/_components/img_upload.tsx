@@ -14,9 +14,29 @@ const ImgUpload = forwardRef<ImgUploadRef, {}>((props, ref) => {
   const [state, setState] = useState<{ status: "ERROR" | "GOOD"; message?: string }>();
 
   const { getRootProps, getInputProps, acceptedFiles } = useDropzone({
-    accept: { "image/*": [] },
+    accept: { "image/jpeg": [".jpeg", ".jpg"], "image/png": [".png"] },
     maxFiles: 1,
-    onDrop: () => setState({ status: "GOOD" }),
+    maxSize: 3 * 1024 * 1024, // 3MB
+    onDropAccepted: () => setState({ status: "GOOD" }),
+    onDropRejected: (rejectedFiles) => {
+      setState({ status: "ERROR", message: rejectedFiles[0].errors[0].message });
+    },
+    validator: (file) => {
+      if (file.size > 3 * 1024 * 1024) {
+        return {
+          code: "file-too-large",
+          message: "File size must be less than 3MB",
+        };
+      }
+      if (file.type !== "image/jpeg" && file.type !== "image/png") {
+        return {
+          code: "file-type-not-supported",
+          message: "File type must be jpeg or png",
+        };
+      }
+
+      return null;
+    },
   });
 
   useImperativeHandle(ref, () => ({
@@ -35,7 +55,9 @@ const ImgUpload = forwardRef<ImgUploadRef, {}>((props, ref) => {
         )}
       >
         <input {...getInputProps()} />
-        <span className="text-muted-foreground">Drag your file to start uploading</span>
+        <span className="text-sm text-muted-foreground">
+          Drag your file to start uploading (max 3MB)
+        </span>
 
         <div className="flex items-center gap-3">
           <Separator className="flex-1" />
@@ -58,12 +80,12 @@ const ImgUpload = forwardRef<ImgUploadRef, {}>((props, ref) => {
 
         return (
           <div key={i} className="flex items-center gap-3 border rounded-lg p-3">
-            <div>
+            <div className="relative w-[100px] h-[100px]">
               <Image
                 src={preview}
-                width={100}
-                height={100}
                 alt="Dish preview"
+                fill
+                className="object-contain"
                 onLoad={() => {
                   // prevent memory leaks
                   URL.revokeObjectURL(preview);

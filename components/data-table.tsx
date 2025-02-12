@@ -2,11 +2,14 @@
 
 import {
   ColumnDef,
+  SortingState,
   flexRender,
   getCoreRowModel,
+  getSortedRowModel,
   OnChangeFn,
   PaginationState,
   useReactTable,
+  TableOptions,
 } from "@tanstack/react-table";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -18,7 +21,7 @@ import {
   SelectGroup,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
 } from "@/components/ui/select";
 import {
   Table,
@@ -33,22 +36,44 @@ import { Button } from "./ui/button";
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
-  totalItems: number;
+  totalItems?: number;
+  tableOptions?: Partial<TableOptions<TData>>;
 }
+
+/* 
+  For manual/server pagination
+  <DataTable 
+    columns={columns} 
+    data={data} 
+    totalItems={100} 
+  />
+
+  For automatic/client pagination
+  <DataTable 
+    columns={columns} 
+    data={data} 
+    tableOptions={{ manualPagination: false }}
+  />
+*/
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   totalItems,
+  tableOptions = {},
 }: DataTableProps<TData, TValue>) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
 
+  const isManualPagination = tableOptions.manualPagination ?? true;
+
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: Number(searchParams.get("page") ?? "1"),
-    pageSize: Number(searchParams.get("page_size") ?? "10"),
+    pageIndex: isManualPagination ? Number(searchParams.get("page") ?? "0") : 0,
+    pageSize: isManualPagination ? Number(searchParams.get("page_size") ?? "10") : 10,
   });
+
+  const [sorting, setSorting] = useState<SortingState>([]);
 
   const pagination = useMemo(
     () => ({
@@ -67,23 +92,27 @@ export function DataTable<TData, TValue>({
       newPagination = updaterOrValue;
     }
 
-    const params = new URLSearchParams(searchParams);
-    params.set("page", String(newPagination.pageIndex));
-    params.set("page_size", String(newPagination.pageSize));
+    if (isManualPagination) {
+      const params = new URLSearchParams(searchParams);
+      params.set("page", String(newPagination.pageIndex));
+      params.set("page_size", String(newPagination.pageSize));
+      router.replace(`${pathname}?${params.toString()}`);
+    }
 
     setPagination(newPagination);
-    router.replace(`${pathname}?${params.toString()}`);
   };
 
   const table = useReactTable({
     data,
     columns,
-    pageCount: totalItems,
-    state: { pagination },
+    pageCount: isManualPagination ? totalItems : Math.ceil(data.length / pageSize),
+    state: { pagination, sorting },
     onPaginationChange,
+    onSortingChange: setSorting,
+    getSortedRowModel: getSortedRowModel(),
     getCoreRowModel: getCoreRowModel(),
-    manualPagination: true,
-    debugTable: true,
+    manualPagination: isManualPagination,
+    ...tableOptions,
   });
 
   return (
@@ -117,8 +146,8 @@ export function DataTable<TData, TValue>({
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
-                Empty Data.
+              <TableCell colSpan={columns.length} className="text-center">
+                <span className="text-muted-foreground">No data found.</span>
               </TableCell>
             </TableRow>
           )}
@@ -146,7 +175,7 @@ export function DataTable<TData, TValue>({
 
         <div>
           <span className="text-xs text-muted-foreground">
-            Page {table.getState().pagination.pageIndex} of {table.getPageCount()}
+            Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
           </span>
         </div>
 

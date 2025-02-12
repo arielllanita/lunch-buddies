@@ -3,6 +3,7 @@
 import React, { useContext } from "react";
 import { HomepageContext } from "../_context/homepage.context";
 import DishContainer from "./dish_container";
+import { cn } from "@/lib/utils";
 
 export default function HomepageWrapper() {
   const { state } = useContext(HomepageContext);
@@ -40,7 +41,7 @@ export default function HomepageWrapper() {
       )}
 
       {extraDish.length > 0 && (
-        <section className="px-5 sm:px-16 py-5">
+        <section className={cn("px-5 sm:px-16 py-5", sideDish.length < 1 && "bg-slate-50")}>
           <h2 className="text-3xl font-bold">Extra Dish</h2>
           <p className="text-primary mb-5">{extraDish.length} meal/s listed</p>
 

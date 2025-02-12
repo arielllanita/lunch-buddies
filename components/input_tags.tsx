@@ -57,7 +57,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
           onValueChange([...value, val]);
         }
       },
-      [value, parseMaxItems]
+      [value, parseMaxItems, onValueChange]
     );
 
     const RemoveValue = React.useCallback(
@@ -66,7 +66,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
           onValueChange(value.filter((item) => item !== val));
         }
       },
-      [value, parseMinItems]
+      [value, parseMinItems, onValueChange]
     );
 
     const handlePaste = React.useCallback(
@@ -87,7 +87,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
         onValueChange(newValue);
         setInputValue("");
       },
-      [value]
+      [onValueChange, parseMaxItems, value]
     );
 
     const handleSelect = React.useCallback(
@@ -208,6 +208,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
             break;
         }
       },
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       [activeIndex, value, inputValue, RemoveValue]
     );
 
