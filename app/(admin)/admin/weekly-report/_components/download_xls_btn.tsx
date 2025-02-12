@@ -55,17 +55,14 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     styleHeader(ws1Header, { bold: false });
 
     Object.keys(ordersByDate).forEach((date) => {
-      // TODO: FINALIZE IF THIS WORKSHEET IS LIMITED TO MAIN DISH ONLY
-      const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE"].includes(o.menu.dish.type)
-      );
+      const currentOrders = ordersByDate[date];
       const uniqUsers = uniqBy(currentOrders, "userId");
 
       // header
       ws1.addRow([
         date,
         uniqUsers.length,
-        getMinMax(currentOrders.map((o) => o.dishPrice)),
+        Math.max(...currentOrders.map((o) => o.dishPrice)),
         sumBy(currentOrders, (o) => o.total + o.discount),
       ]);
 
@@ -100,9 +97,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     let grandTotalAmount = 0;
 
     Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE"].includes(o.menu.dish.type)
-      );
+      const currentOrders = ordersByDate[date];
 
       const uniqueUsers = uniqBy(currentOrders, "userId").length;
       grandTotalUsers += uniqueUsers;
@@ -113,12 +108,13 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       ws2.addRow([
         date,
         uniqueUsers,
-        getMinMax(currentOrders.map((o) => o.dishPrice)),
+        Math.max(...currentOrders.map((o) => o.dishPrice)),
         totalAmount,
       ]);
     });
 
-    ws2.addRow(["Grand Total", grandTotalUsers, "", grandTotalAmount]);
+    const ws2LastRow = ws2.addRow(["Grand Total", grandTotalUsers, "", grandTotalAmount]);
+    styleHeader(ws2LastRow, { fgColor: "5E852B" });
 
     setColumnWidth(ws2, 0);
 
@@ -130,14 +126,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     const ws3Header = ws3.addRow(["Total Employees", "Total Price", "Grand Total"]);
     styleHeader(ws3Header, { bold: false });
 
-    ws3.addRow([
-      grandTotalUsers,
-      Math.max.apply(
-        null,
-        orders.map((o) => o.dishPrice)
-      ),
-      grandTotalAmount,
-    ]);
+    ws3.addRow([grandTotalUsers, Math.max(...orders.map((o) => o.dishPrice)), grandTotalAmount]);
 
     setColumnWidth(ws3);
 
@@ -157,9 +146,9 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     ]);
     styleHeader(ws4Header, { bold: false });
 
-    const sideAndExtraOrders = orders.filter((o) => ["EXTRA", "SIDE"].includes(o.menu.dish.type));
+    const extraOrders = orders.filter((o) => o.total > 0);
 
-    sideAndExtraOrders.forEach((o) => {
+    extraOrders.forEach((o) => {
       ws4.addRow([
         format(o.createdAt, "yyyy-MM-dd"),
         capitalCase(`${o.menu.dish.type} Dish`),
@@ -171,7 +160,16 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       ]);
     });
 
-    ws4.addRow(["Grand Total", "", "", "", "", "", sumBy(sideAndExtraOrders, (o) => o.total)]);
+    const ws4LastRow = ws4.addRow([
+      "Grand Total",
+      "",
+      "",
+      "",
+      "",
+      "",
+      sumBy(extraOrders, (o) => o.total),
+    ]);
+    styleHeader(ws4LastRow, { fgColor: "5E852B" });
 
     setColumnWidth(ws4);
 
