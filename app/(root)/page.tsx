@@ -24,7 +24,7 @@ export default async function Home() {
       />
       <div className="relative h-full flex flex-col justify-center items-center gap-2">
         <Image
-          src={"/images/logo-lunch-buddies.png"}
+          src="/images/logo-lunch-buddies.png"
           width={440}
           height={82}
           className="w-auto h-auto"

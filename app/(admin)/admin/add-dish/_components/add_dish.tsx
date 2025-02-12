@@ -28,6 +28,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 import ImgUpload, { ImgUploadRef } from "./img_upload";
+import { TagsInput } from "@/components/input_tags";
 
 const formSchema = z.object({
   dish_name: z.string().min(1, { message: "Required" }),
@@ -66,6 +67,19 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!imgUploadRef.current?.imgFile) {
       imgUploadRef.current?.error("Image is required");
+      return;
+    }
+
+    if (imgUploadRef.current.imgFile.size > 3 * 1024 * 1024) {
+      imgUploadRef.current?.error("Image size must be less than 3MB");
+      return;
+    }
+
+    if (
+      imgUploadRef.current.imgFile.type !== "image/jpeg" &&
+      imgUploadRef.current.imgFile.type !== "image/png"
+    ) {
+      imgUploadRef.current?.error("Image type must be jpeg or png");
       return;
     }
 
@@ -198,6 +212,11 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
                                 placeholder="Tags (comma separated ex. Spicy,Halal,Sea foods)"
                                 {...field}
                               />
+                              {/* <TagsInput
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                placeholder="Tags (comma separated ex. Spicy,Halal,Sea foods)"
+                              /> */}
                               {/* <InputTags {...field} placeholder="Tags" /> */}
                             </FormControl>
                             <FormMessage />

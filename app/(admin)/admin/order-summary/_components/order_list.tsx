@@ -1,12 +1,10 @@
+"use client";
+
+import { DataTable } from "@/components/data-table";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ColumnDef } from "@tanstack/react-table";
+import { ArrowUpDown } from "lucide-react";
 import { type structureTableData } from "../_helpers/structure_table_data";
 
 type OrderListProps = {
@@ -14,44 +12,86 @@ type OrderListProps = {
 };
 
 export default function OrderList({ orders }: OrderListProps) {
+  const columns: ColumnDef<(typeof orders)[number]>[] = [
+    {
+      id: "userName",
+      accessorFn: (row) => `${row.user.firstName} ${row.user.lastName}`,
+      header: ({ column }) => {
+        return (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="hover:bg-inherit hover:text-inherit"
+          >
+            Name
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        );
+      },
+    },
+    {
+      id: "mainDish",
+      accessorFn: (row) => row.mainDish?.name ?? "",
+      header: ({ column }) => {
+        return (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="hover:bg-inherit hover:text-inherit"
+          >
+            Main Dish
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        );
+      },
+    },
+    {
+      id: "mainDishQuantity",
+      accessorFn: (row) => row.mainDish?.quantity ?? "",
+      header: "Qty",
+    },
+    {
+      id: "mainDishRemarks",
+      accessorFn: (row) => row.mainDish?.remarks ?? "",
+      header: "Remarks",
+    },
+    {
+      id: "sideDish",
+      accessorFn: (row) => row.sideDish?.name ?? "",
+      header: "Side Dish",
+    },
+    {
+      id: "sideDishQuantity",
+      accessorFn: (row) => row.sideDish?.quantity ?? "",
+      header: "Qty",
+    },
+    {
+      id: "sideDishRemarks",
+      accessorFn: (row) => row.sideDish?.remarks ?? "",
+      header: "Remarks",
+    },
+    {
+      id: "extraDish",
+      accessorFn: (row) => row.extraDish?.name ?? "",
+      header: "Extra Dish",
+    },
+    {
+      id: "extraDishQuantity",
+      accessorFn: (row) => row.extraDish?.quantity ?? "",
+      header: "Qty",
+    },
+    {
+      id: "extraDishRemarks",
+      accessorFn: (row) => row.extraDish?.remarks ?? "",
+      header: "Remarks",
+    },
+  ];
+
   return (
     <Card>
       <CardContent className="px-3 py-4">
         <h1 className="text-3xl mb-4">Orders List</h1>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Main Dish</TableHead>
-              <TableHead>Qty</TableHead>
-              <TableHead>Remarks</TableHead>
-              <TableHead>Side Dish</TableHead>
-              <TableHead>Qty</TableHead>
-              <TableHead>Remarks</TableHead>
-              <TableHead>Extra Dish</TableHead>
-              <TableHead>Qty</TableHead>
-              <TableHead>Remarks</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {orders.map((o, index) => (
-              <TableRow key={index}>
-                <TableCell>
-                  {o.user.firstName} {o.user.lastName}
-                </TableCell>
-                <TableCell>{o.mainDish?.name}</TableCell>
-                <TableCell>{o.mainDish?.quantity}</TableCell>
-                <TableCell>{o.mainDish?.remarks}</TableCell>
-                <TableCell>{o.sideDish?.name}</TableCell>
-                <TableCell>{o.sideDish?.quantity}</TableCell>
-                <TableCell>{o.sideDish?.remarks}</TableCell>
-                <TableCell>{o.extraDish?.name}</TableCell>
-                <TableCell>{o.extraDish?.quantity}</TableCell>
-                <TableCell>{o.extraDish?.remarks}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <DataTable columns={columns} data={orders} tableOptions={{ manualPagination: false }} />
       </CardContent>
     </Card>
   );
