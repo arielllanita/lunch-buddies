@@ -1,11 +1,11 @@
 "use client";
 
-import { DataTable } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 import { type structureTableData } from "../_helpers/structure_table_data";
+import { ClientDataTable } from "@/components/client-data-table";
 
 type OrderListProps = {
   orders: ReturnType<typeof structureTableData>;
@@ -20,7 +20,15 @@ export default function OrderList({ orders }: OrderListProps) {
         return (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            onClick={() => {
+              const direction = column.getIsSorted();
+
+              if (direction === "desc") {
+                column.clearSorting();
+              } else {
+                column.toggleSorting(direction === "asc");
+              }
+            }}
             className="hover:bg-inherit hover:text-inherit"
           >
             Name
@@ -36,7 +44,15 @@ export default function OrderList({ orders }: OrderListProps) {
         return (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            onClick={() => {
+              const direction = column.getIsSorted();
+
+              if (direction === "desc") {
+                column.clearSorting();
+              } else {
+                column.toggleSorting(direction === "asc");
+              }
+            }}
             className="hover:bg-inherit hover:text-inherit"
           >
             Main Dish
@@ -91,7 +107,7 @@ export default function OrderList({ orders }: OrderListProps) {
     <Card>
       <CardContent className="px-3 py-4">
         <h1 className="text-3xl mb-4">Orders List</h1>
-        <DataTable columns={columns} data={orders} tableOptions={{ manualPagination: false }} />
+        <ClientDataTable columns={columns} data={orders} />
       </CardContent>
     </Card>
   );
