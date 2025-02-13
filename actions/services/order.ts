@@ -39,7 +39,10 @@ export async function checkIfUserOrdered(userId: string, tx: PrismaClientTransac
   return orders > 0;
 }
 
-export async function checkOrderIfReachedLimit(data: CreateOrder, tx: PrismaClientTransaction = prisma) {
+export async function checkOrderIfReachedLimit(
+  data: CreateOrder,
+  tx: PrismaClientTransaction = prisma
+) {
   const menu = await tx.menu.findMany({
     where: { id: { in: data.map((order) => order.menuId) } },
     select: { id: true, quantity: true, order: { select: { quantity: true } } },
@@ -58,7 +61,11 @@ export async function checkOrderIfReachedLimit(data: CreateOrder, tx: PrismaClie
   return orders.some((o) => o.totalOrder > o.stock);
 }
 
-export async function createOrders(data: CreateOrder, userId: string, tx: PrismaClientTransaction = prisma) {
+export async function createOrders(
+  data: CreateOrder,
+  userId: string,
+  tx: PrismaClientTransaction = prisma
+) {
   // Get all related menu items and their dish details
   const menus = await tx.menu.findMany({
     where: { id: { in: data.map((order) => order.menuId) } },
@@ -89,7 +96,6 @@ export async function createOrders(data: CreateOrder, userId: string, tx: Prisma
   // Prepare the data with calculated `dishPrice`, `total` and `discount`
   const ordersData = data.map((order) => {
     const menu = menuMap[order.menuId];
-
     const dishPrice = menu.price;
     const dishType = menu.type;
 

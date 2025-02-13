@@ -2,7 +2,7 @@
 
 "use server";
 
-import { dishImageRemove, dishImageUpload } from "@/lib/dish_image";
+import { dishImageRemove, dishImageUpdate, dishImageUpload } from "@/lib/dish_image";
 import prisma from "@/prisma/client";
 import { DishType, Prisma } from "@prisma/client";
 
@@ -26,8 +26,24 @@ export async function getDishAndSupplier(
 
 type UpdateDish = Prisma.Args<typeof prisma.dish, "update">["data"];
 
-export async function updateDish(id: string, data: UpdateDish) {
-  const dish = await prisma.dish.update({ where: { id }, data });
+export async function updateDish(id: string, formData: FormData) {
+  let imgUrl = formData.get("imgFile") ?? "";
+  const oldImgUrl = formData.get("oldImgUrl") as string;
+  const name = formData.get("name") as string;
+  const type = formData.get("type") as DishType;
+  const supplierId = formData.get("supplierId") as string;
+  const tags = formData.get("tags") as string;
+  const price = Number(formData.get("price"));
+
+  if (imgUrl) {
+    imgUrl = await dishImageUpdate(oldImgUrl, imgUrl as File);
+  }
+
+  const dish = await prisma.dish.update({
+    where: { id },
+    data: { ...(imgUrl ? { imgUrl } : {}), name, type, supplierId, tags, price },
+  });
+
   return dish;
 }
 
@@ -36,8 +52,6 @@ export async function deleteDish(id: string) {
   await dishImageRemove(dish.imgUrl);
   return dish;
 }
-
-type DishCreate = Prisma.Args<typeof prisma.dish, "create">["data"];
 
 export async function createDish(formData: FormData) {
   const img = formData.get("imgFile") as File;
@@ -50,14 +64,7 @@ export async function createDish(formData: FormData) {
   const imgUrl = await dishImageUpload(img);
 
   const dish = await prisma.dish.create({
-    data: {
-      name,
-      price,
-      tags,
-      type,
-      supplierId,
-      imgUrl,
-    },
+    data: { name, price, tags, type, supplierId, imgUrl },
   });
   return dish;
 }

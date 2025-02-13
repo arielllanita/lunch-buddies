@@ -1,7 +1,7 @@
 "use client";
 
 import { DishWIthSupplier, deleteDish, updateDish } from "@/actions/dish.actions";
-import ClientPagination from "@/components/client_pagination";
+import { ClientDataTable } from "@/components/client-data-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -14,6 +14,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -23,24 +31,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { usePaginator } from "@/hooks/use-paginator";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Supplier } from "@prisma/client";
+import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
 import { format } from "date-fns/format";
-import { isNaN } from "lodash";
-import { Save, SquarePen, Trash, X } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useTransition } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import ImgUpload, { ImgUploadRef } from "./img_upload";
 
 export default function DishList({
   dishes,
@@ -52,9 +54,6 @@ export default function DishList({
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-
-  const itemsPerPage = 10;
-  const clientPaginator = usePaginator(dishes, itemsPerPage);
 
   const DISH_SEARCH_KEY = "dishType";
 
@@ -70,12 +69,57 @@ export default function DishList({
     router.replace(`${pathname}?${params.toString()}`);
   };
 
+  const columns: ColumnDef<(typeof dishes)[number]>[] = [
+    {
+      accessorKey: "name",
+      header: "Dish Name",
+    },
+    {
+      accessorKey: "type",
+      header: "Dish Type",
+      cell: ({ row }) => `${capitalCase(row.getValue("type"))} Dish`,
+    },
+    {
+      accessorKey: "supplier.name",
+      header: "Supplier",
+    },
+    {
+      accessorKey: "price",
+      header: "Price",
+      cell: ({ row }) => {
+        const amount = row.original.price;
+        return <span>&#x20B1;{amount.toFixed(2)}</span>;
+      },
+    },
+    {
+      accessorKey: "createdAt",
+      header: "Date Added",
+      cell: ({ row }) => {
+        const date = row.original.createdAt;
+        return format(date, "yyyy-MM-dd");
+      },
+    },
+    {
+      id: "actions",
+      enableHiding: false,
+      cell: ({ row }) => {
+        const dish = row.original;
+
+        return (
+          <div className="flex justify-end">
+            <EditDishBtn dish={dish} suppliers={suppliers} />
+            <DeleteDishBtn dish={dish} />
+          </div>
+        );
+      },
+    },
+  ];
+
   return (
     <Card>
       <CardContent className="p-4">
         <div className="flex justify-between mb-4">
           <h1 className="text-3xl">Dish Menu</h1>
-
           <div className="flex items-center gap-3">
             <Label className="font-normal">View by:</Label>
             <Select
@@ -91,76 +135,16 @@ export default function DishList({
                     {capitalCase(`${type} Dish`)}
                   </SelectItem>
                 ))}
-                {}
               </SelectContent>
             </Select>
           </div>
         </div>
-
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Dish Name</TableHead>
-              <TableHead>Dish Type</TableHead>
-              <TableHead>Supplier</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Date added</TableHead>
-              <TableHead></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {clientPaginator.itemsOnPage.map((dish) => (
-              <Row key={dish.id} dish={dish} suppliers={suppliers} />
-            ))}
-          </TableBody>
-        </Table>
-
-        <ClientPagination
-          {...clientPaginator}
-          arrayLength={dishes.length}
-          itemsPerPage={itemsPerPage}
-        />
+        <ClientDataTable columns={columns} data={dishes} />
       </CardContent>
     </Card>
   );
 }
 
-function Row({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: Supplier[] }) {
-  const [isEditMode, setIsEditMode] = useState(false);
-
-  if (isEditMode) {
-    return (
-      <EditingRow dish={dish} cancelEditing={() => setIsEditMode(false)} suppliers={suppliers} />
-    );
-  }
-
-  return (
-    <TableRow>
-      <TableCell>{dish.name}</TableCell>
-      <TableCell>{capitalCase(`${dish.type} Dish`)}</TableCell>
-      <TableCell>{dish.supplier.name}</TableCell>
-      <TableCell>&#x20B1;{dish.price.toFixed(2)}</TableCell>
-      <TableCell>{format(dish.createdAt, "yyyy-MM-dd")}</TableCell>
-      <TableCell>
-        <div className="flex justify-end gap-3">
-          <Button variant={"outline"} size={"icon"} onClick={() => setIsEditMode(true)}>
-            <SquarePen />
-          </Button>
-
-          <DeleteDishBtn dish={dish} />
-        </div>
-      </TableCell>
-    </TableRow>
-  );
-}
-
-type EditingRowProps = {
-  dish: DishWIthSupplier;
-  cancelEditing: () => void;
-  suppliers: Supplier[];
-};
-
-// TODO: IMPLEMENT FORM CHECKING WITH ZOD
 const formSchema = z.object({
   dish_name: z.string().min(1, { message: "Required" }),
   dish_type: z.string({ required_error: "Please select dish type" }),
@@ -180,104 +164,171 @@ const formSchema = z.object({
         message: "Price must have at most two decimal places",
       })
   ),
+  tags: z.string(),
 });
 
-function EditingRow({ dish, cancelEditing, suppliers }: EditingRowProps) {
+function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: Supplier[] }) {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const imgUploadRef = useRef<ImgUploadRef>(null);
 
-  const [dishUpdateData, setDishUpdateData] = useState({
-    name: dish.name,
-    price: dish.price,
-    supplierId: dish.supplierId,
-    type: dish.type,
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      dish_name: dish.name,
+      dish_type: dish.type,
+      supplier: dish.supplierId,
+      tags: dish.tags,
+      price: dish.price,
+    },
   });
 
-  const changeHandler = (key: keyof typeof dishUpdateData, value: string) => {
-    setDishUpdateData((x) => ({ ...x, [key]: value }));
-  };
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    const formData = new FormData();
+    formData.append("imgFile", imgUploadRef.current?.imgFile ?? "");
+    formData.append("oldImgUrl", dish.imgUrl);
+    formData.append("name", values.dish_name);
+    formData.append("type", values.dish_type);
+    formData.append("supplierId", values.supplier);
+    formData.append("tags", values.tags.trim());
+    formData.append("price", `${values.price}`);
 
-  const saveHandler = async () => {
-    const obj = {
-      name: dishUpdateData.name.trim(),
-      price: Number(dishUpdateData.price),
-      supplierId: dishUpdateData.supplierId,
-      type: dishUpdateData.type,
-    };
-
-    if (obj.name === "" || isNaN(obj.price) || obj.price < 1) return;
-    obj.price = Number(obj.price.toFixed(2));
-
-    await updateDish(dish.id, obj);
-
-    toast.success(`${dish.name} has been updated successfully!`);
-    cancelEditing();
-    router.refresh();
-  };
+    startTransition(async () => {
+      const updatedDish = await updateDish(dish.id, formData);
+      toast.success(`${updatedDish.name} has been updated successfully!`);
+      router.refresh();
+    });
+  }
 
   return (
-    <TableRow>
-      <TableCell>
-        <Input
-          type="text"
-          value={dishUpdateData.name}
-          onChange={(e) => changeHandler("name", e.target.value)}
-          required
-        />
-      </TableCell>
-      <TableCell>
-        <Select value={dishUpdateData.type} onValueChange={(type) => changeHandler("type", type)}>
-          <SelectTrigger>
-            <SelectValue placeholder="Supplier name" />
-          </SelectTrigger>
-          <SelectContent>
-            {["MAIN", "SIDE", "EXTRA"].map((type) => (
-              <SelectItem key={type} value={type}>
-                {capitalCase(`${type} Dish`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </TableCell>
-      <TableCell>
-        <Select
-          value={dishUpdateData.supplierId}
-          onValueChange={(id) => changeHandler("supplierId", id)}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Supplier name" />
-          </SelectTrigger>
-          <SelectContent>
-            {suppliers.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </TableCell>
-      <TableCell>
-        <Input
-          type="number"
-          value={dishUpdateData.price}
-          min={1}
-          onChange={(e) => changeHandler("price", e.target.value)}
-          required
-        />
-      </TableCell>
-      <TableCell>{format(dish.createdAt, "yyyy-MM-dd")}</TableCell>
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant={"ghost"} size={"icon"}>
+          <Pencil className="text-primary" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Update {dish.name}</DialogTitle>
+          <DialogDescription>
+            Make changes to dish here. Click update when you&apos;re done.
+          </DialogDescription>
+        </DialogHeader>
 
-      <TableCell>
-        <div className="flex justify-end gap-4">
-          <Button variant={"outline"} size={"icon"} onClick={saveHandler}>
-            <Save className="text-primary" />
-          </Button>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <div className="grid gap-4">
+              <ImgUpload ref={imgUploadRef} />
 
-          <Button variant={"outline"} size={"icon"} onClick={cancelEditing}>
-            <X />
-          </Button>
-        </div>
-      </TableCell>
-    </TableRow>
+              <FormField
+                control={form.control}
+                name="dish_name"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Dish name</FormLabel>
+                    <FormControl>
+                      <Input type="text" placeholder="Dish name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="dish_type"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Dish type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Dish Type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="MAIN">Main Dish</SelectItem>
+                        <SelectItem value="SIDE">Side Dish</SelectItem>
+                        <SelectItem value="EXTRA">Extra Order</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="supplier"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormLabel>Supplier</FormLabel>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Supplier" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {suppliers.map((s) => (
+                          <SelectItem key={s.id} value={s.id}>
+                            {s.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Price</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="Price" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="tags"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Tags</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="text"
+                        placeholder="Comma separated tags (ex. Spicy,Halal,Sea foods)"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant={"ghost"} disabled={isPending}>
+                    Cancel
+                  </Button>
+                </DialogClose>
+                <Button type="submit" loading={isPending}>
+                  Update
+                </Button>
+              </DialogFooter>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -294,8 +345,8 @@ function DeleteDishBtn({ dish }: { dish: DishWIthSupplier }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant={"outline"} size={"icon"}>
-          <Trash className="text-destructive" />
+        <Button variant={"ghost"} size={"icon"}>
+          <Trash2 className="text-primary" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
@@ -303,7 +354,7 @@ function DeleteDishBtn({ dish }: { dish: DishWIthSupplier }) {
           <DialogTitle>Are you sure want to delete {dish.name}?</DialogTitle>
           <DialogDescription>
             <span>
-              This dish and all of its menus will be deleted immediately. You can&apos;t undo this
+              This dish and its related menus and orders will be deleted. You can&apos;t undo this
               action.
             </span>
           </DialogDescription>

@@ -64,10 +64,10 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       const ws1DateHeaders = ws1.addRow([
         date,
         uniqUsers.length,
-        Math.max(...currentOrders.map((o) => o.dishPrice)),
+        Math.max(...currentOrders.map((o) => o.discount)),
         sumBy(currentOrders, (o) => o.discount),
       ]);
-      styleHeader(ws1DateHeaders, { fgColor: "F4F9EC", color: "000000" });
+      styleHeader(ws1DateHeaders, { fgColor: "F4F9EC", color: "000000", bold: false });
 
       // users
       for (let index = 0; index < uniqUsers.length; index++) {
@@ -113,7 +113,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       ws2.addRow([
         date,
         uniqueUsers,
-        Math.max(...currentOrders.map((o) => o.dishPrice)),
+        Math.max(...currentOrders.map((o) => o.discount)),
         totalAmount,
       ]);
     });
@@ -134,7 +134,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     ws3.addRow([
       grandTotalUsers,
       Math.max(
-        ...orders.filter((o) => ["MAIN", "SIDE"].includes(o.menu.dish.type)).map((o) => o.dishPrice)
+        ...orders.filter((o) => ["MAIN", "SIDE"].includes(o.menu.dish.type)).map((o) => o.discount)
       ),
       grandTotalAmount,
     ]);
