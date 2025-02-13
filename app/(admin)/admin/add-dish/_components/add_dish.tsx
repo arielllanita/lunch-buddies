@@ -209,7 +209,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
                             <FormControl>
                               <Input
                                 type="text"
-                                placeholder="Tags (comma separated ex. Spicy,Halal,Sea foods)"
+                                placeholder="Comma separated tags (ex. Spicy,Halal,Sea foods)"
                                 {...field}
                               />
                               {/* <TagsInput

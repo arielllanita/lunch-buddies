@@ -31,6 +31,12 @@ export async function dishImageUpload(img: File) {
   return `/dish-images/${documentHash}.${fileType}`;
 }
 
+export async function dishImageUpdate(oldImgPath: string, newImgFile: File) {
+  await dishImageRemove(oldImgPath);
+  const imgUrl = await dishImageUpload(newImgFile);
+  return imgUrl;
+}
+
 export async function dishImageRemove(imgPath: string) {
   const img = path.join(process.cwd(), "public", imgPath);
   const isImgExist = await isPathExist(img);
