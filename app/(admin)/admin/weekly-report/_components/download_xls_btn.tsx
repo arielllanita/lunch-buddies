@@ -41,16 +41,6 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       views: [{ state: "frozen", ySplit: 3 }],
     });
 
-    const ws1Info = ws1.addRow([`Supplier: ${orders[0].menu.dish.supplier.name}`]);
-    ws1.mergeCells("A1:D1");
-    styleHeader(ws1Info, { bold: false });
-
-    const ws1Period = ws1.addRow([
-      `Lunch Orders List. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
-    ]);
-    ws1.mergeCells("A2:D2");
-    styleHeader(ws1Period, { bold: false });
-
     const ws1Header = ws1.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
     styleHeader(ws1Header, { bold: false });
 
@@ -76,22 +66,21 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       }
     });
 
-    setColumnWidth(ws1, 0);
+    setColumnWidth(ws1);
+
+    const ws1Info = ws1.insertRow(1, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
+    ws1.mergeCells("A1:D1");
+    styleHeader(ws1Info, { bold: false });
+    const ws1Period = ws1.insertRow(2, [
+      `Lunch Orders List. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
+    ]);
+    ws1.mergeCells("A2:D2");
+    styleHeader(ws1Period, { bold: false });
 
     // --------- ACCOUNTING SHEET
     const ws2 = workbook.addWorksheet("Accounting Sheet", {
       views: [{ state: "frozen", ySplit: 3 }],
     });
-
-    const ws2Info = ws2.addRow([`Supplier: ${orders[0].menu.dish.supplier.name}`]);
-    ws2.mergeCells("A1:D1");
-    styleHeader(ws2Info, { bold: false });
-
-    const ws2Period = ws2.addRow([
-      `Lunch Orders Summary. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
-    ]);
-    ws2.mergeCells("A2:D2");
-    styleHeader(ws2Period, { bold: false });
 
     const ws2Header = ws2.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
     styleHeader(ws2Header, { bold: false });
@@ -119,9 +108,19 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     });
 
     const ws2LastRow = ws2.addRow(["Grand Total", grandTotalUsers, "", grandTotalAmount]);
-    styleHeader(ws2LastRow, { fgColor: "5E852B" });
+    styleHeader(ws2LastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
 
-    setColumnWidth(ws2, 0);
+    setColumnWidth(ws2);
+
+    const ws2Info = ws2.insertRow(1, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
+    ws2.mergeCells("A1:D1");
+    styleHeader(ws2Info, { bold: false });
+
+    const ws2Period = ws2.insertRow(2, [
+      `Lunch Orders Summary. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
+    ]);
+    ws2.mergeCells("A2:D2");
+    styleHeader(ws2Period, { bold: false });
 
     // --------- GRAND TOTAL
     const ws3 = workbook.addWorksheet("Grand Total", {
@@ -180,7 +179,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       "",
       sumBy(extraOrders, (o) => o.total),
     ]);
-    styleHeader(ws4LastRow, { fgColor: "5E852B" });
+    styleHeader(ws4LastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
 
     setColumnWidth(ws4);
 

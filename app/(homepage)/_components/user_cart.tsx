@@ -57,7 +57,10 @@ export default function UserCart() {
 
   return (
     <>
-      <Dialog>
+      <Dialog
+        open={state.dialogs.cart}
+        onOpenChange={(open) => dispatch({ type: "SET_OPEN_DIALOGS", payload: { cart: open } })}
+      >
         <DialogTrigger asChild>
           <div className="relative cursor-pointer" role="button" title="My Cart">
             {state.cart.length > 0 && (
@@ -71,7 +74,7 @@ export default function UserCart() {
 
         <DialogContent
           position={isMobile ? "default" : "tr"}
-          size={isMobile ? "fullscreen" : "default"}
+          size={isMobile ? "lg" : "default"}
           className="p-0"
         >
           <DialogHeader className="p-6 pb-0">
@@ -228,8 +231,10 @@ function OrderConfirmation({
 
         setTimeout(() => {
           setAlertState(false);
-          setIsOrderSubmitSuccess(false);
         }, 2000);
+        setTimeout(() => {
+          setIsOrderSubmitSuccess(false);
+        }, 2500);
       } else {
         setAlertState(false);
         toast.error(msg);
@@ -257,8 +262,8 @@ function OrderConfirmation({
               : "Do you wish to continue your orders?"}
           </AlertDialogTitle>
           {!isOrderSubmitSuccess && (
-            <AlertDialogDescription className="text-center italic">
-              No cancellation of orders once confirmed.
+            <AlertDialogDescription className="text-center text-destructive">
+              No cancellation of orders once confirmed!
             </AlertDialogDescription>
           )}
         </AlertDialogHeader>

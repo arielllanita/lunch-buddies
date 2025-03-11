@@ -12,15 +12,15 @@ export const auth_options: NextAuthOptions = {
       async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null;
 
-        const data = await loginUser(credentials.email, credentials.password);
+        const user = await loginUser(credentials.email, credentials.password);
 
-        if (!data) return null;
+        if (!user || !user.isActive) return null;
 
         const sessionUser = {
-          id: data.id,
-          first_name: data.firstName,
-          last_name: data.lastName,
-          role: data.role,
+          id: user.id,
+          first_name: user.firstName,
+          last_name: user.lastName,
+          role: user.role,
         };
 
         return sessionUser;
@@ -45,6 +45,6 @@ export const auth_options: NextAuthOptions = {
   pages: { signIn: "/" },
   session: {
     strategy: "jwt",
-    maxAge: 518400, // 6 days
+    maxAge: 43200,
   },
 };

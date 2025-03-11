@@ -2,13 +2,15 @@ import { getMenuToday } from "@/actions/menu.actions";
 import { getUserOrders } from "@/actions/order.actions";
 import { uniqBy } from "lodash";
 
-export type MenuToday = Awaited<ReturnType<typeof getMenuToday>>[0];
-
 type CartType = Pick<MenuToday, "dish" | "quantity" | "id"> & {
   note: string;
   orderQuantity: number;
   discount: number;
 };
+
+export type DialogNames = "cart";
+
+export type MenuToday = Awaited<ReturnType<typeof getMenuToday>>[0];
 
 export type UserOrderType = Awaited<ReturnType<typeof getUserOrders>>;
 
@@ -17,7 +19,8 @@ export type IHompageAction =
   | { type: "REMOVE_TO_CART"; payload: string }
   | { type: "CLEAR_CART" }
   | { type: "FETCH_MENU_TODAY"; payload: MenuToday[] }
-  | { type: "FETCH_USER_ORDER"; payload: UserOrderType };
+  | { type: "FETCH_USER_ORDER"; payload: UserOrderType }
+  | { type: "SET_OPEN_DIALOGS"; payload: Record<DialogNames, boolean> };
 
 export type IHomepageState = {
   cart: CartType[];
@@ -25,6 +28,7 @@ export type IHomepageState = {
   menu: Readonly<MenuToday>[];
   isFreeMainDishInCart: boolean;
   isFreeSideDishInCart: boolean;
+  dialogs: Record<DialogNames, boolean>;
 };
 
 export const initState: IHomepageState = {
@@ -33,6 +37,7 @@ export const initState: IHomepageState = {
   menu: [],
   isFreeMainDishInCart: false,
   isFreeSideDishInCart: false,
+  dialogs: { cart: false },
 };
 
 export function reducer(state: IHomepageState, action: IHompageAction): IHomepageState {
@@ -116,6 +121,9 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
     }
     case "FETCH_USER_ORDER": {
       return { ...state, orders: action.payload };
+    }
+    case "SET_OPEN_DIALOGS": {
+      return { ...state, dialogs: { ...state.dialogs, ...action.payload } };
     }
 
     default:

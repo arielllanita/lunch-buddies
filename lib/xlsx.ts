@@ -1,12 +1,12 @@
 import { Row, Worksheet } from "exceljs";
 
-export function styleHeader(row: Row, opts?: { color?: string; fgColor?: string, bold?: boolean }) {
+export function styleHeader(row: Row, opts?: { color?: string; fgColor?: string; bold?: boolean }) {
   row.eachCell((cell) => {
     cell.font = { bold: opts?.bold ?? true, color: { argb: opts?.color ?? "FFFFFF" } };
     cell.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: opts?.fgColor ?? "008000" },
+      fgColor: { argb: opts?.fgColor ?? "8CC640" },
     };
   });
 }

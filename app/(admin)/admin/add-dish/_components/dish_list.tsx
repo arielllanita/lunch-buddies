@@ -159,7 +159,7 @@ const formSchema = z.object({
     },
     z
       .number()
-      .positive("Price must be greater than 0")
+      .nonnegative("Price must be zero or greater")
       .refine((val) => /^\d+(\.\d{1,2})?$/.test(String(val)), {
         message: "Price must have at most two decimal places",
       })

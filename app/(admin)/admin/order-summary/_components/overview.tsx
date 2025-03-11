@@ -26,7 +26,7 @@ export default function Overview({ orders }: OverviewProps) {
   ): OverviewValue => {
     const filteredOrders = arr.filter(filterFn);
     return {
-      totalOrder: sumBy(filteredOrders, "quantity"),
+      totalOrder: sumBy(filteredOrders, o => o.quantity),
       totalAmount: sumBy(filteredOrders, (o) => o.total + o.discount),
     };
   };
@@ -77,7 +77,7 @@ function Analytics(props: {
       <div className="flex flex-col">
         <span className="text-primary">{props.label}</span>
         <span className="font-bold text-lg">{props.totalOrder}</span>
-        <span className="text-gray-400 text-sm">&#x20B1;{props.totalAmount.toFixed(2)}</span>
+        {/* <span className="text-gray-400 text-sm">&#x20B1;{props.totalAmount.toFixed(2)}</span> */}
       </div>
     </div>
   );

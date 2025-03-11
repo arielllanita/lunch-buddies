@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Table,
   TableBody,
@@ -8,20 +9,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Prisma } from "@prisma/client";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns/format";
-import { groupBy, sumBy, uniqBy } from "lodash";
+import { groupBy, uniqBy } from "lodash";
 
-export default function Reports({
-  orders,
-}: {
+type ReportsProps = {
   orders: Prisma.OrderGetPayload<{
     include: {
       user: { select: { firstName: true; lastName: true; email: true } };
       menu: { include: { dish: { include: { supplier: true } } } };
     };
   }>[];
-}) {
+};
+
+export default function Reports({ orders }: ReportsProps) {
   const nameList = orders.map((o) => ({
     id: o.id,
     date: format(o.createdAt, "yyyy-MM-dd"),
@@ -30,29 +30,35 @@ export default function Reports({
 
   let numOfEmployeesGrandTotal = 0;
   let extraOrderAmountGrandTotal = 0;
-  let grandTotalAmount = 0;
+  let companyOrderAmountGrandTotal = 0;
 
   const ordersByDateGroup = groupBy(orders, (o) => format(o.createdAt, "yyyy-MM-dd"));
 
   const summaryList = Object.keys(ordersByDateGroup).flatMap((key) => {
     const ordersByDate = ordersByDateGroup[key];
 
-    const numOfEmployees = uniqBy(ordersByDate, (o) => o.userId).length;
-    const extraOrderAmount = sumBy(
-      ordersByDate.filter((o) => o.menu.dish.type === "EXTRA"),
-      (o) => o.total + o.discount
+    const totals = ordersByDate.reduce(
+      (acc, order) => {
+        acc.extraOrders += order.total;
+        acc.companyOrders += order.discount;
+        return acc;
+      },
+      { extraOrders: 0, companyOrders: 0 }
     );
-    const totalAmount = sumBy(ordersByDate, (o) => o.total + o.discount);
+
+    const numOfEmployees = uniqBy(ordersByDate, (o) => o.userId).length;
+    const extraOrderAmount = totals.extraOrders;
+    const companyOrderAmount = totals.companyOrders;
 
     numOfEmployeesGrandTotal += numOfEmployees;
     extraOrderAmountGrandTotal += extraOrderAmount;
-    grandTotalAmount += totalAmount;
+    companyOrderAmountGrandTotal += companyOrderAmount;
 
     return {
       date: key,
       numOfEmployees,
       extraOrderAmount,
-      totalAmount,
+      companyOrderAmount,
     };
   });
 
@@ -89,9 +95,9 @@ export default function Reports({
                 <TableHeader>
                   <TableRow>
                     <TableHead>Date</TableHead>
-                    <TableHead># of Employees</TableHead>
+                    <TableHead>No. of Employees</TableHead>
+                    <TableHead>Company Order Amount</TableHead>
                     <TableHead>Extra Order Amount</TableHead>
-                    <TableHead>Total Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -99,12 +105,12 @@ export default function Reports({
                     <TableRow key={o.date}>
                       <TableCell>{o.date}</TableCell>
                       <TableCell>{o.numOfEmployees}</TableCell>
+                      <TableCell>&#x20B1;{o.companyOrderAmount.toFixed(2)}</TableCell>
                       <TableCell>&#x20B1;{o.extraOrderAmount.toFixed(2)}</TableCell>
-                      <TableCell>&#x20B1;{o.totalAmount.toFixed(2)}</TableCell>
                     </TableRow>
                   ))}
 
-                  {orders.length > 1 && (
+                  {summaryList.length > 1 && (
                     <TableRow className="bg-[color:#5E852B] hover:bg-[color:#5E852B]">
                       <TableCell>
                         <span className="font-bold text-white">GRAND TOTAL</span>
@@ -114,12 +120,12 @@ export default function Reports({
                       </TableCell>
                       <TableCell>
                         <span className="font-bold text-white">
-                          &#x20B1;{extraOrderAmountGrandTotal.toFixed(2)}
+                          &#x20B1;{companyOrderAmountGrandTotal.toFixed(2)}
                         </span>
                       </TableCell>
                       <TableCell>
                         <span className="font-bold text-white">
-                          &#x20B1;{grandTotalAmount.toFixed(2)}
+                          &#x20B1;{extraOrderAmountGrandTotal.toFixed(2)}
                         </span>
                       </TableCell>
                     </TableRow>

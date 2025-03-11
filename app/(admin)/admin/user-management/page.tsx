@@ -5,19 +5,19 @@ import prisma from "@/prisma/client";
 export default async function UserManagement({
   searchParams: { query },
 }: {
-  searchParams: Record<"page" | "query", string>;
+  searchParams: Record<"page" | "query", string | undefined>;
 }) {
   const users = await prisma.user.findMany({
-    where:
-      typeof query !== "undefined"
-        ? {
-            OR: [
-              { firstName: { contains: query, mode: "insensitive" } },
-              { lastName: { contains: query, mode: "insensitive" } },
-              { email: { contains: query, mode: "insensitive" } },
-            ],
-          }
-        : {},
+    where: {
+      isActive: true,
+      ...(query && {
+        OR: [
+          { firstName: { contains: query, mode: "insensitive" } },
+          { lastName: { contains: query, mode: "insensitive" } },
+          { email: { contains: query, mode: "insensitive" } },
+        ],
+      }),
+    },
     orderBy: { lastName: "asc" },
   });
 

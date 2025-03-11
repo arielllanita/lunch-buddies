@@ -1,7 +1,7 @@
 "use client";
 
-import { removeUser, updatePasswordById } from "@/actions/user.action";
-import ClientPagination from "@/components/client_pagination";
+import { deactivateUser, updatePwAndRole } from "@/actions/user.action";
+import { ClientDataTable } from "@/components/client-data-table";
 import { PasswordInput } from "@/components/input_password";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,25 +16,85 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { usePaginator } from "@/hooks/use-paginator";
-import { User } from "@prisma/client";
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { $Enums, User } from "@prisma/client";
+import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
-import { Save, SquarePen, Trash, X } from "lucide-react";
+import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import z from "zod";
 import InputSearch from "./input_search";
 
 export default function UserList({ users }: { users: User[] }) {
-  const itemsPerPage = 10;
-  const paginator = usePaginator(users, itemsPerPage);
+  const columns: ColumnDef<(typeof users)[number]>[] = [
+    {
+      accessorKey: "firstName",
+      header: "First Name",
+    },
+    {
+      accessorKey: "lastName",
+      header: "Last Name",
+    },
+    {
+      accessorKey: "email",
+      header: "Email",
+    },
+    {
+      accessorKey: "role",
+      header: ({ column }) => {
+        return (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              const direction = column.getIsSorted();
+
+              if (direction === "desc") {
+                column.clearSorting();
+              } else {
+                column.toggleSorting(direction === "asc");
+              }
+            }}
+            className="hover:bg-inherit hover:text-inherit"
+          >
+            User Type
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        );
+      },
+      cell: ({ row }) => `${capitalCase(row.getValue("role"))}`,
+    },
+    {
+      id: "actions",
+      enableHiding: false,
+      cell: ({ row }) => {
+        const user = row.original;
+        return (
+          <div className="flex justify-end">
+            <UpdateDialog user={user} />
+            <DeleteDialog user={user} />
+          </div>
+        );
+      },
+    },
+  ];
 
   return (
     <Card>
@@ -44,120 +104,29 @@ export default function UserList({ users }: { users: User[] }) {
           <InputSearch />
         </div>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>First Name</TableHead>
-              <TableHead>Last Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>User Type</TableHead>
-              <TableHead></TableHead>
-              <TableHead></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {paginator.itemsOnPage.map((user) => (
-              <Row key={user.id} user={user} />
-            ))}
-          </TableBody>
-        </Table>
-
-        <ClientPagination {...paginator} arrayLength={users.length} itemsPerPage={itemsPerPage} />
+        <ClientDataTable columns={columns} data={users} />
       </CardContent>
     </Card>
   );
 }
 
-function Row({ user }: { user: User }) {
-  const [isEditMode, setIsEditMode] = useState(false);
+function DeleteDialog(props: { user: User }) {
+  const { refresh } = useRouter();
+  const [confirmationEmail, setConfirmationEmail] = useState("");
 
-  if (isEditMode) {
-    return <EditingRow user={user} cancelEditing={() => setIsEditMode(false)} />;
-  }
-
-  return (
-    <TableRow>
-      <TableCell>{user.firstName}</TableCell>
-      <TableCell>{user.lastName}</TableCell>
-      <TableCell>{user.email}</TableCell>
-      <TableCell>{capitalCase(user.role)}</TableCell>
-      <TableCell></TableCell>
-      <TableCell>
-        <div className="flex justify-end gap-3">
-          <Button variant={"outline"} size={"icon"} onClick={() => setIsEditMode(true)}>
-            <SquarePen />
-          </Button>
-
-          <DeleteBtn user={user} />
-        </div>
-      </TableCell>
-    </TableRow>
-  );
-}
-
-function EditingRow({ user, cancelEditing }: { user: User; cancelEditing: () => void }) {
-  const router = useRouter();
-
-  const [dataUpdate, setDataUpdate] = useState({ password: "" });
-
-  async function saveHandle() {
-    const { password } = dataUpdate;
-
-    if (password.trim() === "") return;
-
-    const { success } = await updatePasswordById(password, user.id);
-    if (!success) {
-      toast.error(`Failed to update password`);
-    } else {
-      toast.success("Password updated successfully");
-    }
-    cancelEditing();
-    router.refresh();
-  }
-
-  return (
-    <TableRow>
-      <TableCell>{user.firstName}</TableCell>
-      <TableCell>{user.lastName}</TableCell>
-      <TableCell>{user.email}</TableCell>
-      <TableCell>{capitalCase(user.role)}</TableCell>
-      <TableCell>
-        <PasswordInput
-          value={dataUpdate.password}
-          onChange={(e) => setDataUpdate((x) => ({ ...x, password: e.target.value }))}
-          required
-        />
-      </TableCell>
-      <TableCell>
-        <div className="flex justify-end gap-3">
-          <Button variant={"outline"} size={"icon"} onClick={saveHandle}>
-            <Save />
-          </Button>
-
-          <Button variant={"outline"} size={"icon"} onClick={cancelEditing}>
-            <X />
-          </Button>
-        </div>
-      </TableCell>
-    </TableRow>
-  );
-}
-
-function DeleteBtn({ user }: { user: User }) {
-  const router = useRouter();
+  const { user } = props;
 
   const removeHandler = async () => {
-    await removeUser(user.id);
-
-    toast.success(`${user.firstName} ${user.lastName} has been deleted`);
-    router.refresh();
+    if (confirmationEmail !== user.email) return;
+    await deactivateUser(user.id);
+    refresh();
   };
 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant={"outline"} size={"icon"}>
-          <Trash className="text-destructive" />
+        <Button variant={"ghost"} size={"icon"}>
+          <Trash2 className="text-primary" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
@@ -165,22 +134,148 @@ function DeleteBtn({ user }: { user: User }) {
           <DialogTitle>
             Are you sure want to delete {user.firstName} {user.lastName}?
           </DialogTitle>
-          <DialogDescription>
-            <span>
-              All orders made by this user will be deleted immediately. You can&apos;t undo this
-              action.
-            </span>
+          <DialogDescription className="text-destructive">
+            This user will be deleted immediately. You can&apos;t undo this action.
           </DialogDescription>
         </DialogHeader>
+
+        <div className="grid gap-3">
+          <p className="text-sm select-none">
+            To confirm, type &quot;{user.email}&quot; in the box below
+          </p>
+          <Input autoFocus onChange={(e) => setConfirmationEmail(e.target.value)} />
+        </div>
 
         <DialogFooter>
           <DialogClose asChild>
             <Button variant={"ghost"}>Cancel</Button>
           </DialogClose>
-          <Button variant={"destructive"} onClick={removeHandler}>
-            Yes, Delete
+          <Button type="submit" variant={"destructive"} onClick={removeHandler}>
+            Yes, Proceed
           </Button>
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const formSchema = z
+  .object({
+    password: z
+      .string()
+      .optional()
+      .refine((val) => !val || /[a-zA-Z0-9!@#^&*]+/.test(val), {
+        message: "Password must contain alphanumeric characters or symbols",
+      })
+      .refine((val) => !val || val.length >= 6, {
+        message: "Password must be at least 6 characters long",
+      }), // a-z A-Z 0-9 !@#^&*
+    confirmPassword: z.string().optional(),
+    role: z.nativeEnum($Enums.Role),
+  })
+  .refine((data) => !data.password || data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
+function UpdateDialog(props: { user: User }) {
+  const { refresh } = useRouter();
+  const { user } = props;
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { role: user.role, password: "", confirmPassword: "" },
+  });
+
+  const onUpdate = async (values: z.infer<typeof formSchema>) => {
+    await updatePwAndRole(user.id, { password: values.password, role: values.role });
+    refresh();
+  };
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <div className="flex justify-end">
+          <Button variant={"ghost"} size={"icon"}>
+            <Pencil className="text-primary" />
+          </Button>
+        </div>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>
+            Update {user.firstName} {user.lastName}
+          </DialogTitle>
+          <DialogDescription>
+            Make changes here. Click update when you&apos;re done.
+          </DialogDescription>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onUpdate)}>
+            <div className="grid gap-3">
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>New Password</FormLabel>
+                    <FormControl>
+                      <PasswordInput id="password" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Use only letters (a-z, A-Z), numbers (0-9), and !@#^&*
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirm New Password</FormLabel>
+                    <FormControl>
+                      <PasswordInput id="confirmPassword" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Role</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Role" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="USER">USER</SelectItem>
+                        <SelectItem value="ADMIN">ADMIN</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant={"ghost"}>Cancel</Button>
+                </DialogClose>
+                <Button type="submit">Update</Button>
+              </DialogFooter>
+            </div>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

@@ -4,7 +4,7 @@
 
 import { auth_options } from "@/lib/auth_options";
 import prisma from "@/prisma/client";
-import { Prisma, type User } from "@prisma/client";
+import { $Enums, Prisma, type User } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { getServerSession } from "next-auth";
 
@@ -68,4 +68,18 @@ export async function updatePasswordById(pw: string, userId: string) {
   });
 
   return { success: true };
+}
+
+export async function updatePwAndRole(id: string, data: { password?: string; role: $Enums.Role }) {
+  // TODO: Update session user if they update their own data
+
+  const hashedPw = data.password ? await bcrypt.hash(data.password, 10) : "";
+  const obj: typeof data = { password: hashedPw, role: data.role };
+
+  if (!data.password) delete obj.password;
+  await prisma.user.update({ where: { id }, data: obj });
+}
+
+export async function deactivateUser(id: string) {
+  await prisma.user.update({ where: { id }, data: { isActive: false } });
 }

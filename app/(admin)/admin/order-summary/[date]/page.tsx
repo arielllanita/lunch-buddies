@@ -26,12 +26,14 @@ export default async function Page({
   const orders = await prisma.order.findMany({
     where: {
       createdAt: { gte: startOfDay(dateFilter), lte: endOfDay(dateFilter) },
-      OR: [
-        { menu: { dish: { name: { contains: query, mode: "insensitive" } } } },
-        { menu: { dish: { supplier: { name: { contains: query, mode: "insensitive" } } } } },
-        { user: { lastName: { contains: query, mode: "insensitive" } } },
-        { user: { firstName: { contains: query, mode: "insensitive" } } },
-      ],
+      ...(query && {
+        OR: [
+          { menu: { dish: { name: { contains: query, mode: "insensitive" } } } },
+          { menu: { dish: { supplier: { name: { contains: query, mode: "insensitive" } } } } },
+          { user: { lastName: { contains: query, mode: "insensitive" } } },
+          { user: { firstName: { contains: query, mode: "insensitive" } } },
+        ],
+      }),
     },
     orderBy: { createdAt: "desc" },
     include: {

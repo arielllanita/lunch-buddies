@@ -42,3 +42,7 @@ public/dish-images/*
 
 # app config file
 config.txt
+
+# editor
+.idea/
+.vscode/

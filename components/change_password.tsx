@@ -22,20 +22,20 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { useTransition } from "react";
 import { signOut } from "next-auth/react";
 
-// accepted password symbols ! @ # $ % ^ & * ( ) _ + - = [ ] { } ; : ' " \ | , . < > / ?
 const formSchema = z
   .object({
     oldPassword: z.string(),
     password: z
       .string()
       .min(6, { message: "Password must be at least 6 characters long" })
-      .regex(/[a-zA-Z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/, {
+      .regex(/[a-zA-Z0-9!@#^&*]+/, {
         message: "Password must contain alphanumeric characters or symbols",
-      }),
+      }), // a-z A-Z 0-9 !@#^&*
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -120,6 +120,9 @@ export default function ChangePassword({
                     <FormControl>
                       <PasswordInput id="password" {...field} />
                     </FormControl>
+                    <FormDescription>
+                      Use only letters (a-z, A-Z), numbers (0-9), and !@#^&*
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
