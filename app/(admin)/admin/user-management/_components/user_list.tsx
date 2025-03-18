@@ -42,6 +42,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
 import InputSearch from "./input_search";
+import Image from "next/image";
+import { toast } from "sonner";
 
 export default function UserList({ users }: { users: User[] }) {
   const columns: ColumnDef<(typeof users)[number]>[] = [
@@ -119,6 +121,7 @@ function DeleteDialog(props: { user: User }) {
   const removeHandler = async () => {
     if (confirmationEmail !== user.email) return;
     await deactivateUser(user.id);
+    toast.success("User has been deleted");
     refresh();
   };
 
@@ -130,11 +133,21 @@ function DeleteDialog(props: { user: User }) {
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
+        <div className="flex justify-center">
+          <Image
+            src={"/svg/question-help-danger.svg"}
+            width={50}
+            height={50}
+            alt="Question"
+            className="w-auto h-auto"
+          />
+        </div>
+
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="text-center">
             Are you sure want to delete {user.firstName} {user.lastName}?
           </DialogTitle>
-          <DialogDescription className="text-destructive">
+          <DialogDescription className="text-destructive text-center">
             This user will be deleted immediately. You can&apos;t undo this action.
           </DialogDescription>
         </DialogHeader>

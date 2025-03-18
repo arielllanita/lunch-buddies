@@ -1,6 +1,6 @@
 "use client";
 
-import { updateSupplier, removeSupplier } from "@/actions/supplier.action";
+import { removeSupplier, updateSupplier } from "@/actions/supplier.action";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -25,7 +25,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Supplier } from "@prisma/client";
-import { Check, Save, SquarePen, Trash, X } from "lucide-react";
+import { Check, Pencil, Save, Trash2, X } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -69,9 +70,9 @@ function Row({ supplier }: { supplier: Supplier }) {
       <TableCell>{supplier.isFreeMainDish ? <Check /> : <X />}</TableCell>
       <TableCell>{supplier.isFreeSideDish ? <Check /> : <X />}</TableCell>
       <TableCell>
-        <div className="flex justify-end gap-4">
-          <Button variant={"outline"} size={"icon"} onClick={() => setIsEditMode(true)}>
-            <SquarePen />
+        <div className="flex justify-end">
+          <Button variant={"ghost"} size={"icon"} onClick={() => setIsEditMode(true)}>
+            <Pencil className="text-primary" />
           </Button>
 
           <DeleteSupplierBtn supplier={supplier} />
@@ -125,12 +126,12 @@ function EditRow({ supplier, cancelEdit }: { supplier: Supplier; cancelEdit: () 
         />
       </TableCell>
       <TableCell>
-        <div className="flex justify-end gap-4">
-          <Button variant={"outline"} size={"icon"} onClick={saveUpdate}>
+        <div className="flex justify-end">
+          <Button variant={"ghost"} size={"icon"} onClick={saveUpdate}>
             <Save className="text-primary" />
           </Button>
 
-          <Button variant={"outline"} size={"icon"} onClick={cancelEdit}>
+          <Button variant={"ghost"} size={"icon"} onClick={cancelEdit}>
             <X />
           </Button>
         </div>
@@ -152,18 +153,28 @@ function DeleteSupplierBtn({ supplier }: { supplier: Supplier }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size={"icon"}>
-          <Trash className="text-red-500" />
+        <Button variant={"ghost"} size={"icon"}>
+          <Trash2 className="text-primary" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
+        <div className="flex justify-center">
+          <Image
+            src={"/svg/question-help-danger.svg"}
+            width={50}
+            height={50}
+            alt="Question"
+            className="w-auto h-auto"
+          />
+        </div>
+
         <DialogHeader>
-          <DialogTitle>Are you sure want to delete {supplier.name}?</DialogTitle>
-          <DialogDescription>
-            <span>
-              This supplier and all of its dishes will be deleted immediately. You can&apos;t undo
-              this action.
-            </span>
+          <DialogTitle className="text-center">
+            Are you sure want to delete {supplier.name}?
+          </DialogTitle>
+          <DialogDescription className="text-destructive text-center">
+            This supplier and all of its dishes will be deleted immediately. You can&apos;t undo
+            this action.
           </DialogDescription>
         </DialogHeader>
 

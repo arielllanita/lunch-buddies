@@ -23,14 +23,15 @@ export default async function Home() {
         alt="Background"
       />
       <div className="relative h-full flex flex-col justify-center items-center gap-2">
-        <Image
-          src="/images/logo-lunch-buddies.png"
-          width={440}
-          height={82}
-          className="w-auto h-auto"
-          priority
-          alt="Logo"
-        />
+        <div className="relative h-[82px] w-full sm:w-[440px]">
+          <Image
+            src="/images/logo-lunch-buddies.png"
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-contain"
+            alt="Logo"
+          />
+        </div>
         <LoginForm />
       </div>
       <Footer className="fixed bottom-0 w-full" />

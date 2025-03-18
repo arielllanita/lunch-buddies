@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
-  const id = params.id;
+  const { id } = params;
   const imageFile = await dishImageGet(id);
 
   if (!imageFile) return notFound();

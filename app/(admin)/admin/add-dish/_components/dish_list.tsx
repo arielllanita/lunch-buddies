@@ -43,6 +43,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import ImgUpload, { ImgUploadRef } from "./img_upload";
+import Image from "next/image";
 
 export default function DishList({
   dishes,
@@ -350,13 +351,23 @@ function DeleteDishBtn({ dish }: { dish: DishWIthSupplier }) {
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
+        <div className="flex justify-center">
+          <Image
+            src={"/svg/question-help-danger.svg"}
+            width={50}
+            height={50}
+            alt="Question"
+            className="w-auto h-auto"
+          />
+        </div>
+
         <DialogHeader>
-          <DialogTitle>Are you sure want to delete {dish.name}?</DialogTitle>
-          <DialogDescription>
-            <span>
-              This dish and its related menus and orders will be deleted. You can&apos;t undo this
-              action.
-            </span>
+          <DialogTitle className="text-center">
+            Are you sure want to delete {dish.name}?
+          </DialogTitle>
+          <DialogDescription className="text-destructive text-center">
+            This dish and its related menus and orders will be deleted. You can&apos;t undo this
+            action.
           </DialogDescription>
         </DialogHeader>
 

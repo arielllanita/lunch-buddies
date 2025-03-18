@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import z from "zod";
 import ImgUpload, { ImgUploadRef } from "./img_upload";
 import { TagsInput } from "@/components/input_tags";
+import InputSearch from "./input_search";
 
 const formSchema = z.object({
   dish_name: z.string().min(1, { message: "Required" }),
@@ -101,11 +102,15 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <h1 className="text-4xl">Add Dish</h1>
-        <Button className="rounded-full p-0" size={"icon"} onClick={() => setshowForm(true)}>
-          <Plus className="text-white" />
-        </Button>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <h1 className="text-4xl">Add Dish</h1>
+          <Button className="rounded-full p-0" size={"icon"} onClick={() => setshowForm(true)}>
+            <Plus className="text-white" />
+          </Button>
+        </div>
+
+        <InputSearch />
       </div>
 
       {showForm && (

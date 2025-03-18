@@ -72,11 +72,7 @@ export default function UserCart() {
           </div>
         </DialogTrigger>
 
-        <DialogContent
-          position={isMobile ? "default" : "tr"}
-          size={isMobile ? "lg" : "default"}
-          className="p-0"
-        >
+        <DialogContent position={isMobile ? "default" : "tr"} className="p-0">
           <DialogHeader className="p-6 pb-0">
             <DialogTitle>
               <div className="flex items-center gap-2">

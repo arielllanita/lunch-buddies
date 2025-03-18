@@ -4,17 +4,27 @@ import AddDish from "./_components/add_dish";
 import prisma from "@/prisma/client";
 import { $Enums } from "@prisma/client";
 
-export default async function Page({
-  searchParams: { page, page_size, dishType },
-}: {
-  searchParams: Record<"page" | "page_size" | "dishType", string | undefined>;
-}) {
+type PageProps = {
+  searchParams: Record<"page" | "page_size" | "dishType" | "query", string | undefined>;
+};
+
+export default async function Page({ searchParams }: PageProps) {
+  const { page = 0, page_size = 10, query } = searchParams;
+  const dishType = searchParams.dishType as $Enums.DishType;
+
   const suppliers = await getSuppliers();
 
-  // TODO: CONTINUE WITH skip and take
   const dishes = await prisma.dish.findMany({
-    // skip:  page * page_size,
-    where: { type: dishType as $Enums.DishType | undefined },
+    // skip: (Number(page) + 1) * Number(page_size),
+    // take: Number(page_size),
+    where: {
+      type: dishType,
+      OR: [
+        { name: { contains: query, mode: "insensitive" } },
+        { tags: { contains: query, mode: "insensitive" } },
+        { supplier: { name: { contains: query, mode: "insensitive" } } },
+      ],
+    },
     include: { supplier: true },
     orderBy: { createdAt: "desc" },
   });
