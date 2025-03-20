@@ -1,24 +1,26 @@
-# Innovuze Lunch Order Management System
+## Lunch Buddies App
 
-REST API for management of the Lunch ordering system at ISI. This is for Innovuze Inc. OJT program March 2022.
+### Commands:
 
-## Getting Started
+```bash
+# install dependencies
+npm install
+# run the server
+npm run dev
+# generate prisma client
+npx prisma generate
+# seed the database
+npx prisma db seed
+# push schema updates to database
+npx prisma db push
+# view database locally or use gui like mongodb compass
+npx prisma studio
+```
 
-- Python 3.10 or higher
-- pipenv Python dependency installed
-- `pipenv install`
-- `pipenv shell`
-- Configure your app environment settings by creating a copy of `.env.example` and name it `.env`
-- Create a copy of `base/config.example.py` and name it `base/config.py`
+### Tech Stack
 
-## Running the app
-
-Run the app with `uvicorn run:api --reload`
-
-Confirm all is working by accessing the API docs: [http://localhost:8000/docs](http://loclahost:8000/docs)
-
-## Tech Stack
-
-- FastAPI
-- PonyORM
-- Uvicorn
+- [NextJS 14](https://nextjs.org/)
+- [Prisma ORM](https://www.prisma.io/)
+- [NextAuth](https://next-auth.js.org/)
+- [Shadcn/ui](https://ui.shadcn.com/)
+- [Tailwindcss](https://tailwindcss.com/)

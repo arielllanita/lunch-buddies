@@ -1,0 +1,97 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum DishType {
+  MAIN
+  SIDE
+  EXTRA
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  firstName String
+  lastName  String
+  password  String
+  role      Role     @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  order     Order[]
+
+  @@map("users")
+}
+
+model Supplier {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  name           String   @unique
+  isFreeMainDish Boolean
+  isFreeSideDish Boolean
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  dish           Dish[]
+
+  @@map("suppliers")
+}
+
+model Dish {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  type       DishType
+  price      Float
+  tags       String
+  imgUrl     String   @default("/images/default-dish-img.jpg")
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  supplierId String   @db.ObjectId
+  menu       Menu[]
+
+  @@map("dishes")
+}
+
+model Menu {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  date      DateTime
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  dish      Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  dishId    String   @db.ObjectId
+  order     Order[]
+
+  @@index([date])
+  @@map("menus")
+}
+
+model Order {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  dishPrice Float
+  quantity  Int
+  total     Float
+  discount  Float
+  note      String   @default("")
+  createdAt DateTime @default(now())
+  menu      Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  menuId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String   @db.ObjectId
+
+  @@index([createdAt, userId])
+  @@map("orders")
+}

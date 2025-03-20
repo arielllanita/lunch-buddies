@@ -1,0 +1,85 @@
+// See prisma generated types https://www.prisma.io/docs/orm/prisma-client/type-safety
+
+"use server";
+
+import { auth_options } from "@/lib/auth_options";
+import prisma from "@/prisma/client";
+import { $Enums, Prisma, type User } from "@prisma/client";
+import bcrypt from "bcrypt";
+import { getServerSession } from "next-auth";
+
+type UserCreate = Prisma.Args<typeof prisma.user, "create">["data"];
+
+export async function createUser(payload: UserCreate): Promise<User> {
+  const hashedPw = await bcrypt.hash(payload.password, 10);
+  const data = { ...payload, password: hashedPw };
+
+  const user = await prisma.user.create({ data });
+
+  return user;
+}
+
+export async function loginUser(email: string, password: string): Promise<User | null> {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) return null;
+
+  const isCorrectPassword = await bcrypt.compare(password, user.password);
+
+  return isCorrectPassword ? user : null;
+}
+
+export async function removeUser(id: string) {
+  const user = await prisma.user.delete({ where: { id } });
+  return user;
+}
+
+export async function getUsers() {
+  const users = await prisma.user.findMany({ orderBy: { lastName: "asc" } });
+  return users;
+}
+
+export async function updatePasswordWithOld(oldPw: string, newPw: string) {
+  const session = await getServerSession(auth_options);
+  const userId = session!.user.id as string;
+
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { password: true } });
+  if (!user) return { success: false };
+
+  const isCorrectPassword = await bcrypt.compare(oldPw, user.password);
+  if (!isCorrectPassword) return { success: false };
+
+  const hashedPw = await bcrypt.hash(newPw, 10);
+  await prisma.user.update({
+    where: { id: userId },
+    data: { password: hashedPw },
+  });
+
+  return { success: true };
+}
+
+export async function updatePasswordById(pw: string, userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { password: true } });
+  if (!user) return { success: false };
+
+  const hashedPw = await bcrypt.hash(pw, 10);
+  await prisma.user.update({
+    where: { id: userId },
+    data: { password: hashedPw },
+  });
+
+  return { success: true };
+}
+
+export async function updatePwAndRole(id: string, data: { password?: string; role: $Enums.Role }) {
+  // TODO: Update session user if they update their own data
+
+  const hashedPw = data.password ? await bcrypt.hash(data.password, 10) : "";
+  const obj: typeof data = { password: hashedPw, role: data.role };
+
+  if (!data.password) delete obj.password;
+  await prisma.user.update({ where: { id }, data: obj });
+}
+
+export async function deactivateUser(id: string) {
+  await prisma.user.update({ where: { id }, data: { isActive: false } });
+}
