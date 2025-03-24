@@ -11,7 +11,9 @@ export default function RootLayout({
   return (
     <HomepageProvider>
       <TopNav />
-      <ScrollArea className="h-[calc(100vh-4rem)]">{children}</ScrollArea>
+      <ScrollArea className="h-[calc(100vh-4rem)]" type="hover">
+        {children}
+      </ScrollArea>
       <Footer className="fixed bottom-0 w-full" />
     </HomepageProvider>
   );

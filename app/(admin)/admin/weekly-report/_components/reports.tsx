@@ -68,7 +68,7 @@ export default function Reports({ orders }: ReportsProps) {
         <div className="grid grid-cols-3 gap-4">
           <div>
             <h1 className="text-3xl mb-4">Orders List</h1>
-            <ScrollArea className="h-[420px]">
+            <ScrollArea className="max-h-[580px] overflow-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -90,7 +90,7 @@ export default function Reports({ orders }: ReportsProps) {
 
           <div className="col-span-2">
             <h1 className="text-3xl mb-4">Summary</h1>
-            <ScrollArea className="h-[420px]">
+            <ScrollArea className="max-h-[580px] overflow-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -110,7 +110,7 @@ export default function Reports({ orders }: ReportsProps) {
                     </TableRow>
                   ))}
 
-                  {summaryList.length > 1 && (
+                  {summaryList.length > 0 && (
                     <TableRow className="bg-[color:#5E852B] hover:bg-[color:#5E852B]">
                       <TableCell>
                         <span className="font-bold text-white">GRAND TOTAL</span>
