@@ -21,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
+import { cn, priceFormat } from "@/lib/utils";
 import { capitalCase } from "change-case";
 import { sumBy } from "lodash";
 import { Check, Frown, ShoppingCart, Trash2 } from "lucide-react";
@@ -79,10 +79,10 @@ export default function MyOrders({
                       </div>
                     </TableCell>
                     <TableCell>{order.quantity}</TableCell>
-                    <TableCell>&#x20B1;{order.dishPrice.toFixed(2)}</TableCell>
+                    <TableCell>{priceFormat(order.dishPrice)}</TableCell>
                     <TableCell>
                       <span className={cn(order.discount > 0 && "text-primary")}>
-                        &#x20B1;{order.discount.toFixed(2)} {order.discount > 0 && "(Free)"}
+                        {priceFormat(order.discount)} {order.discount > 0 && "(Free)"}
                       </span>
                     </TableCell>
                     <TableCell className="px-0 text-center">
@@ -101,15 +101,13 @@ export default function MyOrders({
                 <p className="text-right">Total cost:</p>
               </div>
               <div className="col-start-4">
-                <p className="font-bold text-right">&#x20B1;{totalCost.toFixed(2)}</p>
+                <p className="font-bold text-right">{priceFormat(totalCost)}</p>
               </div>
               <div className="col-start-3">
                 <p className="text-right">Discount:</p>
               </div>
               <div className="col-start-4">
-                <p className="font-bold text-right text-primary">
-                  &#x20B1;{totalDiscount.toFixed(2)}
-                </p>
+                <p className="font-bold text-right text-primary">{priceFormat(totalDiscount)}</p>
               </div>
               <div className="col-start-1 col-end-5 mt-3">
                 <Separator />
@@ -118,7 +116,7 @@ export default function MyOrders({
 
             <div className="flex items-center justify-between px-3">
               <p>Total Amount Due</p>
-              <p className="font-bold text-3xl">&#x20B1;{totalAmountDue.toFixed(2)}</p>
+              <p className="font-bold text-3xl">{priceFormat(totalAmountDue)}</p>
             </div>
           </div>
         ) : (

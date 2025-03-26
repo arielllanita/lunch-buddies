@@ -35,7 +35,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
+import { cn, priceFormat } from "@/lib/utils";
 import { capitalCase } from "change-case";
 import { sumBy } from "lodash";
 import { ChevronRight, ShoppingCart, Trash2 } from "lucide-react";
@@ -123,10 +123,14 @@ export default function UserCart() {
                           min={1}
                         />
                       </TableCell>
-                      <TableCell>&#x20B1;{menu.dish.price.toFixed(2)}</TableCell>
+                      <TableCell>{priceFormat(menu.dish.price)}</TableCell>
                       <TableCell>
-                        <span className={cn(menu.discount === menu.dish.price && "text-primary")}>
-                          &#x20B1;{menu.discount.toFixed(2)}{" "}
+                        <span
+                          className={cn(
+                            menu.discount === menu.dish.price && "text-primary font-bold"
+                          )}
+                        >
+                          {priceFormat(menu.discount)}{" "}
                           {menu.discount === menu.dish.price && "(Free)"}
                         </span>
                       </TableCell>
@@ -149,15 +153,13 @@ export default function UserCart() {
                   <p className="text-right">Total cost:</p>
                 </div>
                 <div className="col-start-4">
-                  <p className="font-bold text-right">&#x20B1;{totalCost.toFixed(2)}</p>
+                  <p className="font-bold text-right">{priceFormat(totalCost)}</p>
                 </div>
                 <div className="col-start-3">
                   <p className="text-right">Discount:</p>
                 </div>
                 <div className="col-start-4">
-                  <p className="font-bold text-right text-primary">
-                    &#x20B1;{totalDiscount.toFixed(2)}
-                  </p>
+                  <p className="font-bold text-right text-primary">{priceFormat(totalDiscount)}</p>
                 </div>
                 <div className="col-start-1 col-end-5 mt-3">
                   <Separator />
@@ -166,10 +168,18 @@ export default function UserCart() {
 
               <div className="flex items-center justify-between px-3">
                 <p>Total Amount Due</p>
-                <p className="font-bold text-2xl">&#x20B1;{totalAmountDue.toFixed(2)}</p>
+                <p className="font-bold text-2xl">{priceFormat(totalAmountDue)}</p>
               </div>
 
-              <DialogFooter className="px-6 pb-6 pt-0">
+              <DialogFooter className="px-3 pb-6 pt-0">
+                <DialogClose asChild>
+                  <Button
+                    variant={"outline"}
+                    className="w-full sm:w-2/5 border-primary text-primary hover:text-primary hover:bg-secondary/10"
+                  >
+                    Continue Order
+                  </Button>
+                </DialogClose>
                 <DialogClose asChild>
                   <Button
                     className="w-full"

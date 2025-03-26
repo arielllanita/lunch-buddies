@@ -16,3 +16,8 @@ export function isValidDateFormat(dateString: string) {
 
   return isValid(parsedDate) && dateString === format(parsedDate, "yyyy-MM-dd");
 }
+
+export function priceFormat(price: number) {
+  const intl = new Intl.NumberFormat("en", { style: "currency", currency: "PHP" });
+  return intl.format(price);
+}
