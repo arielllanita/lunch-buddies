@@ -37,13 +37,15 @@ import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
 import { format } from "date-fns/format";
 import { Pencil, Trash2 } from "lucide-react";
+import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { formSchema } from "../_utils/formSchema";
 import ImgUpload, { ImgUploadRef } from "./img_upload";
-import Image from "next/image";
+import { priceFormat } from "@/lib/utils";
 
 export default function DishList({
   dishes,
@@ -87,10 +89,7 @@ export default function DishList({
     {
       accessorKey: "price",
       header: "Price",
-      cell: ({ row }) => {
-        const amount = row.original.price;
-        return <span>&#x20B1;{amount.toFixed(2)}</span>;
-      },
+      cell: ({ row }) => priceFormat(row.original.price),
     },
     {
       accessorKey: "createdAt",
@@ -145,28 +144,6 @@ export default function DishList({
     </Card>
   );
 }
-
-const formSchema = z.object({
-  dish_name: z.string().min(1, { message: "Required" }),
-  dish_type: z.string({ required_error: "Please select dish type" }),
-  supplier: z.string({ required_error: "Please select a supplier" }),
-  price: z.preprocess(
-    (val) => {
-      return typeof val === "string" && val
-        ? parseFloat(val)
-        : typeof val === "number"
-        ? val
-        : undefined;
-    },
-    z
-      .number()
-      .nonnegative("Price must be zero or greater")
-      .refine((val) => /^\d+(\.\d{1,2})?$/.test(String(val)), {
-        message: "Price must have at most two decimal places",
-      })
-  ),
-  tags: z.string(),
-});
 
 function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: Supplier[] }) {
   const router = useRouter();

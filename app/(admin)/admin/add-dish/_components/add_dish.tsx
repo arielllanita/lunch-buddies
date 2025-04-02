@@ -27,31 +27,9 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import { formSchema } from "../_utils/formSchema";
 import ImgUpload, { ImgUploadRef } from "./img_upload";
-import { TagsInput } from "@/components/input_tags";
 import InputSearch from "./input_search";
-
-const formSchema = z.object({
-  dish_name: z.string().min(1, { message: "Required" }),
-  dish_type: z.string({ required_error: "Please select dish type" }),
-  supplier: z.string({ required_error: "Please select a supplier" }),
-  price: z.preprocess(
-    (val) => {
-      return typeof val === "string" && val
-        ? parseFloat(val)
-        : typeof val === "number"
-        ? val
-        : undefined;
-    },
-    z
-      .number()
-      .nonnegative("Price must be zero or greater")
-      .refine((val) => /^\d+(\.\d{1,2})?$/.test(String(val)), {
-        message: "Price must have at most two decimal places",
-      })
-  ),
-  tags: z.string(),
-});
 
 export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
   const [showForm, setshowForm] = useState(false);

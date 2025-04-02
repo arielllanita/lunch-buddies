@@ -59,7 +59,9 @@ export default function UserCart() {
     <>
       <Dialog
         open={state.dialogs.cart}
-        onOpenChange={(open) => dispatch({ type: "SET_OPEN_DIALOGS", payload: { cart: open } })}
+        onOpenChange={(open) => {
+          dispatch({ type: "SET_OPEN_DIALOGS", payload: { cart: open } });
+        }}
       >
         <DialogTrigger asChild>
           <div className="relative cursor-pointer" role="button" title="My Cart">
@@ -197,7 +199,7 @@ export default function UserCart() {
 
       <OrderConfirmation
         isAlertOpen={isOrderConfirmAlertOpen}
-        setAlertState={setIsOrderConfirmAlertOpen}
+        setIsAlertState={setIsOrderConfirmAlertOpen}
       />
     </>
   );
@@ -205,10 +207,10 @@ export default function UserCart() {
 
 function OrderConfirmation({
   isAlertOpen,
-  setAlertState,
+  setIsAlertState,
 }: {
   isAlertOpen: boolean;
-  setAlertState: (b: boolean) => void;
+  setIsAlertState: (b: boolean) => void;
 }) {
   const { state, dispatch, socket } = useContext(HomepageContext);
 
@@ -236,13 +238,13 @@ function OrderConfirmation({
         dispatch({ type: "CLEAR_CART" });
 
         setTimeout(() => {
-          setAlertState(false);
+          setIsAlertState(false);
         }, 2000);
         setTimeout(() => {
           setIsOrderSubmitSuccess(false);
-        }, 2500);
+        }, 2200);
       } else {
-        setAlertState(false);
+        setIsAlertState(false);
         toast.error(msg);
       }
     });
@@ -275,7 +277,7 @@ function OrderConfirmation({
         </AlertDialogHeader>
         {!isOrderSubmitSuccess && (
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending} onClick={() => setAlertState(false)}>
+            <AlertDialogCancel disabled={isPending} onClick={() => setIsAlertState(false)}>
               Cancel Order
             </AlertDialogCancel>
             <AlertDialogAction loading={isPending} onClick={submitOrders}>

@@ -48,10 +48,10 @@ export default async function Page({
     <div className="flex flex-col gap-6 p-7">
       <h1 className="text-4xl">Order Summary</h1>
 
-      <div className="flex justify-between">
+      <div className="flex flex-col lg:flex-row justify-between">
         <DatePick dateStr={params.date} />
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-2">
           <InputSearch />
           <Separator className="mx-1" orientation="vertical" />
           <RefreshBtn />

@@ -8,13 +8,10 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/**
- * Validate date string format for yyyy-MM-dd
- */
-export function isValidDateFormat(dateString: string) {
-  const parsedDate = parse(dateString, "yyyy-MM-dd", new Date());
+export function isValidDateFormat(dateString: string, dateFormat = "yyyy-MM-dd") {
+  const parsedDate = parse(dateString, dateFormat, new Date());
 
-  return isValid(parsedDate) && dateString === format(parsedDate, "yyyy-MM-dd");
+  return isValid(parsedDate) && dateString === format(parsedDate, dateFormat);
 }
 
 export function priceFormat(price: number) {

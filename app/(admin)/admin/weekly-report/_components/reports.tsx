@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { priceFormat } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 import { format } from "date-fns/format";
 import { groupBy, uniqBy } from "lodash";
@@ -105,28 +106,22 @@ export default function Reports({ orders }: ReportsProps) {
                     <TableRow key={o.date}>
                       <TableCell>{o.date}</TableCell>
                       <TableCell>{o.numOfEmployees}</TableCell>
-                      <TableCell>&#x20B1;{o.companyOrderAmount.toFixed(2)}</TableCell>
-                      <TableCell>&#x20B1;{o.extraOrderAmount.toFixed(2)}</TableCell>
+                      <TableCell>{priceFormat(o.companyOrderAmount)}</TableCell>
+                      <TableCell>{priceFormat(o.extraOrderAmount)}</TableCell>
                     </TableRow>
                   ))}
 
                   {summaryList.length > 0 && (
                     <TableRow className="bg-[color:#5E852B] hover:bg-[color:#5E852B]">
-                      <TableCell>
-                        <span className="font-bold text-white">GRAND TOTAL</span>
+                      <TableCell className="font-bold text-white">GRAND TOTAL</TableCell>
+                      <TableCell className="font-bold text-white">
+                        {numOfEmployeesGrandTotal}
                       </TableCell>
-                      <TableCell>
-                        <span className="font-bold text-white">{numOfEmployeesGrandTotal}</span>
+                      <TableCell className="font-bold text-white">
+                        {priceFormat(companyOrderAmountGrandTotal)}
                       </TableCell>
-                      <TableCell>
-                        <span className="font-bold text-white">
-                          &#x20B1;{companyOrderAmountGrandTotal.toFixed(2)}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-bold text-white">
-                          &#x20B1;{extraOrderAmountGrandTotal.toFixed(2)}
-                        </span>
+                      <TableCell className="font-bold text-white">
+                        {priceFormat(extraOrderAmountGrandTotal)}
                       </TableCell>
                     </TableRow>
                   )}

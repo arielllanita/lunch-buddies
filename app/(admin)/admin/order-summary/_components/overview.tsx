@@ -47,7 +47,7 @@ export default function Overview({ orders }: OverviewProps) {
   const supplierName = orders?.[0]?.menu.dish.supplier.name;
 
   return (
-    <Card>
+    <Card className="overflow-x-auto">
       <CardContent className="p-3">
         <span className="text-primary text-sm">Supplier</span>
         <p className="font-bold">{supplierName}</p>
