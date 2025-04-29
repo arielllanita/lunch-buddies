@@ -145,10 +145,10 @@ function DeleteDialog(props: { user: User }) {
 
         <DialogHeader>
           <DialogTitle className="text-center">
-            Are you sure want to delete {user.firstName} {user.lastName}?
+            Are you sure want to deactivate {user.firstName} {user.lastName}?
           </DialogTitle>
           <DialogDescription className="text-destructive text-center">
-            This user will be deleted immediately. You can&apos;t undo this action.
+            This user will be deactivated. To reactivate, please contact DITS.
           </DialogDescription>
         </DialogHeader>
 
