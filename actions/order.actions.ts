@@ -12,15 +12,16 @@ import {
   getOrdersByDateRange,
   checkCuttOffTime,
 } from "./services/order";
+import { Prisma } from "@prisma/client";
 
-export async function getUserOrders() {
+export async function getUserOrders(filter: Prisma.OrderWhereInput = {}) {
   const session = await getServerSession(auth_options);
   const userId = session!.user.id as string;
 
   const today = new Date();
 
   const orders = await prisma.order.findMany({
-    where: { createdAt: { gte: startOfDay(today), lte: endOfDay(today) }, userId },
+    where: { createdAt: { gte: startOfDay(today), lte: endOfDay(today) }, userId, ...filter },
     include: { menu: { include: { dish: true } } },
   });
 
@@ -80,10 +81,33 @@ export async function removeOrder(
     };
   }
 
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { userId: true } });
+  const orderToRemove = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { menu: { include: { dish: true } } },
+  });
 
-  if (order?.userId !== userId) {
+  if (orderToRemove?.userId !== userId) {
     return { status: "error", msg: "Error deleting order" };
+  }
+
+  // Check if order is discounted
+  if (orderToRemove.discount > 0) {
+    // If discount is applied, check if user has another order with the same dish type
+    const userOrders = await getUserOrders({
+      menu: { dish: { type: orderToRemove.menu.dish.type } },
+      NOT: { id: orderId },
+    });
+
+    if (userOrders.length > 0) {
+      // Apply the discount on the first the same type of order
+      await prisma.order.update({
+        where: { id: userOrders[0].id },
+        data: {
+          discount: userOrders[0].dishPrice,
+          total: userOrders[0].total - userOrders[0].dishPrice,
+        },
+      });
+    }
   }
 
   await prisma.order.delete({ where: { id: orderId } });
