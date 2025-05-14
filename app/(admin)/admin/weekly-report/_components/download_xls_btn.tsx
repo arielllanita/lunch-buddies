@@ -165,7 +165,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
         capitalCase(`${o.menu.dish.type} Dish`),
         `${o.user.firstName} ${o.user.lastName}`,
         o.menu.dish.name,
-        o.quantity,
+        o.total / o.dishPrice,
         o.dishPrice,
         o.total,
       ]);
