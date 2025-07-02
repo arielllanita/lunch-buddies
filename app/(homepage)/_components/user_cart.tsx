@@ -78,14 +78,37 @@ export default function UserCart() {
           <DialogHeader className="p-6 pb-0">
             <DialogTitle>
               <div className="flex items-center gap-2">
-                <ShoppingCart /> <span>My Cart</span>
+                <ShoppingCart />
+                <span>My Cart</span>
               </div>
             </DialogTitle>
             <DialogDescription />
           </DialogHeader>
 
           {state.cart.length < 1 ? (
-            <p className="px-6 pb-6 text-center text-muted-foreground">No items in cart</p>
+            <>
+              <p
+                className={cn(
+                  "px-6 text-center text-muted-foreground",
+                  state.orders.length > 0 ? "" : "pb-6"
+                )}
+              >
+                No items in cart
+              </p>
+
+              {state.orders.length > 0 ? (
+                <DialogFooter className="px-3 pb-2 pt-0">
+                  <Button
+                    className="w-full"
+                    onClick={() =>
+                      dispatch({ type: "SET_OPEN_DIALOGS", payload: { order: true, cart: false } })
+                    }
+                  >
+                    View my Orders
+                  </Button>
+                </DialogFooter>
+              ) : null}
+            </>
           ) : (
             <>
               <Table>

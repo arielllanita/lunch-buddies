@@ -28,6 +28,7 @@ import { Check, Frown, ShoppingCart, Trash2 } from "lucide-react";
 import { useContext, useState } from "react";
 import { toast } from "sonner";
 import { HomepageContext } from "../homepage/_context/homepage.context";
+import Image from "next/image";
 
 export default function MyOrders({
   isDialogOpen,
@@ -48,7 +49,13 @@ export default function MyOrders({
         <DialogHeader className="p-6 pb-0">
           <DialogTitle>
             <div className="flex items-center gap-2">
-              <ShoppingCart /> <span>My Order</span>
+              <Image
+                src={"/images/purchase-order.png"}
+                height={24}
+                width={24}
+                alt="Purchased orders"
+              />
+              <span>My Order</span>
             </div>
           </DialogTitle>
           <DialogDescription />
