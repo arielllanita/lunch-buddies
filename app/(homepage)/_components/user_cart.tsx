@@ -87,15 +87,6 @@ export default function UserCart() {
 
           {state.cart.length < 1 ? (
             <>
-              <p
-                className={cn(
-                  "px-6 text-center text-muted-foreground",
-                  state.orders.length > 0 ? "" : "pb-6"
-                )}
-              >
-                No items in cart
-              </p>
-
               {state.orders.length > 0 ? (
                 <DialogFooter className="px-3 pb-2 pt-0">
                   <Button
@@ -104,10 +95,12 @@ export default function UserCart() {
                       dispatch({ type: "SET_OPEN_DIALOGS", payload: { order: true, cart: false } })
                     }
                   >
-                    View my Orders
+                    View my Order
                   </Button>
                 </DialogFooter>
-              ) : null}
+              ) : (
+                <p className="px-6 pb-6 text-center text-muted-foreground">No items in cart</p>
+              )}
             </>
           ) : (
             <>

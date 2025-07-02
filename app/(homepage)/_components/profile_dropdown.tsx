@@ -1,5 +1,7 @@
 "use client";
 
+import CartCheckIcon from "@/components/cart_check";
+import ChangePassword from "@/components/change_password";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,18 +15,15 @@ import {
   Home,
   KeyRound,
   LogOut,
-  ShoppingCart,
-  UserCog,
+  UserCog
 } from "lucide-react";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useContext, useState } from "react";
-import MyOrders from "./my_orders";
-import ChangePassword from "@/components/change_password";
 import { HomepageContext } from "../homepage/_context/homepage.context";
-import Image from "next/image";
+import MyOrders from "./my_orders";
 
 export default function ProfileDropDown({ profile: { user } }: { profile: Session }) {
   const pathname = usePathname();
@@ -83,12 +82,7 @@ export default function ProfileDropDown({ profile: { user } }: { profile: Sessio
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onSelect={myOrdersHandler} className="cursor-pointer">
-              <Image
-                src={"/images/purchase-order.png"}
-                height={17}
-                width={17}
-                alt="Purchased orders"
-              />
+              <CartCheckIcon />
               <span>My Orders</span>
             </DropdownMenuItem>
           )}

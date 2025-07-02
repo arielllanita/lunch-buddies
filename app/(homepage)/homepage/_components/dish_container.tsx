@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
@@ -86,11 +86,7 @@ export default function DishContainer({
               <SoldOutBanner />
             ) : (
               <div className="w-fit opacity-0 invisible transition-opacity duration-300 ease-in-out group-hover:opacity-100 group-hover:visible">
-                <Button
-                  size={"icon"}
-                  className="rounded-full p-6"
-                  onClick={() => setIsDialogOpen(true)}
-                >
+                <Button size={"icon"} className="rounded-full p-6">
                   <Plus />
                 </Button>
               </div>
@@ -137,13 +133,45 @@ export default function DishContainer({
         </div>
       </article>
 
+      <ViewOrderModal isOpen={state.orders.length > 0 && isDialogOpen} onClose={setIsDialogOpen} />
+
       <AddToCartBtn
-        isDialogOpen={isDialogOpen}
+        isDialogOpen={state.orders.length === 0 && isDialogOpen} // Open add to cart modal only if user has no placed order
         setIsDialogOpen={setIsDialogOpen}
         menu={{ dish, id, quantity }}
         isPriceCrashOut={isPriceCrashOut}
       />
     </>
+  );
+}
+
+function ViewOrderModal(prop: { isOpen: boolean; onClose: (x: boolean) => void }) {
+  const { dispatch } = useContext(HomepageContext);
+
+  return (
+    <Dialog open={prop.isOpen} onOpenChange={prop.onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>You have already submitted your order</DialogTitle>
+          <DialogDescription>
+            To view or update your order click the button below.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button
+              className="w-full"
+              onClick={() => {
+                prop.onClose(false);
+                dispatch({ type: "SET_OPEN_DIALOGS", payload: { order: true, cart: false } });
+              }}
+            >
+              View My Order
+            </Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
