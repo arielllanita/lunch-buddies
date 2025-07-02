@@ -8,7 +8,7 @@ type CartType = Pick<MenuToday, "dish" | "quantity" | "id"> & {
   discount: number;
 };
 
-export type DialogNames = "cart";
+export type DialogNames = "cart" | "order";
 
 export type MenuToday = Awaited<ReturnType<typeof getMenuToday>>[0];
 
@@ -20,7 +20,7 @@ export type IHompageAction =
   | { type: "CLEAR_CART" }
   | { type: "FETCH_MENU_TODAY"; payload: MenuToday[] }
   | { type: "FETCH_USER_ORDER"; payload: UserOrderType }
-  | { type: "SET_OPEN_DIALOGS"; payload: Record<DialogNames, boolean> };
+  | { type: "SET_OPEN_DIALOGS"; payload: Partial<Record<DialogNames, boolean>> };
 
 export type IHomepageState = {
   cart: CartType[];
@@ -28,7 +28,7 @@ export type IHomepageState = {
   menu: Readonly<MenuToday>[];
   isFreeMainDishInCart: boolean;
   isFreeSideDishInCart: boolean;
-  dialogs: Record<DialogNames, boolean>;
+  dialogs: Partial<Record<DialogNames, boolean>>;
 };
 
 export const initState: IHomepageState = {
@@ -37,7 +37,7 @@ export const initState: IHomepageState = {
   menu: [],
   isFreeMainDishInCart: false,
   isFreeSideDishInCart: false,
-  dialogs: { cart: false },
+  dialogs: { cart: false, order: false },
 };
 
 export function reducer(state: IHomepageState, action: IHompageAction): IHomepageState {

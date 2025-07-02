@@ -1,5 +1,7 @@
 "use client";
 
+import CartCheckIcon from "@/components/cart_check";
+import ChangePassword from "@/components/change_password";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,22 +15,21 @@ import {
   Home,
   KeyRound,
   LogOut,
-  ShoppingCart,
   UserCog
 } from "lucide-react";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { HomepageContext } from "../homepage/_context/homepage.context";
 import MyOrders from "./my_orders";
-import ChangePassword from "@/components/change_password";
 
 export default function ProfileDropDown({ profile: { user } }: { profile: Session }) {
   const pathname = usePathname();
+  const { state, dispatch } = useContext(HomepageContext);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isMyOrdersDialogOpen, setIsMyOrdersDialogOpen] = useState(false);
   const [isChangePasswordDialogOpen, setisChangePasswordDialogOpen] = useState(false);
 
   const isAdmin = user.role === "ADMIN";
@@ -37,11 +38,12 @@ export default function ProfileDropDown({ profile: { user } }: { profile: Sessio
 
   const myOrdersHandler = () => {
     setIsDropdownOpen(false);
-    setIsMyOrdersDialogOpen(true);
+    dispatch({ type: "SET_OPEN_DIALOGS", payload: { order: true, cart: false } });
   };
   const changePasswordHandler = () => {
     setIsDropdownOpen(false);
     setisChangePasswordDialogOpen(true);
+    dispatch({ type: "SET_OPEN_DIALOGS", payload: { order: false, cart: false } });
   };
   const signOutHandler = () => signOut({ callbackUrl: "/" });
 
@@ -80,7 +82,7 @@ export default function ProfileDropDown({ profile: { user } }: { profile: Sessio
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onSelect={myOrdersHandler} className="cursor-pointer">
-              <ShoppingCart />
+              <CartCheckIcon />
               <span>My Orders</span>
             </DropdownMenuItem>
           )}
@@ -97,7 +99,12 @@ export default function ProfileDropDown({ profile: { user } }: { profile: Sessio
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <MyOrders isDialogOpen={isMyOrdersDialogOpen} setDialogState={setIsMyOrdersDialogOpen} />
+      <MyOrders
+        isDialogOpen={state.dialogs.order ?? false}
+        setDialogState={(isOpen) =>
+          dispatch({ type: "SET_OPEN_DIALOGS", payload: { order: isOpen } })
+        }
+      />
       <ChangePassword
         isDialogOpen={isChangePasswordDialogOpen}
         setDialogState={setisChangePasswordDialogOpen}

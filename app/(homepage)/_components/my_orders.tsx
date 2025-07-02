@@ -2,6 +2,7 @@
 
 import { getMenuToday } from "@/actions/menu.actions";
 import { getUserOrders, removeOrder } from "@/actions/order.actions";
+import CartCheckIcon from "@/components/cart_check";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,7 +25,7 @@ import {
 import { cn, priceFormat } from "@/lib/utils";
 import { capitalCase } from "change-case";
 import { sumBy } from "lodash";
-import { Check, Frown, ShoppingCart, Trash2 } from "lucide-react";
+import { Check, Frown, Trash2 } from "lucide-react";
 import { useContext, useState } from "react";
 import { toast } from "sonner";
 import { HomepageContext } from "../homepage/_context/homepage.context";
@@ -48,7 +49,8 @@ export default function MyOrders({
         <DialogHeader className="p-6 pb-0">
           <DialogTitle>
             <div className="flex items-center gap-2">
-              <ShoppingCart /> <span>My Order</span>
+              <CartCheckIcon />
+              <span>My Order</span>
             </div>
           </DialogTitle>
           <DialogDescription />
