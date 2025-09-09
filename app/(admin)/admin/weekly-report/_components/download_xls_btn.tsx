@@ -46,7 +46,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
 
     Object.keys(ordersByDate).forEach((date) => {
       const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE"].includes(o.menu.dish.type)
+        ["MAIN", "SIDE"].includes(o.menu.dish.type),
       );
       const uniqUsers = uniqBy(currentOrders, "userId");
 
@@ -90,7 +90,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
 
     Object.keys(ordersByDate).forEach((date) => {
       const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE"].includes(o.menu.dish.type)
+        ["MAIN", "SIDE"].includes(o.menu.dish.type),
       );
 
       const uniqueUsers = uniqBy(currentOrders, "userId").length;
@@ -133,7 +133,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     ws3.addRow([
       grandTotalUsers,
       Math.max(
-        ...orders.filter((o) => ["MAIN", "SIDE"].includes(o.menu.dish.type)).map((o) => o.discount)
+        ...orders.filter((o) => ["MAIN", "SIDE"].includes(o.menu.dish.type)).map((o) => o.discount),
       ),
       grandTotalAmount,
     ]);
@@ -187,7 +187,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     const buffer = await workbook.xlsx.writeBuffer();
     saveAs(
       new Blob([buffer]),
-      `Weekly report (${startDateLongFormat} - ${endDateLongFormat}).xlsx`
+      `Weekly report (${startDateLongFormat} - ${endDateLongFormat}).xlsx`,
     );
   };
 

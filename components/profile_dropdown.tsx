@@ -14,7 +14,7 @@ import {
   KeyRound,
   LogOut,
   ShoppingCart,
-  UserCog
+  UserCog,
 } from "lucide-react";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";

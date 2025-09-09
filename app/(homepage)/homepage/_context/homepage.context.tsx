@@ -54,7 +54,7 @@ export function HomepageProvider({ children }: { children: React.ReactNode }) {
   // useEffect(() => {
   //   // fetch existing cart
   //   // document.co
-    
+
   //   return () => {
   //     const CART_COOKIE_NAME = "user:cart";
   //     const CART_COOKIE_VALUE = JSON.stringify(state.cart);

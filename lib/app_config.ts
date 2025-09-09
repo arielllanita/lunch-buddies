@@ -18,10 +18,10 @@ export async function setAppConfig(key: ConfigKeys, value: string) {
       content
         .split("\n")
         .filter(Boolean)
-        .map(line => {
+        .map((line) => {
           const [key, ...values] = line.split("=");
           return [key, values.join("=")] as const;
-        })
+        }),
     );
 
     // Update or add new config

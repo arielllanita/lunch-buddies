@@ -26,6 +26,6 @@ app.prepare().then(() => {
       process.exit(1);
     })
     .listen(port, () =>
-      console.log(`🚀 Running ${process.env.NODE_ENV} server on http://${hostname}:${port}`)
+      console.log(`🚀 Running ${process.env.NODE_ENV} server on http://${hostname}:${port}`),
     );
 });

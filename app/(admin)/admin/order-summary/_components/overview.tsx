@@ -22,11 +22,11 @@ export default function Overview({ orders }: OverviewProps) {
   // Helper function to calculate totals
   const calculateTotals = (
     arr: typeof orders,
-    filterFn: (o: (typeof orders)[number]) => boolean
+    filterFn: (o: (typeof orders)[number]) => boolean,
   ): OverviewValue => {
     const filteredOrders = arr.filter(filterFn);
     return {
-      totalOrder: sumBy(filteredOrders, o => o.quantity),
+      totalOrder: sumBy(filteredOrders, (o) => o.quantity),
       totalAmount: sumBy(filteredOrders, (o) => o.total + o.discount),
     };
   };

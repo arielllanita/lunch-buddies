@@ -44,7 +44,7 @@ export default function Reports({ orders }: ReportsProps) {
         acc.companyOrders += order.discount;
         return acc;
       },
-      { extraOrders: 0, companyOrders: 0 }
+      { extraOrders: 0, companyOrders: 0 },
     );
 
     const numOfEmployees = uniqBy(ordersByDate, (o) => o.userId).length;

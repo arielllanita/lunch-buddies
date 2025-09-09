@@ -145,7 +145,7 @@ export default function UserCart() {
                       <TableCell>
                         <span
                           className={cn(
-                            menu.discount === menu.dish.price && "text-primary font-bold"
+                            menu.discount === menu.dish.price && "text-primary font-bold",
                           )}
                         >
                           {priceFormat(menu.discount)}{" "}

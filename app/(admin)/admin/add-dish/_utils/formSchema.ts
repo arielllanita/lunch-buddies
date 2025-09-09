@@ -9,15 +9,15 @@ export const formSchema = z.object({
       return typeof val === "string" && val
         ? parseFloat(val)
         : typeof val === "number"
-        ? val
-        : undefined;
+          ? val
+          : undefined;
     },
     z
       .number()
       .nonnegative("Price must be zero or greater")
       .refine((val) => /^\d+(\.\d{1,2})?$/.test(String(val)), {
         message: "Price must have at most two decimal places",
-      })
+      }),
   ),
   tags: z.string(),
 });

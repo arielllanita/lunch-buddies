@@ -41,7 +41,7 @@ export async function checkIfUserOrdered(userId: string, tx: PrismaClientTransac
 
 export async function checkOrderIfReachedLimit(
   data: CreateOrder,
-  tx: PrismaClientTransaction = prisma
+  tx: PrismaClientTransaction = prisma,
 ) {
   const menu = await tx.menu.findMany({
     where: { id: { in: data.map((order) => order.menuId) } },
@@ -64,7 +64,7 @@ export async function checkOrderIfReachedLimit(
 export async function createOrders(
   data: CreateOrder,
   userId: string,
-  tx: PrismaClientTransaction = prisma
+  tx: PrismaClientTransaction = prisma,
 ) {
   // Get all related menu items and their dish details
   const menus = await tx.menu.findMany({

@@ -9,14 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  ChevronDown,
-  ChevronUp,
-  Home,
-  KeyRound,
-  LogOut,
-  UserCog
-} from "lucide-react";
+import { ChevronDown, ChevronUp, Home, KeyRound, LogOut, UserCog } from "lucide-react";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import Link from "next/link";

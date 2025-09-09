@@ -23,7 +23,7 @@ const DialogOverlay = React.forwardRef<
     ref={ref}
     className={cn(
       "fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-      className
+      className,
     )}
     {...props}
   />
@@ -62,7 +62,7 @@ const dialogVariants = cva(
       position: "default",
       size: "default",
     },
-  }
+  },
 );
 
 export interface DialogContentProps
@@ -77,7 +77,7 @@ const DialogContent = React.forwardRef<
 >(
   (
     { className, variant = "default", size, position, children, showCloseBtn = true, ...props },
-    ref
+    ref,
   ) => (
     <DialogPortal>
       <DialogOverlay />
@@ -95,7 +95,7 @@ const DialogContent = React.forwardRef<
         )}
       </DialogPrimitive.Content>
     </DialogPortal>
-  )
+  ),
 );
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 

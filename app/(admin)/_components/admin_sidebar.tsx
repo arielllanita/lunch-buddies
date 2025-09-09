@@ -83,7 +83,10 @@ export default function AdminSidebar() {
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild isActive={item.url === pathname || isOrderSummaryPage(item.url)}>
+              <SidebarMenuButton
+                asChild
+                isActive={item.url === pathname || isOrderSummaryPage(item.url)}
+              >
                 <Link href={item.url} className="text-white rounded-none p-7">
                   <item.icon />
                   <span>{item.title}</span>

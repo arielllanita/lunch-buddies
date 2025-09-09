@@ -80,7 +80,7 @@ export function DataTable<TData, TValue>({
       pageIndex,
       pageSize,
     }),
-    [pageIndex, pageSize]
+    [pageIndex, pageSize],
   );
 
   const onPaginationChange: OnChangeFn<PaginationState> = (updaterOrValue) => {
