@@ -1,4 +1,3 @@
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AdminSidebar from "./_components/admin_sidebar";
 import TopNav from "./_components/top_nav";

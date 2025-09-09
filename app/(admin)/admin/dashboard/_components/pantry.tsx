@@ -268,7 +268,7 @@ function SubmitPantryBtn({
 
       if (newDish.length > 0) {
         await createMenu(
-          newDish.map((x) => ({ dishId: x.id, quantity: x.dish_availability, date }))
+          newDish.map((x) => ({ dishId: x.id, quantity: x.dish_availability, date })),
         );
       }
 

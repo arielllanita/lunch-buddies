@@ -51,7 +51,7 @@ const ImgUpload = forwardRef<ImgUploadRef, {}>((props, ref) => {
         {...getRootProps()}
         className={cn(
           state?.status === "ERROR" ? "border-red-500" : "border-green-500",
-          "text-center border-dashed p-4 rounded border-2"
+          "text-center border-dashed p-4 rounded border-2",
         )}
       >
         <input {...getInputProps()} />

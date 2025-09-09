@@ -30,7 +30,7 @@ export function DatePickerWithPresets({ date, setDate }: Props) {
           variant={"outline"}
           className={cn(
             "w-full justify-start text-left font-normal",
-            !date && "text-muted-foreground"
+            !date && "text-muted-foreground",
           )}
         >
           <CalendarIcon />

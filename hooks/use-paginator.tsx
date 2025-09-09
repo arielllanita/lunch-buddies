@@ -16,7 +16,7 @@ export function usePaginator<T>(array: T[], itemsPerPage: number = 10): UsePagin
 
   const totalPages = useMemo(
     () => Math.ceil(array.length / itemsPerPage),
-    [array.length, itemsPerPage]
+    [array.length, itemsPerPage],
   );
 
   const itemsOnPage = useMemo(() => {

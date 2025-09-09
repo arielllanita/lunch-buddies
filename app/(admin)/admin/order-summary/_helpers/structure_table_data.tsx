@@ -21,13 +21,13 @@ export const structureTableData = (orders: Orders[]) => {
         acc[type] = userOrders.filter((order) => order.menu.dish.type === type);
         return acc;
       },
-      {}
+      {},
     );
 
     const maxLength = Math.max(
       dishesByType["MAIN"].length,
       dishesByType["SIDE"].length,
-      dishesByType["EXTRA"].length
+      dishesByType["EXTRA"].length,
     );
 
     return Array.from({ length: maxLength }, (_, i) => {

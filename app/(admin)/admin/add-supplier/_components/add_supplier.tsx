@@ -56,11 +56,7 @@ export default function AddSupplier() {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <h1 className="text-4xl">Add Supplier</h1>
-        <Button
-          className="rounded-full p-0"
-          size={"icon"}
-          onClick={() => setshowForm(true)}
-        >
+        <Button className="rounded-full p-0" size={"icon"} onClick={() => setshowForm(true)}>
           <Plus className="text-white" />
         </Button>
       </div>

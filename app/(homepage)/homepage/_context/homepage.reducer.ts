@@ -46,11 +46,11 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
       const cart = uniqBy(state.cart.concat(action.payload), "id");
 
       const isFreeMainDishInCart = cart.some(
-        (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish
+        (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish,
       );
 
       const isFreeSideDishInCart = cart.some(
-        (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish
+        (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish,
       );
 
       return { ...state, cart, isFreeMainDishInCart, isFreeSideDishInCart };
@@ -66,11 +66,11 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
         }>(
           (acc, curr) => {
             const isFreeMainDishInCart = acc.cart.some(
-              (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish
+              (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish,
             );
 
             const isFreeSideDishInCart = acc.cart.some(
-              (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish
+              (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish,
             );
 
             const isFreeMainDishApplicable =
@@ -90,17 +90,17 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
 
             return { cart, isFreeMainDishInCart, isFreeSideDishInCart };
           },
-          { isFreeMainDishInCart: false, isFreeSideDishInCart: false, cart: [] }
+          { isFreeMainDishInCart: false, isFreeSideDishInCart: false, cart: [] },
         );
 
       const cart = temp.cart;
 
       const isFreeMainDishInCart = cart.some(
-        (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish
+        (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish,
       );
 
       const isFreeSideDishInCart = cart.some(
-        (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish
+        (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish,
       );
 
       return { ...state, cart, isFreeMainDishInCart, isFreeSideDishInCart };

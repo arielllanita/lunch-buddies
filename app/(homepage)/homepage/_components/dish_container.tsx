@@ -48,7 +48,7 @@ export default function DishContainer({
       <article
         className={cn(
           "group rounded-lg border shadow hover:shadow-xl overflow-hidden",
-          isOutOfStock && "grayscale cursor-not-allowed"
+          isOutOfStock && "grayscale cursor-not-allowed",
         )}
         role="button"
         onClick={() => {
@@ -101,7 +101,7 @@ export default function DishContainer({
             <span
               className={cn(
                 "text-primary font-bold text-sm 2xl:text-lg",
-                isPriceCrashOut && "line-through"
+                isPriceCrashOut && "line-through",
               )}
             >
               {priceFormat(dish.price)}
@@ -258,7 +258,7 @@ function AddToCartBtn({ menu, isPriceCrashOut, isDialogOpen, setIsDialogOpen }: 
               <span
                 className={cn(
                   "text-primary font-bold text-base",
-                  isPriceCrashOut && "line-through"
+                  isPriceCrashOut && "line-through",
                 )}
               >
                 {priceFormat(menu.dish.price)}

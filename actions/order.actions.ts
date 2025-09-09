@@ -31,7 +31,7 @@ export async function getUserOrders(filter: Prisma.OrderWhereInput = {}) {
 export type CreateOrder = { menuId: string; orderQuantity: number; note: string }[];
 
 export async function createOrder(
-  data: CreateOrder
+  data: CreateOrder,
 ): Promise<{ status: "error" | "success"; msg: string }> {
   return await prisma.$transaction(async (tx) => {
     const session = await getServerSession(auth_options);
@@ -68,7 +68,7 @@ export async function getOrderSummary(arg: { startDate: Date; endDate: Date; ter
 }
 
 export async function removeOrder(
-  orderId: string
+  orderId: string,
 ): Promise<{ status: "error" | "success"; msg: string }> {
   const session = await getServerSession(auth_options);
   const userId = session!.user.id as string;
