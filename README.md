@@ -5,14 +5,19 @@
 ```bash
 # install dependencies
 npm install
+
 # run the server
 npm run dev
+
 # generate prisma client
 npx prisma generate
+
 # seed the database
 npx prisma db seed
+
 # push schema updates to database
 npx prisma db push
+
 # view database locally or use gui like mongodb compass
 npx prisma studio
 ```

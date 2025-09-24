@@ -19,8 +19,11 @@ export async function createUser(payload: UserCreate): Promise<User> {
   return user;
 }
 
-export async function loginUser(email: string, password: string): Promise<User | null> {
-  const user = await prisma.user.findUnique({ where: { email } });
+export async function loginUser(email: string, password: string) {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { group: { select: { isActive: true } } },
+  });
   if (!user) return null;
 
   const isCorrectPassword = await bcrypt.compare(password, user.password);

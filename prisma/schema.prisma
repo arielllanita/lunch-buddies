@@ -32,6 +32,8 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   order     Order[]
+  group     Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId   String?  @db.ObjectId
 
   @@map("users")
 }
@@ -48,11 +50,27 @@ model Supplier {
   @@map("suppliers")
 }
 
+model Group {
+  id                      String   @id @default(auto()) @map("_id") @db.ObjectId
+  name                    String
+  email                   String   @unique
+  address                 String
+  contactNumber           String
+  isFreeForFirstMainOrder Boolean  @default(false)
+  isActive                Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  users                   User[]
+
+  @@map("groups")
+}
+
 model Dish {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
   name       String
   type       DishType
   price      Float
+  actualCost Float    @default(0.0)
   tags       String
   imgUrl     String   @default("/images/default-dish-img.jpg")
   isActive   Boolean  @default(true)

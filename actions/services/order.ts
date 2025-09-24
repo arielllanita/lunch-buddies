@@ -101,6 +101,8 @@ export async function createOrders(
 
     let discount = 0;
 
+    // TODO: ADD CHECKING IF THE USER IS UNDER ISI OTHERWISE THE DISCOUNT IS NOT APPLICABLE
+
     // Check if it's the first order for this dish type (MAIN or SIDE) and if it's applicable
     if (dishType === "MAIN" && !userOrderTracker.MAIN) {
       discount = menu.supplier.isFreeMainDish ? dishPrice : 0;

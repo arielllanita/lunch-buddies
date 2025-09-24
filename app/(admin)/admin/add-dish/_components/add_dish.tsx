@@ -40,7 +40,14 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { dish_name: "", dish_type: undefined, supplier: undefined, tags: "", price: 1 },
+    defaultValues: {
+      dish_name: "",
+      dish_type: undefined,
+      supplier: undefined,
+      tags: "",
+      price: 1,
+      actualCost: 1,
+    },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -69,6 +76,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
     formData.append("supplierId", values.supplier);
     formData.append("tags", values.tags.trim());
     formData.append("price", `${values.price}`);
+    formData.append("actualCost", `${values.actualCost}`);
 
     await createDish(formData);
 
@@ -116,7 +124,9 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
                           </FormItem>
                         )}
                       />
+                    </div>
 
+                    <div className="flex gap-3">
                       <FormField
                         control={form.control}
                         name="dish_type"
@@ -139,9 +149,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
                           </FormItem>
                         )}
                       />
-                    </div>
 
-                    <div className="flex gap-3">
                       <FormField
                         control={form.control}
                         name="supplier"
@@ -166,13 +174,29 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
                           </FormItem>
                         )}
                       />
+                    </div>
+
+                    <div className="flex gap-3">
+                      <FormField
+                        control={form.control}
+                        name="actualCost"
+                        render={({ field }) => (
+                          <FormItem className="flex-1">
+                            <FormLabel>Actual Cost</FormLabel>
+                            <FormControl>
+                              <Input type="number" placeholder="Actual Cost" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
                       <FormField
                         control={form.control}
                         name="price"
                         render={({ field }) => (
                           <FormItem className="flex-1">
-                            <FormLabel>Price</FormLabel>
+                            <FormLabel>Selling Price</FormLabel>
                             <FormControl>
                               <Input type="number" placeholder="Price" {...field} />
                             </FormControl>

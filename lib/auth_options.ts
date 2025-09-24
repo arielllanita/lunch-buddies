@@ -14,7 +14,10 @@ export const auth_options: NextAuthOptions = {
 
         const user = await loginUser(credentials.email, credentials.password);
 
+        console.log("user", user);
+
         if (!user || !user.isActive) return null;
+        if (user?.group && !user.group.isActive) return null;
 
         const sessionUser = {
           id: user.id,

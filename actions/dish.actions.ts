@@ -34,6 +34,7 @@ export async function updateDish(id: string, formData: FormData) {
   const supplierId = formData.get("supplierId") as string;
   const tags = formData.get("tags") as string;
   const price = Number(formData.get("price"));
+  const actualCost = Number(formData.get("actualCost"));
 
   if (imgUrl) {
     imgUrl = await dishImageUpdate(oldImgUrl, imgUrl as File);
@@ -41,7 +42,7 @@ export async function updateDish(id: string, formData: FormData) {
 
   const dish = await prisma.dish.update({
     where: { id },
-    data: { ...(imgUrl ? { imgUrl } : {}), name, type, supplierId, tags, price },
+    data: { ...(imgUrl ? { imgUrl } : {}), name, type, supplierId, tags, price, actualCost },
   });
 
   return dish;
@@ -60,11 +61,11 @@ export async function createDish(formData: FormData) {
   const supplierId = formData.get("supplierId") as string;
   const tags = formData.get("tags") as string;
   const price = Number(formData.get("price"));
-
+  const actualCost = Number(formData.get("actualCost"));
   const imgUrl = await dishImageUpload(img);
 
   const dish = await prisma.dish.create({
-    data: { name, price, tags, type, supplierId, imgUrl },
+    data: { name, price, tags, type, supplierId, imgUrl, actualCost },
   });
   return dish;
 }
