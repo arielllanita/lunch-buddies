@@ -126,7 +126,7 @@ export default function AddGroup() {
                       )}
                     />
 
-                    <FormField
+                    {/* <FormField
                       control={form.control}
                       name="isFreeForFirstMainOrder"
                       render={({ field }) => (
@@ -139,7 +139,7 @@ export default function AddGroup() {
                           </FormDescription>
                         </FormItem>
                       )}
-                    />
+                    /> */}
                   </div>
 
                   <div className="flex flex-col gap-3">
