@@ -12,11 +12,16 @@ import { toast } from "sonner";
 type OrderListProps = {
   orders: ReturnType<typeof structureTableData>;
   addShareButton?: boolean;
+  appUrl: string;
 };
 
-export default function OrderList({ orders, addShareButton = true }: OrderListProps) {
+export default function OrderList({ orders, addShareButton = true, appUrl }: OrderListProps) {
   const params = useParams<{ date: string }>();
 
+  // Check if any order has a sideDish
+  const hasSideDish = orders.some((order) => order.sideDish && order.sideDish.quantity > 0);
+
+  // Define columns, conditionally including side dish columns
   const columns: ColumnDef<(typeof orders)[number]>[] = [
     {
       id: "userName",
@@ -76,21 +81,26 @@ export default function OrderList({ orders, addShareButton = true }: OrderListPr
       accessorFn: (row) => row.mainDish?.remarks ?? "",
       header: "Remarks",
     },
-    {
-      id: "sideDish",
-      accessorFn: (row) => row.sideDish?.name ?? "",
-      header: "Side Dish",
-    },
-    {
-      id: "sideDishQuantity",
-      accessorFn: (row) => row.sideDish?.quantity ?? "",
-      header: "Qty",
-    },
-    {
-      id: "sideDishRemarks",
-      accessorFn: (row) => row.sideDish?.remarks ?? "",
-      header: "Remarks",
-    },
+    // Conditionally include side dish columns
+    ...(hasSideDish
+      ? [
+          {
+            id: "sideDish",
+            accessorFn: (row: OrderListProps["orders"][number]) => row.sideDish?.name ?? "",
+            header: "Side Dish",
+          },
+          {
+            id: "sideDishQuantity",
+            accessorFn: (row: OrderListProps["orders"][number]) => row.sideDish?.quantity ?? "",
+            header: "Qty",
+          },
+          {
+            id: "sideDishRemarks",
+            accessorFn: (row: OrderListProps["orders"][number]) => row.sideDish?.remarks ?? "",
+            header: "Remarks",
+          },
+        ]
+      : []),
     {
       id: "extraDish",
       accessorFn: (row) => row.extraDish?.name ?? "",
@@ -127,7 +137,7 @@ export default function OrderList({ orders, addShareButton = true }: OrderListPr
                   });
                 } catch (err) {
                   // Copy to clipboard fallback
-                  await navigator.clipboard.writeText(orderSummaryUrl);
+                  await navigator.clipboard.writeText(`${appUrl}${orderSummaryUrl}`);
                   toast.success("Link copied to clipboard");
                 }
               }}

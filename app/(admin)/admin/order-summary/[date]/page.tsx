@@ -19,7 +19,7 @@ export default async function Page({
   params: { date: string };
   searchParams: { query: string };
 }) {
-  if (!isValidDateFormat(params.date)) return notFound();
+  if (!isValidDateFormat(params.date)) notFound();
 
   const dateFilter = new Date(params.date);
 
@@ -44,6 +44,8 @@ export default async function Page({
 
   const structuredOrders = structureTableData(orders);
 
+  const appUrl = process.env.NEXTAUTH_URL!;
+
   return (
     <div className="flex flex-col gap-6 p-7">
       <h1 className="text-4xl">Order Summary</h1>
@@ -61,7 +63,7 @@ export default async function Page({
       </div>
 
       <Overview orders={orders} />
-      <OrderList orders={structuredOrders} />
+      <OrderList appUrl={appUrl} orders={structuredOrders} />
     </div>
   );
 }

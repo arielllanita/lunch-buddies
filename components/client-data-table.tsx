@@ -87,7 +87,7 @@ export function ClientDataTable<TData, TValue>({ columns, data }: DataTableProps
         </TableBody>
       </Table>
 
-      <div className="flex items-center justify-end gap-9 mt-4">
+      <div className="flex flex-col sm:flex-row items-center justify-end gap-1 sm:gap-9 mt-4">
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">Result per page</span>
           <Select onValueChange={(value) => table.setPageSize(Number(value))}>

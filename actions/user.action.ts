@@ -28,7 +28,12 @@ export async function loginUser(email: string, password: string) {
 
   const isCorrectPassword = await bcrypt.compare(password, user.password);
 
-  return isCorrectPassword ? user : null;
+  if (isCorrectPassword) {
+    const { password, ...rest } = user;
+    return rest;
+  } else {
+    return null;
+  }
 }
 
 export async function removeUser(id: string) {

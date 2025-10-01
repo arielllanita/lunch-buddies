@@ -6,12 +6,12 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const { id } = params;
   const imageFile = await dishImageGet(id);
 
-  if (!imageFile) return notFound();
+  if (!imageFile) notFound();
 
   const headers = new Headers();
 
   const type = id.split(".").at(-1) ?? "*";
   headers.set("Content-Type", `image/${type}`);
 
-  return new NextResponse(imageFile, { status: 200, statusText: "OK", headers });
+  return new NextResponse(new Uint8Array(imageFile), { status: 200, statusText: "OK", headers });
 }
