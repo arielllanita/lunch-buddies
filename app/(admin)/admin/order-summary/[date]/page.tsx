@@ -44,7 +44,7 @@ export default async function Page({
 
   const structuredOrders = structureTableData(orders);
 
-  const appUrl = process.env.NEXTAUTH_URL!;
+  const appUrl = process.env.NEXTAUTH_URL ?? "";
 
   return (
     <div className="flex flex-col gap-6 p-7">
@@ -63,7 +63,7 @@ export default async function Page({
       </div>
 
       <Overview orders={orders} />
-      <OrderList appUrl={appUrl} orders={structuredOrders} />
+      <OrderList orders={structuredOrders} appUrl={appUrl} />
     </div>
   );
 }

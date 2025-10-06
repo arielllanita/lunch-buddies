@@ -21,10 +21,16 @@ export default async function UserManagement({
     orderBy: { lastName: "asc" },
   });
 
+  const groups = await prisma.group.findMany({
+    where: { isActive: true },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+
   return (
     <div className="flex flex-col gap-6 p-7">
-      <AddUser />
-      <UserList users={users} />
+      <AddUser groups={groups} />
+      <UserList users={users} groups={groups} />
     </div>
   );
 }

@@ -78,13 +78,20 @@ export async function updatePasswordById(pw: string, userId: string) {
   return { success: true };
 }
 
-export async function updatePwAndRole(id: string, data: { password?: string; role: $Enums.Role }) {
+export async function updatePwAndRole(
+  id: string,
+  data: { password?: string; role: $Enums.Role; groupId?: string }
+) {
   // TODO: Update session user if they update their own data
 
   const hashedPw = data.password ? await bcrypt.hash(data.password, 10) : "";
-  const obj: typeof data = { password: hashedPw, role: data.role };
-
-  if (!data.password) delete obj.password;
+  const obj: any = { role: data.role };
+  if (data.groupId) {
+    obj.group = { connect: { id: data.groupId } };
+  }
+  if (data.password) {
+    obj.password = hashedPw;
+  }
   await prisma.user.update({ where: { id }, data: obj });
 }
 

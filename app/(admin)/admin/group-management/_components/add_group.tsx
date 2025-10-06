@@ -1,35 +1,25 @@
 "use client";
 
-import { createDish } from "@/actions/dish.actions";
+import { addGroup } from "@/actions/group.action";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
+  FormMessage
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Supplier } from "@prisma/client";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 import { formSchema } from "../_utils/formSchema";
-import { Switch } from "@/components/ui/switch";
 
 export default function AddGroup() {
   const [showForm, setshowForm] = useState(false);
@@ -39,7 +29,7 @@ export default function AddGroup() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      addres: "",
+      address: "",
       contactNumber: "",
       email: "",
       isFreeForFirstMainOrder: false,
@@ -48,6 +38,13 @@ export default function AddGroup() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    await addGroup({
+      name: values.name,
+      email: values.email,
+      address: values.address,
+      contactNumber: values.contactNumber,
+      isFreeForFirstMainOrder: values.isFreeForFirstMainOrder,
+    });
     toast.success(`${values.name} added successfully!`);
     form.reset();
     setshowForm(false);
@@ -100,7 +97,7 @@ export default function AddGroup() {
 
                     <FormField
                       control={form.control}
-                      name="addres"
+                      name="address"
                       render={({ field }) => (
                         <FormItem className="flex-1">
                           <FormLabel>Address</FormLabel>

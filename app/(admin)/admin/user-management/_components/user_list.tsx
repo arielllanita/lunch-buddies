@@ -25,6 +25,17 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { ChevronsUpDown, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -45,7 +56,9 @@ import InputSearch from "./input_search";
 import Image from "next/image";
 import { toast } from "sonner";
 
-export default function UserList({ users }: { users: User[] }) {
+type GroupItem = { id: string; name: string };
+
+export default function UserList({ users, groups }: { users: User[]; groups: GroupItem[] }) {
   const columns: ColumnDef<(typeof users)[number]>[] = [
     {
       accessorKey: "firstName",
@@ -90,7 +103,7 @@ export default function UserList({ users }: { users: User[] }) {
         const user = row.original;
         return (
           <div className="flex justify-end">
-            <UpdateDialog user={user} />
+            <UpdateDialog user={user} groups={groups} />
             <DeleteDialog user={user} />
           </div>
         );
@@ -185,23 +198,33 @@ const formSchema = z
       }), // a-z A-Z 0-9 !@#^&*
     confirmPassword: z.string().optional(),
     role: z.nativeEnum($Enums.Role),
+    groupId: z.string().min(1, { message: "Required field" }),
   })
   .refine((data) => !data.password || data.password === data.confirmPassword, {
     path: ["confirmPassword"],
     message: "Passwords do not match",
   });
 
-function UpdateDialog(props: { user: User }) {
+function UpdateDialog(props: { user: User; groups: GroupItem[] }) {
   const { refresh } = useRouter();
   const { user } = props;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { role: user.role, password: "", confirmPassword: "" },
+    defaultValues: {
+      role: user.role,
+      password: "",
+      confirmPassword: "",
+      groupId: user.groupId ?? "",
+    },
   });
 
   const onUpdate = async (values: z.infer<typeof formSchema>) => {
-    await updatePwAndRole(user.id, { password: values.password, role: values.role });
+    await updatePwAndRole(user.id, {
+      password: values.password,
+      role: values.role,
+      groupId: values.groupId,
+    });
     refresh();
   };
 
@@ -275,6 +298,54 @@ function UpdateDialog(props: { user: User }) {
                         <SelectItem value="ADMIN">ADMIN</SelectItem>
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="groupId"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Group</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button variant="outline" role="combobox" className={"justify-between"}>
+                          {field.value
+                            ? props.groups.find((g) => g.id === field.value)?.name
+                            : "Select Group"}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="p-0 w-[280px]">
+                        <Command>
+                          <CommandInput placeholder="Search group..." />
+                          <CommandList>
+                            <CommandEmpty>No group found.</CommandEmpty>
+                            <CommandGroup>
+                              {props.groups.map((g) => (
+                                <CommandItem
+                                  key={g.id}
+                                  value={g.name}
+                                  onSelect={() => {
+                                    field.onChange(g.id);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      field.value === g.id ? "opacity-100" : "opacity-0",
+                                    )}
+                                  />
+                                  {g.name}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
                     <FormMessage />
                   </FormItem>
                 )}

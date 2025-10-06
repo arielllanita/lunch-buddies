@@ -12,10 +12,10 @@ import { toast } from "sonner";
 type OrderListProps = {
   orders: ReturnType<typeof structureTableData>;
   addShareButton?: boolean;
-  appUrl: string;
+  appUrl?: string;
 };
 
-export default function OrderList({ orders, addShareButton = true, appUrl }: OrderListProps) {
+export default function OrderList({ orders, addShareButton = true, appUrl = '' }: OrderListProps) {
   const params = useParams<{ date: string }>();
 
   // Check if any order has a sideDish

@@ -14,6 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { ChevronsUpDown, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -33,16 +37,19 @@ const formSchema = z.object({
     }),
   role: z.nativeEnum($Enums.Role),
   email: z.string().email(),
+  groupId: z.string().min(1, { message: "Required field" }),
 });
 
-export default function AddUser() {
+type GroupItem = { id: string; name: string };
+
+export default function AddUser({ groups }: { groups: GroupItem[] }) {
   const router = useRouter();
 
   const [showForm, setshowForm] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { firstName: "", lastName: "", password: "", role: "USER", email: "" },
+    defaultValues: { firstName: "", lastName: "", password: "", role: "USER", email: "", groupId: "" },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -52,6 +59,7 @@ export default function AddUser() {
       password: values.password,
       role: values.role,
       email: values.email,
+      group: { connect: { id: values.groupId } },
     };
     await createUser(obj);
     router.refresh();
@@ -81,6 +89,58 @@ export default function AddUser() {
                           <FormItem>
                             <FormControl>
                               <Input type="text" placeholder="First Name" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="groupId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    className={"justify-between"}
+                                  >
+                                    {field.value
+                                      ? groups.find((g) => g.id === field.value)?.name
+                                      : "Select Group"}
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="p-0 w-[280px]">
+                                  <Command>
+                                    <CommandInput placeholder="Search group..." />
+                                    <CommandList>
+                                      <CommandEmpty>No group found.</CommandEmpty>
+                                      <CommandGroup>
+                                        {groups.map((g) => (
+                                          <CommandItem
+                                            key={g.id}
+                                            value={g.name}
+                                            onSelect={() => {
+                                              field.onChange(g.id);
+                                            }}
+                                          >
+                                            <Check
+                                              className={cn(
+                                                "mr-2 h-4 w-4",
+                                                field.value === g.id ? "opacity-100" : "opacity-0"
+                                              )}
+                                            />
+                                            {g.name}
+                                          </CommandItem>
+                                        ))}
+                                      </CommandGroup>
+                                    </CommandList>
+                                  </Command>
+                                </PopoverContent>
+                              </Popover>
                             </FormControl>
                             <FormMessage />
                           </FormItem>

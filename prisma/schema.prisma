@@ -32,8 +32,8 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   order     Order[]
-  group     Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId   String?  @db.ObjectId
+  group     Group?    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId   String?   @db.ObjectId
 
   @@map("users")
 }
