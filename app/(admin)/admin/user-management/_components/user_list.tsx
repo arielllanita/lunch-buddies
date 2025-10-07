@@ -44,7 +44,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { $Enums, User } from "@prisma/client";
+import { $Enums, Prisma, User } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
 import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
@@ -55,10 +55,20 @@ import z from "zod";
 import InputSearch from "./input_search";
 import Image from "next/image";
 import { toast } from "sonner";
+import GroupUserFilter from "./group_user_filter";
+
+// db.getCollection("users").updateMany({}, {$set: {groupId: ObjectId("68e3d1c827686ad8e56d06cf")}})
 
 type GroupItem = { id: string; name: string };
 
-export default function UserList({ users, groups }: { users: User[]; groups: GroupItem[] }) {
+type PageProps = {
+  users: Prisma.UserGetPayload<{
+    include: { group: { select: { id: true; name: true } } };
+  }>[];
+  groups: GroupItem[];
+};
+
+export default function UserList({ users, groups }: PageProps) {
   const columns: ColumnDef<(typeof users)[number]>[] = [
     {
       accessorKey: "firstName",
@@ -71,6 +81,10 @@ export default function UserList({ users, groups }: { users: User[]; groups: Gro
     {
       accessorKey: "email",
       header: "Email",
+    },
+    {
+      accessorKey: "group.name",
+      header: "Group",
     },
     {
       accessorKey: "role",
@@ -116,7 +130,10 @@ export default function UserList({ users, groups }: { users: User[]; groups: Gro
       <CardContent className="p-4">
         <div className="flex justify-between mb-4">
           <h1 className="text-3xl">Users List</h1>
-          <InputSearch />
+          <div className="flex gap-3">
+            <GroupUserFilter groups={groups} />
+            <InputSearch />
+          </div>
         </div>
 
         <ClientDataTable columns={columns} data={users} />

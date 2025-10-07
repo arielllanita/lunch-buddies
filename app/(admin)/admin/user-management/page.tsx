@@ -3,9 +3,9 @@ import UserList from "./_components/user_list";
 import prisma from "@/prisma/client";
 
 export default async function UserManagement({
-  searchParams: { query },
+  searchParams: { query, groupId },
 }: {
-  searchParams: Record<"page" | "query", string | undefined>;
+  searchParams: Record<"page" | "query" | "groupId", string | undefined>;
 }) {
   const users = await prisma.user.findMany({
     where: {
@@ -17,7 +17,9 @@ export default async function UserManagement({
           { email: { contains: query, mode: "insensitive" } },
         ],
       }),
+      ...(groupId && { groupId }),
     },
+    include: { group: { select: { id: true, name: true } } },
     orderBy: { lastName: "asc" },
   });
 
