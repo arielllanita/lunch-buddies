@@ -25,6 +25,6 @@ export async function updateSupplier(data: SupplierUpdate, id: string) {
 }
 
 export async function removeSupplier(id: string) {
-  const supplier = await prisma.supplier.delete({ where: { id } });
+  const supplier = await prisma.supplier.update({ where: { id }, data: { isActive: false } });
   return supplier;
 }

@@ -6,10 +6,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
-  FormMessage
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +21,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 import { formSchema } from "../_utils/formSchema";
+import { Switch } from "@/components/ui/switch";
 
 export default function AddGroup() {
   const [showForm, setshowForm] = useState(false);
@@ -33,6 +35,7 @@ export default function AddGroup() {
       contactNumber: "",
       email: "",
       isFreeForFirstMainOrder: false,
+      isFreeForFirstSideOrder: false,
       name: "",
     },
   });
@@ -44,6 +47,7 @@ export default function AddGroup() {
       address: values.address,
       contactNumber: values.contactNumber,
       isFreeForFirstMainOrder: values.isFreeForFirstMainOrder,
+      isFreeForFirstSideOrder: values.isFreeForFirstSideOrder,
     });
     toast.success(`${values.name} added successfully!`);
     form.reset();
@@ -65,8 +69,8 @@ export default function AddGroup() {
           <CardContent className="p-4">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)}>
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="grid col-span-2 grid-cols-2 gap-3">
+                <div className="grid grid-cols-5 gap-3">
+                  <div className="grid col-span-4 grid-cols-2 gap-3">
                     <FormField
                       control={form.control}
                       name="name"
@@ -123,20 +127,37 @@ export default function AddGroup() {
                       )}
                     />
 
-                    {/* <FormField
+                    <FormField
                       control={form.control}
                       name="isFreeForFirstMainOrder"
                       render={({ field }) => (
-                        <FormItem className="space-y-0 flex">
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                          <div className="space-y-0.5">
+                            <FormLabel>Main Order</FormLabel>
+                            <FormDescription>Free for the first main order.</FormDescription>
+                          </div>
                           <FormControl>
                             <Switch checked={field.value} onCheckedChange={field.onChange} />
                           </FormControl>
-                          <FormDescription className="text-base ml-2">
-                            Free first main order
-                          </FormDescription>
                         </FormItem>
                       )}
-                    /> */}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="isFreeForFirstSideOrder"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                          <div className="space-y-0.5">
+                            <FormLabel>Side Order</FormLabel>
+                            <FormDescription>Free for the first side order.</FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch checked={field.value} onCheckedChange={field.onChange} />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
                   </div>
 
                   <div className="flex flex-col gap-3">

@@ -30,8 +30,9 @@ export default function Reports({ orders }: ReportsProps) {
   }));
 
   let numOfEmployeesGrandTotal = 0;
-  let extraOrderAmountGrandTotal = 0;
-  let companyOrderAmountGrandTotal = 0;
+  let actualCostGrandTotal = 0;
+  let sellingPriceGrandTotal = 0;
+  let profitGrandTotal = 0;
 
   const ordersByDateGroup = groupBy(orders, (o) => format(o.createdAt, "yyyy-MM-dd"));
 
@@ -40,26 +41,29 @@ export default function Reports({ orders }: ReportsProps) {
 
     const totals = ordersByDate.reduce(
       (acc, order) => {
-        acc.extraOrders += order.total;
-        acc.companyOrders += order.discount;
+        acc.actualCost += order.actualPrice;
+        acc.sellingPrice += order.dishPrice;
+
         return acc;
       },
-      { extraOrders: 0, companyOrders: 0 },
+      { actualCost: 0, sellingPrice: 0 },
     );
 
     const numOfEmployees = uniqBy(ordersByDate, (o) => o.userId).length;
-    const extraOrderAmount = totals.extraOrders;
-    const companyOrderAmount = totals.companyOrders;
+    const { actualCost, sellingPrice } = totals;
+    const profit = sellingPrice - actualCost;
 
     numOfEmployeesGrandTotal += numOfEmployees;
-    extraOrderAmountGrandTotal += extraOrderAmount;
-    companyOrderAmountGrandTotal += companyOrderAmount;
+    actualCostGrandTotal += actualCost;
+    sellingPriceGrandTotal += sellingPrice;
+    profitGrandTotal += profit;
 
     return {
       date: key,
       numOfEmployees,
-      extraOrderAmount,
-      companyOrderAmount,
+      actualCost,
+      sellingPrice,
+      profit,
     };
   });
 
@@ -96,9 +100,10 @@ export default function Reports({ orders }: ReportsProps) {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Date</TableHead>
-                    <TableHead>No. of Employees</TableHead>
-                    <TableHead>Company Order Amount</TableHead>
-                    <TableHead>Extra Order Amount</TableHead>
+                    <TableHead># of Emps</TableHead>
+                    <TableHead>Selling Price</TableHead>
+                    <TableHead>Actual Cost</TableHead>
+                    <TableHead>Profit</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -106,8 +111,9 @@ export default function Reports({ orders }: ReportsProps) {
                     <TableRow key={o.date}>
                       <TableCell>{o.date}</TableCell>
                       <TableCell>{o.numOfEmployees}</TableCell>
-                      <TableCell>{priceFormat(o.companyOrderAmount)}</TableCell>
-                      <TableCell>{priceFormat(o.extraOrderAmount)}</TableCell>
+                      <TableCell>{priceFormat(o.sellingPrice)}</TableCell>
+                      <TableCell>{priceFormat(o.actualCost)}</TableCell>
+                      <TableCell>{priceFormat(o.profit)}</TableCell>
                     </TableRow>
                   ))}
 
@@ -118,10 +124,10 @@ export default function Reports({ orders }: ReportsProps) {
                         {numOfEmployeesGrandTotal}
                       </TableCell>
                       <TableCell className="font-bold text-white">
-                        {priceFormat(companyOrderAmountGrandTotal)}
+                        {priceFormat(sellingPriceGrandTotal)}
                       </TableCell>
                       <TableCell className="font-bold text-white">
-                        {priceFormat(extraOrderAmountGrandTotal)}
+                        {priceFormat(actualCostGrandTotal)}
                       </TableCell>
                     </TableRow>
                   )}

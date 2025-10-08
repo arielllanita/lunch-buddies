@@ -1,13 +1,14 @@
 "use client";
 
 import { ClientDataTable } from "@/components/client-data-table";
+import { GroupFilter } from "@/components/group-filter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 import { useParams } from "next/navigation";
-import { type structureTableData } from "../_helpers/structure_table_data";
 import { toast } from "sonner";
+import { type structureTableData } from "../_helpers/structure_table_data";
 
 type OrderListProps = {
   orders: ReturnType<typeof structureTableData>;
@@ -15,7 +16,7 @@ type OrderListProps = {
   appUrl?: string;
 };
 
-export default function OrderList({ orders, addShareButton = true, appUrl = '' }: OrderListProps) {
+export default function OrderList({ orders, addShareButton = true, appUrl = "" }: OrderListProps) {
   const params = useParams<{ date: string }>();
 
   // Check if any order has a sideDish
@@ -123,28 +124,33 @@ export default function OrderList({ orders, addShareButton = true, appUrl = '' }
       <CardContent className="px-3 py-4">
         <div className="flex justify-between mb-4">
           <h1 className="text-3xl">Orders List</h1>
-          {addShareButton && (
-            <Button
-              variant={"outline"}
-              className="border-primary text-primary hover:text-primary"
-              onClick={async () => {
-                const orderSummaryUrl = `/supplier/order-summary/${params.date}`;
-                try {
-                  await navigator.share({
-                    title: `Order Summary - ${params.date}`,
-                    text: `Check out the order summary for ${params.date}`,
-                    url: orderSummaryUrl,
-                  });
-                } catch (err) {
-                  // Copy to clipboard fallback
-                  await navigator.clipboard.writeText(`${appUrl}${orderSummaryUrl}`);
-                  toast.success("Link copied to clipboard");
-                }
-              }}
-            >
-              Share this report <ShareSvg />
-            </Button>
-          )}
+
+          <div className="flex items-center justify-center gap-2">
+            <GroupFilter />
+
+            {addShareButton && (
+              <Button
+                variant={"outline"}
+                className="border-primary text-primary hover:text-primary"
+                onClick={async () => {
+                  const orderSummaryUrl = `/supplier/order-summary/${params.date}`;
+                  try {
+                    await navigator.share({
+                      title: `Order Summary - ${params.date}`,
+                      text: `Check out the order summary for ${params.date}`,
+                      url: orderSummaryUrl,
+                    });
+                  } catch (err) {
+                    // Copy to clipboard fallback
+                    await navigator.clipboard.writeText(`${appUrl}${orderSummaryUrl}`);
+                    toast.success("Link copied to clipboard");
+                  }
+                }}
+              >
+                Share this report <ShareSvg />
+              </Button>
+            )}
+          </div>
         </div>
         <ClientDataTable columns={columns} data={orders} />
       </CardContent>

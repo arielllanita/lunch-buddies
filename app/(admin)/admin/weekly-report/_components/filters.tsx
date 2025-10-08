@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import DownloadXlsBtn from "./download_xls_btn";
+import { GroupFilter } from "@/components/group-filter";
 
 type Orders = Prisma.OrderGetPayload<{
   include: {
@@ -70,20 +71,26 @@ export default function Filters({
 
   return (
     <div className="flex justify-between">
-      <div className="grid gap-2">
-        <Label>Supplier</Label>
-        <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Supplier name" />
-          </SelectTrigger>
-          <SelectContent>
-            {suppliers.map((supplier) => (
-              <SelectItem key={supplier.id} value={supplier.id}>
-                {supplier.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex gap-3">
+        <div className="grid gap-2">
+          <Label>Supplier</Label>
+          <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue placeholder="Supplier name" />
+            </SelectTrigger>
+            <SelectContent>
+              {suppliers.map((supplier) => (
+                <SelectItem key={supplier.id} value={supplier.id}>
+                  {supplier.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="grid gap-2">
+          <Label>Group</Label>
+          <GroupFilter />
+        </div>
       </div>
 
       <div className="flex items-end gap-3">

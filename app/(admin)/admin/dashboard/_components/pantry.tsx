@@ -43,6 +43,7 @@ import { DashboardContext } from "../_context/dashboard.context";
 import { IDashboardAction, IDashboardState } from "../_context/dashboard.reducer";
 import CutoffTime from "./cutoff";
 import TimeSwitch from "./time_switch";
+import { getGroups } from "@/actions/group.action";
 
 export default function Pantry() {
   const { state, dispatch } = useContext(DashboardContext);
@@ -71,6 +72,14 @@ export default function Pantry() {
       }
     })();
   }, [date, dispatch, state.triggerFetch]);
+
+  // Get group list
+  useEffect(() => {
+    (async () => {
+      const res = await getGroups({ isActive: true });
+      dispatch({ type: "ADD_GROUP", payload: res.map((x) => ({ id: x.id, name: x.name })) });
+    })();
+  }, [dispatch]);
 
   const handleUpdatePantry = () => {
     if (state.isPantryUpdating) dispatch({ type: "TRIGGER_FETCH" });

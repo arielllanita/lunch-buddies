@@ -1,12 +1,12 @@
 import { getAppConfig } from "@/lib/app_config";
 import prisma from "@/prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
+import { DefaultArgs } from "@prisma/client/runtime/library";
 import { isBefore, parse } from "date-fns";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
 import { sumBy } from "lodash";
 import { CreateOrder } from "../order.actions";
-import { DefaultArgs } from "@prisma/client/runtime/library";
-import { Prisma, PrismaClient } from "@prisma/client";
 
 type PrismaClientTransaction = Omit<
   PrismaClient<Prisma.PrismaClientOptions, never, DefaultArgs>,
@@ -75,6 +75,7 @@ export async function createOrders(
         select: {
           type: true,
           price: true,
+          actualCost: true,
           supplier: { select: { isFreeMainDish: true, isFreeSideDish: true } },
         },
       },
@@ -97,6 +98,7 @@ export async function createOrders(
   const ordersData = data.map((order) => {
     const menu = menuMap[order.menuId];
     const dishPrice = menu.price;
+    const actualCost = menu.actualCost;
     const dishType = menu.type;
 
     let discount = 0;
@@ -119,6 +121,7 @@ export async function createOrders(
       quantity: order.orderQuantity,
       note: order.note,
       dishPrice,
+      actualCost,
       discount,
       total,
       userId,

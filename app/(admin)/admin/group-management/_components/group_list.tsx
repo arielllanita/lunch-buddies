@@ -17,6 +17,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -26,12 +27,13 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Group } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Trash2 } from "lucide-react";
+import { Check, Pencil, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { formSchema } from "../_utils/formSchema";
+import { Switch } from "@/components/ui/switch";
 
 export default function GroupList({ data }: { data: Group[] }) {
   const columns: ColumnDef<(typeof data)[number]>[] = [
@@ -48,8 +50,42 @@ export default function GroupList({ data }: { data: Group[] }) {
       header: "Contact Number",
     },
     {
-      accessorKey: "address",
-      header: "Address",
+      accessorKey: "isActive",
+      header: "Status",
+      cell: ({ row }) => {
+        const data = row.original;
+        return (
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium ${data.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+          >
+            {data.isActive ? "Active" : "Inactive"}
+          </span>
+        );
+      },
+    },
+    {
+      accessorKey: "isFreeForFirstMainOrder",
+      header: "Free First Main Order",
+      cell: ({ row }) => {
+        const data = row.original;
+        return data.isFreeForFirstMainOrder ? (
+          <Check size={20} color="green" />
+        ) : (
+          <X color="red" size={20} />
+        );
+      },
+    },
+    {
+      accessorKey: "isFreeForFirstSideOrder",
+      header: "Free First Side Order",
+      cell: ({ row }) => {
+        const data = row.original;
+        return data.isFreeForFirstSideOrder ? (
+          <Check size={20} color="green" />
+        ) : (
+          <X color="red" size={20} />
+        );
+      },
     },
     {
       id: "actions",
@@ -121,6 +157,7 @@ function EditForm({ data }: { data: Group }) {
       address: data.address,
       contactNumber: data.contactNumber,
       isFreeForFirstMainOrder: data.isFreeForFirstMainOrder,
+      isFreeForFirstSideOrder: data.isFreeForFirstSideOrder,
     },
   });
 
@@ -132,8 +169,9 @@ function EditForm({ data }: { data: Group }) {
         address: values.address,
         contactNumber: values.contactNumber,
         isFreeForFirstMainOrder: values.isFreeForFirstMainOrder,
+        isFreeForFirstSideOrder: values.isFreeForFirstSideOrder,
       },
-      data.id
+      data.id,
     );
     toast.success(`${values.name} updated successfully!`);
     router.refresh();
@@ -203,11 +241,45 @@ function EditForm({ data }: { data: Group }) {
               </FormItem>
             )}
           />
+
+          <FormField
+            control={form.control}
+            name="isFreeForFirstMainOrder"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm col-span-2">
+                <div className="space-y-0.5">
+                  <FormLabel>Main Order</FormLabel>
+                  <FormDescription>Free for the first main order.</FormDescription>
+                </div>
+                <FormControl>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="isFreeForFirstSideOrder"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm col-span-2">
+                <div className="space-y-0.5">
+                  <FormLabel>Side Order</FormLabel>
+                  <FormDescription>Free for the first side order.</FormDescription>
+                </div>
+                <FormControl>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                </FormControl>
+              </FormItem>
+            )}
+          />
         </div>
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button type="submit" className="bg-primary">Save changes</Button>
+            <Button type="submit" className="bg-primary">
+              Save changes
+            </Button>
           </DialogClose>
         </DialogFooter>
       </form>
@@ -229,12 +301,14 @@ function DeleteForm({ data }: { data: Group }) {
       <DialogHeader>
         <DialogTitle>Archive Group</DialogTitle>
         <DialogDescription>
-          This will set the group to inactive. You can restore it by editing later.
+          This will set the group to inactive. You can reactivate it by contacting the DITS.
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
         <DialogClose asChild>
-          <Button onClick={onDelete} className="bg-destructive">Confirm</Button>
+          <Button onClick={onDelete} className="bg-destructive">
+            Confirm
+          </Button>
         </DialogClose>
       </DialogFooter>
     </div>

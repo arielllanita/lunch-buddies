@@ -43,6 +43,7 @@ model Supplier {
   name           String   @unique
   isFreeMainDish Boolean
   isFreeSideDish Boolean
+  isActive       Boolean  @default(true)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   dish           Dish[]
@@ -57,6 +58,7 @@ model Group {
   address                 String
   contactNumber           String
   isFreeForFirstMainOrder Boolean  @default(false)
+  isFreeForFirstSideOrder Boolean  @default(false)
   isActive                Boolean  @default(true)
   createdAt               DateTime @default(now())
   updatedAt               DateTime @updatedAt
@@ -98,17 +100,18 @@ model Menu {
 }
 
 model Order {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  dishPrice Float
-  quantity  Int
-  total     Float
-  discount  Float
-  note      String   @default("")
-  createdAt DateTime @default(now())
-  menu      Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
-  menuId    String   @db.ObjectId
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String   @db.ObjectId
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  actualPrice Float    @default(0.0) // New field for actual cost of the dish
+  dishPrice   Float
+  quantity    Int
+  total       Float
+  discount    Float
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+  menu        Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  menuId      String   @db.ObjectId
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String   @db.ObjectId
 
   @@index([createdAt, userId])
   @@map("orders")

@@ -1,10 +1,18 @@
 "use client";
 
 import { deactivateUser, updatePwAndRole } from "@/actions/user.action";
-import { ClientDataTable } from "@/components/client-data-table";
 import { PasswordInput } from "@/components/input_password";
+import { ServerDataTable } from "@/components/server-data-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import {
   Dialog,
   DialogClose,
@@ -27,35 +35,26 @@ import {
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import { ChevronsUpDown, Check } from "lucide-react";
-import { cn } from "@/lib/utils";
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { $Enums, Prisma, User } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
-import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
+import { ArrowUpDown, Check, ChevronsUpDown, Pencil, Trash2 } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import z from "zod";
-import InputSearch from "./input_search";
-import Image from "next/image";
 import { toast } from "sonner";
+import z from "zod";
 import GroupUserFilter from "./group_user_filter";
+import InputSearch from "./input_search";
 
 // db.getCollection("users").updateMany({}, {$set: {groupId: ObjectId("68e3d1c827686ad8e56d06cf")}})
 
@@ -65,10 +64,11 @@ type PageProps = {
   users: Prisma.UserGetPayload<{
     include: { group: { select: { id: true; name: true } } };
   }>[];
+  totalUsers: number;
   groups: GroupItem[];
 };
 
-export default function UserList({ users, groups }: PageProps) {
+export default function UserList({ users, groups, totalUsers }: PageProps) {
   const columns: ColumnDef<(typeof users)[number]>[] = [
     {
       accessorKey: "firstName",
@@ -81,6 +81,20 @@ export default function UserList({ users, groups }: PageProps) {
     {
       accessorKey: "email",
       header: "Email",
+    },
+    {
+      accessorKey: "isActive",
+      header: "Status",
+      cell: ({ row }) => {
+        const data = row.original;
+        return (
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium ${data.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+          >
+            {data.isActive ? "Active" : "Inactive"}
+          </span>
+        );
+      },
     },
     {
       accessorKey: "group.name",
@@ -136,7 +150,7 @@ export default function UserList({ users, groups }: PageProps) {
           </div>
         </div>
 
-        <ClientDataTable columns={columns} data={users} />
+        <ServerDataTable columns={columns} data={users} totalCount={totalUsers} />
       </CardContent>
     </Card>
   );
@@ -326,43 +340,20 @@ function UpdateDialog(props: { user: User; groups: GroupItem[] }) {
                 render={({ field }) => (
                   <FormItem className="flex-1">
                     <FormLabel>Group</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button variant="outline" role="combobox" className={"justify-between"}>
-                          {field.value
-                            ? props.groups.find((g) => g.id === field.value)?.name
-                            : "Select Group"}
-                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="p-0 w-[280px]">
-                        <Command>
-                          <CommandInput placeholder="Search group..." />
-                          <CommandList>
-                            <CommandEmpty>No group found.</CommandEmpty>
-                            <CommandGroup>
-                              {props.groups.map((g) => (
-                                <CommandItem
-                                  key={g.id}
-                                  value={g.name}
-                                  onSelect={() => {
-                                    field.onChange(g.id);
-                                  }}
-                                >
-                                  <Check
-                                    className={cn(
-                                      "mr-2 h-4 w-4",
-                                      field.value === g.id ? "opacity-100" : "opacity-0",
-                                    )}
-                                  />
-                                  {g.name}
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Role" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {props.groups.map((group) => (
+                          <SelectItem key={group.id} value={group.id}>
+                            {group.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

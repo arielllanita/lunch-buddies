@@ -14,14 +14,15 @@ import { structureTableData } from "../_helpers/structure_table_data";
 
 export default async function Page({
   params,
-  searchParams: { query },
+  searchParams: { query, groupId },
 }: {
   params: { date: string };
-  searchParams: { query: string };
+  searchParams: Record<"query" | "groupId", string | undefined>;
 }) {
   if (!isValidDateFormat(params.date)) notFound();
 
   const dateFilter = new Date(params.date);
+  const appUrl = process.env.NEXTAUTH_URL ?? "";
 
   const orders = await prisma.order.findMany({
     where: {
@@ -34,6 +35,7 @@ export default async function Page({
           { user: { firstName: { contains: query, mode: "insensitive" } } },
         ],
       }),
+      ...(groupId && { user: { groupId } }),
     },
     orderBy: { createdAt: "desc" },
     include: {
@@ -44,7 +46,7 @@ export default async function Page({
 
   const structuredOrders = structureTableData(orders);
 
-  const appUrl = process.env.NEXTAUTH_URL ?? "";
+  const groups = await prisma.group.findMany({ where: { isActive: true } });
 
   return (
     <div className="flex flex-col gap-6 p-7">
@@ -63,7 +65,7 @@ export default async function Page({
       </div>
 
       <Overview orders={orders} />
-      <OrderList orders={structuredOrders} appUrl={appUrl} />
+      <OrderList orders={structuredOrders} appUrl={appUrl} groups={groups} />
     </div>
   );
 }

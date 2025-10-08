@@ -30,8 +30,8 @@ export default function GroupUserFilter({ groups }: { groups: GroupItem[] }) {
   };
 
   return (
-    <Select onValueChange={onGroupChange}>
-      <SelectTrigger className="w-[180px]">
+    <Select onValueChange={onGroupChange} defaultValue={searchParams.get("groupId") || ""}>
+      <SelectTrigger className="max-w-[180px]">
         <SelectValue placeholder="View by group" />
       </SelectTrigger>
       <SelectContent>
