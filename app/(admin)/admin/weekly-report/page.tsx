@@ -9,7 +9,7 @@ import Reports from "./_components/reports";
 export default async function WeeklyReport({
   searchParams,
 }: {
-  searchParams: Record<"supplier" | "startDate" | "endDate", string>;
+  searchParams: Record<"supplier" | "startDate" | "endDate" | "groupId", string>;
 }) {
   const suppliers = await getSuppliers();
 
@@ -20,6 +20,7 @@ export default async function WeeklyReport({
     where: {
       createdAt: { gte: startOfDay(startDate), lte: endOfDay(endDate) },
       menu: { dish: { supplierId: searchParams.supplier ?? suppliers?.[0]?.id } },
+      ...(searchParams.groupId && { user: { groupId: searchParams.groupId } }),
     },
     orderBy: { createdAt: "desc" },
     include: {

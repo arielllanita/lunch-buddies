@@ -5,6 +5,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -17,6 +18,8 @@ export function GroupFilter({ groups: g = [] }: { groups?: GroupItem[] }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
+
+  const CLEAR_SELECTION_KEY = "_show-all";
 
   const [groups, setgroups] = useState(g);
 
@@ -32,10 +35,10 @@ export function GroupFilter({ groups: g = [] }: { groups?: GroupItem[] }) {
     const groupId = value.trim();
     const params = new URLSearchParams(searchParams);
 
-    if (groupId) {
-      params.set("groupId", groupId);
-    } else {
+    if (groupId === CLEAR_SELECTION_KEY || !groupId) {
       params.delete("groupId");
+    } else {
+      params.set("groupId", groupId);
     }
 
     router.replace(`${pathname}?${params.toString()}`);
@@ -52,6 +55,8 @@ export function GroupFilter({ groups: g = [] }: { groups?: GroupItem[] }) {
             {v.name}
           </SelectItem>
         ))}
+        <SelectSeparator />
+        <SelectItem value={CLEAR_SELECTION_KEY}>Show all</SelectItem>
       </SelectContent>
     </Select>
   );

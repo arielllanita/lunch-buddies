@@ -129,6 +129,9 @@ export default function Reports({ orders }: ReportsProps) {
                       <TableCell className="font-bold text-white">
                         {priceFormat(actualCostGrandTotal)}
                       </TableCell>
+                      <TableCell className="font-bold text-white">
+                        {priceFormat(profitGrandTotal)}
+                      </TableCell>
                     </TableRow>
                   )}
                 </TableBody>

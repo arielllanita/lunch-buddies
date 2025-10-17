@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { formSchema } from "../_utils/formSchema";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 
 export default function GroupList({ data }: { data: Group[] }) {
   const columns: ColumnDef<(typeof data)[number]>[] = [
@@ -56,7 +57,10 @@ export default function GroupList({ data }: { data: Group[] }) {
         const data = row.original;
         return (
           <span
-            className={`px-2 py-1 rounded-full text-xs font-medium ${data.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+            className={cn(
+              "px-2 py-1 rounded-full text-xs font-medium",
+              data.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800",
+            )}
           >
             {data.isActive ? "Active" : "Inactive"}
           </span>
@@ -158,6 +162,7 @@ function EditForm({ data }: { data: Group }) {
       contactNumber: data.contactNumber,
       isFreeForFirstMainOrder: data.isFreeForFirstMainOrder,
       isFreeForFirstSideOrder: data.isFreeForFirstSideOrder,
+      isActive: data.isActive,
     },
   });
 
@@ -170,6 +175,7 @@ function EditForm({ data }: { data: Group }) {
         contactNumber: values.contactNumber,
         isFreeForFirstMainOrder: values.isFreeForFirstMainOrder,
         isFreeForFirstSideOrder: values.isFreeForFirstSideOrder,
+        isActive: values.isActive,
       },
       data.id,
     );
@@ -238,6 +244,24 @@ function EditForm({ data }: { data: Group }) {
                   <Input type="text" placeholder="Contact Number" {...field} />
                 </FormControl>
                 <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="isActive"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm col-span-2">
+                <div className="space-y-0.5">
+                  <FormLabel>Status</FormLabel>
+                  <FormDescription>
+                    Deactivating this group will prevent its users to login and make orders.
+                  </FormDescription>
+                </div>
+                <FormControl>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                </FormControl>
               </FormItem>
             )}
           />

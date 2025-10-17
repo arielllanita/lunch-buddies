@@ -7,4 +7,5 @@ export const formSchema = z.object({
   contactNumber: z.string(),
   isFreeForFirstMainOrder: z.boolean(),
   isFreeForFirstSideOrder: z.boolean(),
+  isActive: z.boolean(),
 });
