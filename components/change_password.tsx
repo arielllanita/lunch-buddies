@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-
 import { updatePasswordWithOld } from "@/actions/user.action";
 import { PasswordInput } from "@/components/input_password";
 import { Button } from "@/components/ui/button";
@@ -33,9 +32,11 @@ const formSchema = z
     password: z
       .string()
       .min(6, { message: "Password must be at least 6 characters long" })
-      .regex(/[a-zA-Z0-9!@#^&*]+/, {
-        message: "Password must contain alphanumeric characters or symbols",
-      }), // a-z A-Z 0-9 !@#^&*
+      .max(20, { message: "Password must be less than 20 characters long" })
+      .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$/, {
+        message:
+          "Password must have at least one lowercase letter, one uppercase letter, one number, and one symbol",
+      }),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -55,6 +56,7 @@ export default function ChangePassword({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      oldPassword: "",
       password: "",
       confirmPassword: "",
     },
@@ -104,7 +106,7 @@ export default function ChangePassword({
                   <FormItem>
                     <FormLabel>Old Password</FormLabel>
                     <FormControl>
-                      <PasswordInput id="oldPassword" {...field} />
+                      <PasswordInput aria-describedby="Old Password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -118,10 +120,12 @@ export default function ChangePassword({
                   <FormItem>
                     <FormLabel>New Password</FormLabel>
                     <FormControl>
-                      <PasswordInput id="password" {...field} />
+                      <PasswordInput aria-describedby="New Password" {...field} />
                     </FormControl>
                     <FormDescription>
-                      Use only letters (a-z, A-Z), numbers (0-9), and !@#^&*
+                      Password must be at least 6 characters long and less than 20 characters long.
+                      Password must have at least one lowercase letter, one uppercase letter, one
+                      number, and one symbol.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -135,7 +139,7 @@ export default function ChangePassword({
                   <FormItem>
                     <FormLabel>Confirm New Password</FormLabel>
                     <FormControl>
-                      <PasswordInput id="confirmPassword" {...field} />
+                      <PasswordInput aria-describedby="Confirm New Password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
