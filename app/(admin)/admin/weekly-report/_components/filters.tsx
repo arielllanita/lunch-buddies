@@ -19,22 +19,22 @@ import { GroupFilter } from "@/components/group-filter";
 
 type Orders = Prisma.OrderGetPayload<{
   include: {
-    user: { select: { firstName: true; lastName: true; email: true } };
+    user: {
+      select: { firstName: true; lastName: true; email: true; group: { select: { name: true } } };
+    };
     menu: { include: { dish: { include: { supplier: true } } } };
   };
 }>[];
 
-export default function Filters({
-  suppliers,
-  orders,
-  startDate,
-  endDate,
-}: {
+type Props = {
   suppliers: Supplier[];
   orders: Orders;
   startDate: Date;
   endDate: Date;
-}) {
+  groups?: { id: string; name: string }[];
+};
+
+export default function Filters({ suppliers, orders, startDate, endDate, groups = [] }: Props) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -89,7 +89,7 @@ export default function Filters({
         </div>
         <div className="grid gap-2">
           <Label>Group</Label>
-          <GroupFilter />
+          <GroupFilter groups={groups} />
         </div>
       </div>
 

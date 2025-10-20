@@ -16,7 +16,9 @@ import { groupBy, uniqBy } from "lodash";
 type ReportsProps = {
   orders: Prisma.OrderGetPayload<{
     include: {
-      user: { select: { firstName: true; lastName: true; email: true } };
+      user: {
+        select: { firstName: true, lastName: true, email: true, group: { select: { name: true } } },
+      },
       menu: { include: { dish: { include: { supplier: true } } } };
     };
   }>[];
@@ -50,12 +52,18 @@ export default function Reports({ orders }: ReportsProps) {
     );
 
     const numOfEmployees = uniqBy(ordersByDate, (o) => o.userId).length;
-    const { actualCost, sellingPrice } = totals;
-    const profit = sellingPrice - actualCost;
+
+    const actualPrices = ordersByDate.map((x) => x.actualPrice);
+    const actualCost = getMinMax(actualPrices);
+
+    const dishPrices = ordersByDate.map((x) => x.dishPrice);
+    const sellingPrice = getMinMax(dishPrices);
+
+    const profit = totals.sellingPrice - totals.actualCost;
 
     numOfEmployeesGrandTotal += numOfEmployees;
-    actualCostGrandTotal += actualCost;
-    sellingPriceGrandTotal += sellingPrice;
+    actualCostGrandTotal += totals.actualCost;
+    sellingPriceGrandTotal += totals.sellingPrice;
     profitGrandTotal += profit;
 
     return {
@@ -101,8 +109,8 @@ export default function Reports({ orders }: ReportsProps) {
                   <TableRow>
                     <TableHead>Date</TableHead>
                     <TableHead># of Emps</TableHead>
-                    <TableHead>Selling Price</TableHead>
-                    <TableHead>Actual Cost</TableHead>
+                    <TableHead>Sales</TableHead>
+                    <TableHead>Cost</TableHead>
                     <TableHead>Profit</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -111,8 +119,20 @@ export default function Reports({ orders }: ReportsProps) {
                     <TableRow key={o.date}>
                       <TableCell>{o.date}</TableCell>
                       <TableCell>{o.numOfEmployees}</TableCell>
-                      <TableCell>{priceFormat(o.sellingPrice)}</TableCell>
-                      <TableCell>{priceFormat(o.actualCost)}</TableCell>
+                      <TableCell>
+                        {typeof o.sellingPrice === "number" ? (
+                          priceFormat(o.sellingPrice)
+                        ) : (
+                          <>&#8369;{o.sellingPrice}</>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {typeof o.actualCost === "number" ? (
+                          priceFormat(o.actualCost)
+                        ) : (
+                          <>&#8369;{o.actualCost}</>
+                        )}
+                      </TableCell>
                       <TableCell>{priceFormat(o.profit)}</TableCell>
                     </TableRow>
                   ))}
@@ -143,3 +163,9 @@ export default function Reports({ orders }: ReportsProps) {
     </Card>
   );
 }
+
+const getMinMax = (numbers: number[]) => {
+  const max = Math.max.apply(null, numbers);
+  const min = Math.min.apply(null, numbers);
+  return max === min ? max.toString() : `${min}-${max}`;
+};

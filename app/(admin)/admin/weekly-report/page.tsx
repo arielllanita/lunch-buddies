@@ -5,12 +5,32 @@ import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
 import Filters from "./_components/filters";
 import Reports from "./_components/reports";
+import { getGroups } from "@/actions/group.action";
+import { notFound, redirect } from "next/navigation";
+import { isValidDateFormat } from "@/lib/utils";
 
 export default async function WeeklyReport({
   searchParams,
 }: {
   searchParams: Record<"supplier" | "startDate" | "endDate" | "groupId", string>;
 }) {
+  const groups = await getGroups({ isActive: true }, { id: true, name: true });
+
+  if (!searchParams.groupId && groups.length > 0) {
+    const params = new URLSearchParams(searchParams);
+    params.set("groupId", groups[0].id);
+    // Cleanly set filters and handle invalid date formats
+    ["supplier", "startDate", "endDate"].forEach((key) => {
+      const value = searchParams[key as keyof typeof searchParams];
+      if (["startDate", "endDate"].includes(key) && value && !isValidDateFormat(value)) {
+        params.delete(key);
+      } else if (value) {
+        params.set(key, value);
+      }
+    });
+    redirect(`/admin/weekly-report?${params.toString()}`);
+  }
+
   const suppliers = await getSuppliers();
 
   const startDate = searchParams.startDate ? new Date(searchParams.startDate) : new Date();
@@ -24,7 +44,9 @@ export default async function WeeklyReport({
     },
     orderBy: { createdAt: "desc" },
     include: {
-      user: { select: { firstName: true, lastName: true, email: true } },
+      user: {
+        select: { firstName: true, lastName: true, email: true, group: { select: { name: true } } },
+      },
       menu: { include: { dish: { include: { supplier: true } } } },
     },
   });
@@ -33,7 +55,13 @@ export default async function WeeklyReport({
     <div className="flex flex-col gap-6 p-7">
       <h1 className="text-4xl">Weekly Report</h1>
 
-      <Filters suppliers={suppliers} orders={orders} startDate={startDate} endDate={endDate} />
+      <Filters
+        suppliers={suppliers}
+        orders={orders}
+        startDate={startDate}
+        endDate={endDate}
+        groups={groups}
+      />
       <Reports orders={orders} />
     </div>
   );

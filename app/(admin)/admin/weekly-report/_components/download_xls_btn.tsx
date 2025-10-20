@@ -7,7 +7,9 @@ import { groupBy, sumBy, uniqBy } from "lodash";
 
 type Orders = Prisma.OrderGetPayload<{
   include: {
-    user: { select: { firstName: true; lastName: true; email: true } };
+    user: {
+      select: { firstName: true, lastName: true, email: true, group: { select: { name: true } } },
+    },
     menu: { include: { dish: { include: { supplier: true } } } };
   };
 }>[];
@@ -38,7 +40,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
 
     // --------- EMPLOYEE ORDERS NAME SHEET
     const ws1 = workbook.addWorksheet("Employee Orders Name", {
-      views: [{ state: "frozen", ySplit: 3 }],
+      views: [{ state: "frozen", ySplit: 4 }],
     });
 
     const ws1Header = ws1.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
@@ -71,10 +73,17 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     const ws1Info = ws1.insertRow(1, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
     ws1.mergeCells("A1:D1");
     styleHeader(ws1Info, { bold: false });
-    const ws1Period = ws1.insertRow(2, [
-      `Lunch Orders List. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
+
+    const ws1Group = ws1.insertRow(2, [
+      `Group: ${orders[0].user.group.name}`,
     ]);
     ws1.mergeCells("A2:D2");
+    styleHeader(ws1Group, { bold: false });
+
+    const ws1Period = ws1.insertRow(3, [
+      `Lunch Orders List. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
+    ]);
+    ws1.mergeCells("A3:D3");
     styleHeader(ws1Period, { bold: false });
 
     // --------- ACCOUNTING SHEET
@@ -122,23 +131,29 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     ws2.mergeCells("A2:D2");
     styleHeader(ws2Period, { bold: false });
 
-    // --------- GRAND TOTAL
-    const ws3 = workbook.addWorksheet("Grand Total", {
-      views: [{ state: "frozen", ySplit: 1 }],
-    });
-
-    const ws3Header = ws3.addRow(["Total Employees", "Total Price", "Grand Total"]);
-    styleHeader(ws3Header, { bold: false });
-
-    ws3.addRow([
-      grandTotalUsers,
-      Math.max(
-        ...orders.filter((o) => ["MAIN", "SIDE"].includes(o.menu.dish.type)).map((o) => o.discount),
-      ),
-      grandTotalAmount,
+    const ws2Group = ws2.insertRow(3, [
+      `Group: ${orders[0].user.group.name}`,
     ]);
+    ws2.mergeCells("A3:D3");
+    styleHeader(ws2Group, { bold: false });
 
-    setColumnWidth(ws3);
+    // --------- GRAND TOTAL
+    // const ws3 = workbook.addWorksheet("Grand Total", {
+    //   views: [{ state: "frozen", ySplit: 1 }],
+    // });
+
+    // const ws3Header = ws3.addRow(["Total Employees", "Total Price", "Grand Total"]);
+    // styleHeader(ws3Header, { bold: false });
+
+    // ws3.addRow([
+    //   grandTotalUsers,
+    //   Math.max(
+    //     ...orders.filter((o) => ["MAIN", "SIDE"].includes(o.menu.dish.type)).map((o) => o.discount),
+    //   ),
+    //   grandTotalAmount,
+    // ]);
+
+    // setColumnWidth(ws3);
 
     // --------- LUNCH EXTRA ORDERS
     const ws4 = workbook.addWorksheet("Lunch Extra Orders", {
