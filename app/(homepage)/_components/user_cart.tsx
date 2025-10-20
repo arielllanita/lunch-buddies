@@ -60,7 +60,7 @@ export default function UserCart() {
       <Dialog
         open={state.dialogs.cart}
         onOpenChange={(open) => {
-          dispatch({ type: "SET_OPEN_DIALOGS", payload: { cart: open } });
+          dispatch({ type: "SET_OPEN_DIALOGS", payload: { cart: open, order: false } });
         }}
       >
         <DialogTrigger asChild>
@@ -202,7 +202,13 @@ export default function UserCart() {
                   <Button
                     className="w-full"
                     disabled={state.cart.length === 0}
-                    onClick={() => setIsOrderConfirmAlertOpen(true)}
+                    onClick={() => {
+                      dispatch({
+                        type: "SET_OPEN_DIALOGS",
+                        payload: { cart: false, order: false },
+                      });
+                      setIsOrderConfirmAlertOpen(true);
+                    }}
                   >
                     Confirm my Orders <ChevronRight />
                   </Button>
@@ -215,19 +221,18 @@ export default function UserCart() {
 
       <OrderConfirmation
         isAlertOpen={isOrderConfirmAlertOpen}
-        setIsAlertState={setIsOrderConfirmAlertOpen}
+        onClose={() => setIsOrderConfirmAlertOpen(false)}
       />
     </>
   );
 }
 
-function OrderConfirmation({
-  isAlertOpen,
-  setIsAlertState,
-}: {
+type OrderConfirmationProps = {
   isAlertOpen: boolean;
-  setIsAlertState: (b: boolean) => void;
-}) {
+  onClose: () => void;
+};
+
+function OrderConfirmation({ isAlertOpen, onClose }: OrderConfirmationProps) {
   const { state, dispatch, socket } = useContext(HomepageContext);
 
   const [isPending, startTransition] = useTransition();
@@ -254,13 +259,13 @@ function OrderConfirmation({
         dispatch({ type: "CLEAR_CART" });
 
         setTimeout(() => {
-          setIsAlertState(false);
+          onClose();
         }, 2000);
         setTimeout(() => {
           setIsOrderSubmitSuccess(false);
         }, 2200);
       } else {
-        setIsAlertState(false);
+        onClose();
         toast.error(msg);
       }
     });
@@ -268,7 +273,11 @@ function OrderConfirmation({
 
   return (
     <AlertDialog open={isAlertOpen}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onCloseAutoFocus={() => {
+          document.body.style.pointerEvents = "auto";
+        }}
+      >
         <div className="flex justify-center">
           <Image
             src={isOrderSubmitSuccess ? "/svg/check.svg" : "/svg/question-help.svg"}
@@ -293,7 +302,7 @@ function OrderConfirmation({
         </AlertDialogHeader>
         {!isOrderSubmitSuccess && (
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending} onClick={() => setIsAlertState(false)}>
+            <AlertDialogCancel disabled={isPending} onClick={onClose}>
               Cancel Order
             </AlertDialogCancel>
             <AlertDialogAction loading={isPending} onClick={submitOrders}>
