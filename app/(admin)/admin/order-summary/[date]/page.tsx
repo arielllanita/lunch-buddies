@@ -3,7 +3,7 @@ import { isValidDateFormat } from "@/lib/utils";
 import prisma from "@/prisma/client";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import DatePick from "../_components/date_pick";
 import DownloadXlsBtn from "../_components/download_xls_btn";
 import InputSearch from "../_components/input_search";
@@ -11,6 +11,7 @@ import OrderList from "../_components/order_list";
 import Overview from "../_components/overview";
 import RefreshBtn from "../_components/refresh_btn";
 import { structureTableData } from "../_helpers/structure_table_data";
+import { getGroups } from "@/actions/group.action";
 
 export default async function Page({
   params,
@@ -20,6 +21,14 @@ export default async function Page({
   searchParams: Record<"query" | "groupId", string | undefined>;
 }) {
   if (!isValidDateFormat(params.date)) notFound();
+
+  const groups = await getGroups({ isActive: true }, { id: true, name: true });
+
+  if (!groupId && groups.length > 0) {
+    redirect(
+      `/admin/order-summary/${params.date}?groupId=${groups[0].id}${(query && `&query=${encodeURIComponent(query)}`) || ""}`,
+    );
+  }
 
   const dateFilter = new Date(params.date);
   const appUrl = process.env.NEXTAUTH_URL ?? "";
@@ -45,8 +54,6 @@ export default async function Page({
   });
 
   const structuredOrders = structureTableData(orders);
-
-  const groups = await prisma.group.findMany({ where: { isActive: true } });
 
   return (
     <div className="flex flex-col gap-6 p-7">

@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${font.className} subpixel-antialiased`}>
+      <body className={`${font.className} subpixel-antialiased`} suppressHydrationWarning>
         {children}
         <Toaster richColors />
       </body>

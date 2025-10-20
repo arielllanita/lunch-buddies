@@ -14,7 +14,12 @@ import { useEffect, useState } from "react";
 
 type GroupItem = { id: string; name: string };
 
-export function GroupFilter({ groups: g = [] }: { groups?: GroupItem[] }) {
+type Props = {
+  groups?: GroupItem[];
+  includeShowAll?: boolean;
+};
+
+export function GroupFilter({ groups: g = [], includeShowAll = true }: Props) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -55,8 +60,13 @@ export function GroupFilter({ groups: g = [] }: { groups?: GroupItem[] }) {
             {v.name}
           </SelectItem>
         ))}
-        <SelectSeparator />
-        <SelectItem value={CLEAR_SELECTION_KEY}>Show all</SelectItem>
+
+        {includeShowAll && (
+          <>
+            <SelectSeparator />
+            <SelectItem value={CLEAR_SELECTION_KEY}>Show all</SelectItem>
+          </>
+        )}
       </SelectContent>
     </Select>
   );

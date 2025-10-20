@@ -9,14 +9,22 @@ import { ArrowUpDown } from "lucide-react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { type structureTableData } from "../_helpers/structure_table_data";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 
 type OrderListProps = {
   orders: ReturnType<typeof structureTableData>;
   addShareButton?: boolean;
   appUrl?: string;
+  groups?: { id: string; name: string }[];
 };
 
-export default function OrderList({ orders, addShareButton = true, appUrl = "" }: OrderListProps) {
+export default function OrderList({
+  orders,
+  addShareButton = true,
+  appUrl = "",
+  groups = [],
+}: OrderListProps) {
   const params = useParams<{ date: string }>();
 
   // Check if any order has a sideDish
@@ -126,29 +134,22 @@ export default function OrderList({ orders, addShareButton = true, appUrl = "" }
           <h1 className="text-3xl">Orders List</h1>
 
           <div className="flex items-center justify-center gap-2">
-            <GroupFilter />
+            <div className="flex items-center gap-2">
+              <Label>Group</Label>
+              <GroupFilter groups={groups} includeShowAll={false} />
+            </div>
 
             {addShareButton && (
-              <Button
-                variant={"outline"}
-                className="border-primary text-primary hover:text-primary"
-                onClick={async () => {
-                  const orderSummaryUrl = `/supplier/order-summary/${params.date}`;
-                  try {
-                    await navigator.share({
-                      title: `Order Summary - ${params.date}`,
-                      text: `Check out the order summary for ${params.date}`,
-                      url: orderSummaryUrl,
-                    });
-                  } catch (err) {
-                    // Copy to clipboard fallback
-                    await navigator.clipboard.writeText(`${appUrl}${orderSummaryUrl}`);
-                    toast.success("Link copied to clipboard");
-                  }
-                }}
-              >
-                Share this report <ShareSvg />
-              </Button>
+              <>
+                <Separator orientation="vertical" className="mx-1" />
+                <Button
+                  variant={"outline"}
+                  className="border-primary text-primary hover:text-primary"
+                  onClick={() => handleShareReport(params, appUrl)}
+                >
+                  Share this report <ShareSvg />
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -156,6 +157,21 @@ export default function OrderList({ orders, addShareButton = true, appUrl = "" }
       </CardContent>
     </Card>
   );
+}
+
+async function handleShareReport(params: { date: string }, appUrl: string) {
+  const orderSummaryUrl = `/supplier/order-summary/${params.date}`;
+  try {
+    await navigator.share({
+      title: `Order Summary - ${params.date}`,
+      text: `Check out the order summary for ${params.date}`,
+      url: orderSummaryUrl,
+    });
+  } catch (err) {
+    // Copy to clipboard fallback
+    await navigator.clipboard.writeText(`${appUrl}${orderSummaryUrl}`);
+    toast.success("Link copied to clipboard");
+  }
 }
 
 const ShareSvg = () => {

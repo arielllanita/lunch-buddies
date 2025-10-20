@@ -4,9 +4,13 @@
 
 import prisma from "@/prisma/client";
 import { Prisma } from "@prisma/client";
+import { DefaultArgs } from "@prisma/client/runtime/library";
 
-export async function getGroups(options?: Prisma.GroupWhereInput) {
-  const groups = await prisma.group.findMany({ where: options, orderBy: { name: "asc" } });
+export async function getGroups(
+  options?: Prisma.GroupWhereInput,
+  select?: Prisma.GroupSelect<DefaultArgs>,
+) {
+  const groups = await prisma.group.findMany({ where: options, orderBy: { name: "asc" }, select });
   return groups;
 }
 
