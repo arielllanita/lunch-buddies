@@ -45,7 +45,19 @@ export default async function WeeklyReport({
     orderBy: { createdAt: "desc" },
     include: {
       user: {
-        select: { firstName: true, lastName: true, email: true, group: { select: { name: true } } },
+        select: {
+          firstName: true,
+          lastName: true,
+          email: true,
+          group: {
+            select: {
+              id: true,
+              name: true,
+              isFreeForFirstMainOrder: true,
+              isFreeForFirstSideOrder: true,
+            },
+          },
+        },
       },
       menu: { include: { dish: { include: { supplier: true } } } },
     },

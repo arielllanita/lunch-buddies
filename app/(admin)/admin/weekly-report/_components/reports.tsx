@@ -17,8 +17,20 @@ type ReportsProps = {
   orders: Prisma.OrderGetPayload<{
     include: {
       user: {
-        select: { firstName: true, lastName: true, email: true, group: { select: { name: true } } },
-      },
+        select: {
+          firstName: true;
+          lastName: true;
+          email: true;
+          group: {
+            select: {
+              id: true;
+              name: true;
+              isFreeForFirstMainOrder: true;
+              isFreeForFirstSideOrder: true;
+            };
+          };
+        };
+      };
       menu: { include: { dish: { include: { supplier: true } } } };
     };
   }>[];
@@ -33,6 +45,7 @@ export default function Reports({ orders }: ReportsProps) {
 
   let numOfEmployeesGrandTotal = 0;
   let actualCostGrandTotal = 0;
+  let discountGrandTotal = 0;
   let sellingPriceGrandTotal = 0;
   let profitGrandTotal = 0;
 
@@ -41,15 +54,48 @@ export default function Reports({ orders }: ReportsProps) {
   const summaryList = Object.keys(ordersByDateGroup).flatMap((key) => {
     const ordersByDate = ordersByDateGroup[key];
 
-    const totals = ordersByDate.reduce(
-      (acc, order) => {
-        acc.actualCost += order.actualPrice;
-        acc.sellingPrice += order.dishPrice;
+    const totals = ordersByDate
+      // .filter((o) => ["MAIN", "SIDE"].includes(o.menu.dish.type))
+      .reduce(
+        (acc, order) => {
+          // Sales (selling price before discount)
+          acc.sellingPrice += order.dishPrice;
+          // Cost
+          acc.actualCost += order.actualPrice;
+          // Discount
+          acc.discount += order.discount;
+          // Total revenue (after discount)
+          acc.total += order.total;
+          // Profit = Revenue - Cost (no need to subtract discount again)
+          // acc.profit += ((order.total + order.discount) - (order.actualPrice * order.quantity));
+          let profitFromDiscount = order.discount - order.actualPrice
+          profitFromDiscount = profitFromDiscount > 0 ? profitFromDiscount : 0;
 
-        return acc;
-      },
-      { actualCost: 0, sellingPrice: 0 },
-    );
+          let profitFromActualPrice = order.dishPrice - order.actualPrice;
+          profitFromActualPrice = profitFromActualPrice > 0 ? profitFromActualPrice : 0;
+
+          // let profit = order.total - profitFromDiscount - profitFromActualPrice;
+          let profit = profitFromActualPrice * order.quantity;
+          profit = profit > 0 ? profit : 0;
+          acc.profit += profit;
+
+          console.log("order", {
+            name: order.menu.dish.name,
+            dishPrice: order.dishPrice,
+            actualPrice: order.actualPrice,
+            discount: order.discount,
+            total: order.total,
+            profitFromDiscount,
+            profitFromActualPrice,
+            profit,
+          });
+
+          console.log("acc", acc);
+
+          return acc;
+        },
+        { actualCost: 0, sellingPrice: 0, discount: 0, total: 0, profit: 0 },
+      );
 
     const numOfEmployees = uniqBy(ordersByDate, (o) => o.userId).length;
 
@@ -59,12 +105,15 @@ export default function Reports({ orders }: ReportsProps) {
     const dishPrices = ordersByDate.map((x) => x.dishPrice);
     const sellingPrice = getMinMax(dishPrices);
 
-    const profit = totals.sellingPrice - totals.actualCost;
+    // const profit = totals.total - totals.actualCost;
+    const profit = totals.profit;
+    console.log("totals", totals);
 
     numOfEmployeesGrandTotal += numOfEmployees;
     actualCostGrandTotal += totals.actualCost;
+    discountGrandTotal += totals.discount;
     sellingPriceGrandTotal += totals.sellingPrice;
-    profitGrandTotal += profit;
+    profitGrandTotal += profit > 0 ? profit : 0;
 
     return {
       date: key,
@@ -133,7 +182,7 @@ export default function Reports({ orders }: ReportsProps) {
                           <>&#8369;{o.actualCost}</>
                         )}
                       </TableCell>
-                      <TableCell>{priceFormat(o.profit)}</TableCell>
+                      <TableCell>{priceFormat(o.profit > 0 ? o.profit : 0)}</TableCell>
                     </TableRow>
                   ))}
 
