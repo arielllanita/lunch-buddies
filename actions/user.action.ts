@@ -80,7 +80,7 @@ export async function updatePasswordById(pw: string, userId: string) {
 
 export async function updatePwAndRole(
   id: string,
-  data: { password?: string; role: $Enums.Role; groupId?: string }
+  data: { password?: string; role: $Enums.Role; groupId?: string },
 ) {
   // TODO: Update session user if they update their own data
 
@@ -97,4 +97,25 @@ export async function updatePwAndRole(
 
 export async function deactivateUser(id: string) {
   await prisma.user.update({ where: { id }, data: { isActive: false } });
+}
+
+export async function getUserGroup() {
+  const session = await getServerSession(auth_options);
+  const userId = session!.user.id as string;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      group: {
+        select: {
+          id: true,
+          name: true,
+          isFreeForFirstMainOrder: true,
+          isFreeForFirstSideOrder: true,
+        },
+      },
+    },
+  });
+
+  return user?.group;
 }

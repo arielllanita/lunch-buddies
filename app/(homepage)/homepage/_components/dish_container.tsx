@@ -30,8 +30,8 @@ export default function DishContainer({
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const isFreeFirstOrder =
-    (dish.supplier.isFreeMainDish && dish.type === "MAIN") ||
-    (dish.supplier.isFreeSideDish && dish.type === "SIDE");
+    (state.userGroup!.isFreeForFirstMainOrder && dish.type === "MAIN") ||
+    (state.userGroup!.isFreeForFirstSideOrder && dish.type === "SIDE");
 
   const isOutOfStock = totalOrder === quantity;
 
