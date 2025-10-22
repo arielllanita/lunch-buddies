@@ -89,7 +89,7 @@ export default function Filters({ suppliers, orders, startDate, endDate, groups 
         </div>
         <div className="grid gap-2">
           <Label>Group</Label>
-          <GroupFilter groups={groups} />
+          <GroupFilter includeShowAll={false} groups={groups} />
         </div>
       </div>
 

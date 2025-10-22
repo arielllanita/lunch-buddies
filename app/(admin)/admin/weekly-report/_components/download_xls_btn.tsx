@@ -288,9 +288,10 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     let grandTotalProfit = 0;
 
     Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE"].includes(o.menu.dish.type),
-      );
+      // const currentOrders = ordersByDate[date].filter((o) =>
+      //   ["MAIN", "SIDE"].includes(o.menu.dish.type),
+      // );
+      const currentOrders = ordersByDate[date];
 
       const uniqueUsers = uniqBy(currentOrders, "userId").length;
       grandTotalUsers += uniqueUsers;
@@ -348,7 +349,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     ]);
     styleHeader(ws4Header, { bold: false });
 
-    const extraOrders = orders.filter((o) => o.total > 0);
+    const extraOrders = orders.filter((o) => o.menu.dish.type === "EXTRA");
 
     extraOrders.forEach((o) => {
       // TODO: Correct the quantity
@@ -357,7 +358,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
         capitalCase(`${o.menu.dish.type} Dish`),
         `${o.user.firstName} ${o.user.lastName}`,
         o.menu.dish.name,
-        o.total / o.dishPrice,
+        o.quantity,
         o.dishPrice,
         o.total,
       ]);

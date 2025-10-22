@@ -68,29 +68,32 @@ export default function Reports({ orders }: ReportsProps) {
           acc.total += order.total;
           // Profit = Revenue - Cost (no need to subtract discount again)
           // acc.profit += ((order.total + order.discount) - (order.actualPrice * order.quantity));
-          let profitFromDiscount = order.discount - order.actualPrice
+
+          // NOTE: in case of multi-dish discount update this (currently we have free first main and side meal discount)
+          let profitFromDiscount = order.discount - order.actualPrice;
           profitFromDiscount = profitFromDiscount > 0 ? profitFromDiscount : 0;
 
           let profitFromActualPrice = order.dishPrice - order.actualPrice;
           profitFromActualPrice = profitFromActualPrice > 0 ? profitFromActualPrice : 0;
+          profitFromActualPrice = profitFromActualPrice * order.quantity;
 
           // let profit = order.total - profitFromDiscount - profitFromActualPrice;
-          let profit = profitFromActualPrice * order.quantity;
+          let profit = profitFromActualPrice - profitFromDiscount;
           profit = profit > 0 ? profit : 0;
           acc.profit += profit;
 
-          console.log("order", {
-            name: order.menu.dish.name,
-            dishPrice: order.dishPrice,
-            actualPrice: order.actualPrice,
-            discount: order.discount,
-            total: order.total,
-            profitFromDiscount,
-            profitFromActualPrice,
-            profit,
-          });
+          // console.log("order", {
+          //   name: order.menu.dish.name,
+          //   dishPrice: order.dishPrice,
+          //   actualPrice: order.actualPrice,
+          //   discount: order.discount,
+          //   total: order.total,
+          //   profitFromDiscount,
+          //   profitFromActualPrice,
+          //   profit,
+          // });
 
-          console.log("acc", acc);
+          // console.log("acc", acc);
 
           return acc;
         },
@@ -107,7 +110,7 @@ export default function Reports({ orders }: ReportsProps) {
 
     // const profit = totals.total - totals.actualCost;
     const profit = totals.profit;
-    console.log("totals", totals);
+    // console.log("totals", totals);
 
     numOfEmployeesGrandTotal += numOfEmployees;
     actualCostGrandTotal += totals.actualCost;
