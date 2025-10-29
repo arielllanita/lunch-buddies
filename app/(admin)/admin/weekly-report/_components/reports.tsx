@@ -66,8 +66,6 @@ export default function Reports({ orders }: ReportsProps) {
           acc.discount += order.discount;
           // Total revenue (after discount)
           acc.total += order.total;
-          // Profit = Revenue - Cost (no need to subtract discount again)
-          // acc.profit += ((order.total + order.discount) - (order.actualPrice * order.quantity));
 
           // NOTE: in case of multi-dish discount update this (currently we have free first main and side meal discount)
           let profitFromDiscount = order.discount - order.actualPrice;
@@ -82,19 +80,6 @@ export default function Reports({ orders }: ReportsProps) {
           profit = profit > 0 ? profit : 0;
           acc.profit += profit;
 
-          // console.log("order", {
-          //   name: order.menu.dish.name,
-          //   dishPrice: order.dishPrice,
-          //   actualPrice: order.actualPrice,
-          //   discount: order.discount,
-          //   total: order.total,
-          //   profitFromDiscount,
-          //   profitFromActualPrice,
-          //   profit,
-          // });
-
-          // console.log("acc", acc);
-
           return acc;
         },
         { actualCost: 0, sellingPrice: 0, discount: 0, total: 0, profit: 0 },
@@ -102,28 +87,18 @@ export default function Reports({ orders }: ReportsProps) {
 
     const numOfEmployees = uniqBy(ordersByDate, (o) => o.userId).length;
 
-    const actualPrices = ordersByDate.map((x) => x.actualPrice);
-    const actualCost = getMinMax(actualPrices);
-
-    const dishPrices = ordersByDate.map((x) => x.dishPrice);
-    const sellingPrice = getMinMax(dishPrices);
-
-    // const profit = totals.total - totals.actualCost;
-    const profit = totals.profit;
-    // console.log("totals", totals);
-
     numOfEmployeesGrandTotal += numOfEmployees;
     actualCostGrandTotal += totals.actualCost;
     discountGrandTotal += totals.discount;
     sellingPriceGrandTotal += totals.sellingPrice;
-    profitGrandTotal += profit > 0 ? profit : 0;
+    profitGrandTotal += totals.profit;
 
     return {
       date: key,
       numOfEmployees,
-      actualCost,
-      sellingPrice,
-      profit,
+      actualCost: totals.actualCost,
+      sellingPrice: totals.sellingPrice,
+      profit: totals.profit,
     };
   });
 
@@ -171,21 +146,9 @@ export default function Reports({ orders }: ReportsProps) {
                     <TableRow key={o.date}>
                       <TableCell>{o.date}</TableCell>
                       <TableCell>{o.numOfEmployees}</TableCell>
-                      <TableCell>
-                        {typeof o.sellingPrice === "number" ? (
-                          priceFormat(o.sellingPrice)
-                        ) : (
-                          <>&#8369;{o.sellingPrice}</>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {typeof o.actualCost === "number" ? (
-                          priceFormat(o.actualCost)
-                        ) : (
-                          <>&#8369;{o.actualCost}</>
-                        )}
-                      </TableCell>
-                      <TableCell>{priceFormat(o.profit > 0 ? o.profit : 0)}</TableCell>
+                      <TableCell>{priceFormat(o.sellingPrice)}</TableCell>
+                      <TableCell>{priceFormat(o.actualCost)}</TableCell>
+                      <TableCell>{priceFormat(o.profit)}</TableCell>
                     </TableRow>
                   ))}
 
@@ -215,9 +178,3 @@ export default function Reports({ orders }: ReportsProps) {
     </Card>
   );
 }
-
-const getMinMax = (numbers: number[]) => {
-  const max = Math.max.apply(null, numbers);
-  const min = Math.min.apply(null, numbers);
-  return max === min ? max.toString() : `${min}-${max}`;
-};
