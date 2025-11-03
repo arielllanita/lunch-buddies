@@ -30,8 +30,8 @@ export default function DishContainer({
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const isFreeFirstOrder =
-    (state.userGroup!.isFreeForFirstMainOrder && dish.type === "MAIN") ||
-    (state.userGroup!.isFreeForFirstSideOrder && dish.type === "SIDE");
+    (state.userGroup?.isFreeForFirstMainOrder && dish.type === "MAIN") ||
+    (state.userGroup?.isFreeForFirstSideOrder && dish.type === "SIDE");
 
   const isOutOfStock = totalOrder === quantity;
 
@@ -47,7 +47,7 @@ export default function DishContainer({
     <>
       <article
         className={cn(
-          "group rounded-lg border shadow hover:shadow-xl overflow-hidden",
+          "group rounded-lg border shadow-lg hover:shadow-xl overflow-hidden",
           isOutOfStock && "grayscale cursor-not-allowed",
         )}
         role="button"
@@ -139,7 +139,7 @@ export default function DishContainer({
         isDialogOpen={state.orders.length === 0 && isDialogOpen} // Open add to cart modal only if user has no placed order
         setIsDialogOpen={setIsDialogOpen}
         menu={{ dish, id, quantity }}
-        isPriceCrashOut={isPriceCrashOut}
+        isPriceCrashOut={isPriceCrashOut ?? false}
       />
     </>
   );
@@ -188,12 +188,15 @@ function AddToCartBtn({ menu, isPriceCrashOut, isDialogOpen, setIsDialogOpen }: 
   const [orderNote, setOrderNote] = useState("");
   const [isNoteExpanded, setIsNoteExpanded] = useState(false);
 
+  const isFreeForFirstMainOrder = state.userGroup?.isFreeForFirstMainOrder ?? false;
+  const isFreeForFirstSideOrder = state.userGroup?.isFreeForFirstSideOrder ?? false;
+
   const onAddToCart = () => {
     const isFreeMainDishApplicable =
-      menu.dish.type === "MAIN" && !state.isFreeMainDishInCart && menu.dish.supplier.isFreeMainDish;
+      menu.dish.type === "MAIN" && !state.isFreeMainDishInCart && isFreeForFirstMainOrder;
 
     const isFreeSideDishApplicable =
-      menu.dish.type === "SIDE" && !state.isFreeSideDishInCart && menu.dish.supplier.isFreeSideDish;
+      menu.dish.type === "SIDE" && !state.isFreeSideDishInCart && isFreeForFirstSideOrder;
 
     const discount = isFreeMainDishApplicable || isFreeSideDishApplicable ? menu.dish.price : 0;
 

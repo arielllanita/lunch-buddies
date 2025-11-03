@@ -56,7 +56,8 @@ export function HomepageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     (async () => {
       const userGroup = await getUserGroup();
-      dispatch({ type: "FETCH_USER_GROUP", payload: userGroup! });
+      if (!userGroup) throw new Error("User group not found");
+      dispatch({ type: "FETCH_USER_GROUP", payload: userGroup });
     })();
   }, []);
 
