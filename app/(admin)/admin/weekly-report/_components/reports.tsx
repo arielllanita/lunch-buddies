@@ -3,6 +3,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -128,23 +129,26 @@ export default function Reports({ orders }: ReportsProps) {
                     <TableCell>{priceFormat(o.profit)}</TableCell>
                   </TableRow>
                 ))}
-
-                <TableRow className="bg-[color:#5E852B] hover:bg-[color:#5E852B]">
-                  <TableCell className="font-bold text-white">GRAND TOTAL</TableCell>
-                  <TableCell className="font-bold text-white">{numOfEmployeesGrandTotal}</TableCell>
-                  <TableCell className="font-bold text-white">
-                    {priceFormat(sellingPriceGrandTotal)}
-                  </TableCell>
-                  <TableCell className="font-bold text-white">
-                    {priceFormat(actualCostGrandTotal)}
-                  </TableCell>
-                  <TableCell className="font-bold text-white">
-                    {priceFormat(profitGrandTotal)}
-                  </TableCell>
-                </TableRow>
               </>
             )}
           </TableBody>
+          {summaryList.length > 0 && (
+            <TableFooter className="bg-[color:#5E852B] hover:bg-[color:#5E852B]">
+              <TableRow>
+                <TableCell className="font-bold text-white">GRAND TOTAL</TableCell>
+                <TableCell className="font-bold text-white">{numOfEmployeesGrandTotal}</TableCell>
+                <TableCell className="font-bold text-white">
+                  {priceFormat(sellingPriceGrandTotal)}
+                </TableCell>
+                <TableCell className="font-bold text-white">
+                  {priceFormat(actualCostGrandTotal)}
+                </TableCell>
+                <TableCell className="font-bold text-white">
+                  {priceFormat(profitGrandTotal)}
+                </TableCell>
+              </TableRow>
+            </TableFooter>
+          )}
         </Table>
       </CardContent>
     </Card>
