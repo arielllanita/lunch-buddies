@@ -1,8 +1,8 @@
 "use client";
 
 import { deactivateUser, updatePwAndRole } from "@/actions/user.action";
-import { ClientDataTable } from "@/components/client-data-table";
 import { PasswordInput } from "@/components/input_password";
+import { ServerDataTable } from "@/components/server-data-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -33,19 +33,32 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { $Enums, User } from "@prisma/client";
+import { $Enums, Prisma, User } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
 import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import z from "zod";
-import InputSearch from "./input_search";
-import Image from "next/image";
 import { toast } from "sonner";
+import z from "zod";
+import GroupUserFilter from "./group_user_filter";
+import InputSearch from "./input_search";
 
-export default function UserList({ users }: { users: User[] }) {
+// db.getCollection("users").updateMany({}, {$set: {groupId: ObjectId("68e3d1c827686ad8e56d06cf")}})
+
+type GroupItem = { id: string; name: string };
+
+type PageProps = {
+  users: Prisma.UserGetPayload<{
+    include: { group: { select: { id: true; name: true } } };
+  }>[];
+  totalUsers: number;
+  groups: GroupItem[];
+};
+
+export default function UserList({ users, groups, totalUsers }: PageProps) {
   const columns: ColumnDef<(typeof users)[number]>[] = [
     {
       accessorKey: "firstName",
@@ -58,6 +71,24 @@ export default function UserList({ users }: { users: User[] }) {
     {
       accessorKey: "email",
       header: "Email",
+    },
+    {
+      accessorKey: "isActive",
+      header: "Status",
+      cell: ({ row }) => {
+        const data = row.original;
+        return (
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium ${data.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+          >
+            {data.isActive ? "Active" : "Inactive"}
+          </span>
+        );
+      },
+    },
+    {
+      accessorKey: "group.name",
+      header: "Group",
     },
     {
       accessorKey: "role",
@@ -90,7 +121,7 @@ export default function UserList({ users }: { users: User[] }) {
         const user = row.original;
         return (
           <div className="flex justify-end">
-            <UpdateDialog user={user} />
+            <UpdateDialog user={user} groups={groups} />
             <DeleteDialog user={user} />
           </div>
         );
@@ -103,10 +134,13 @@ export default function UserList({ users }: { users: User[] }) {
       <CardContent className="p-4">
         <div className="flex justify-between mb-4">
           <h1 className="text-3xl">Users List</h1>
-          <InputSearch />
+          <div className="flex gap-3">
+            <GroupUserFilter groups={groups} />
+            <InputSearch />
+          </div>
         </div>
 
-        <ClientDataTable columns={columns} data={users} />
+        <ServerDataTable columns={columns} data={users} totalCount={totalUsers} />
       </CardContent>
     </Card>
   );
@@ -185,23 +219,33 @@ const formSchema = z
       }), // a-z A-Z 0-9 !@#^&*
     confirmPassword: z.string().optional(),
     role: z.nativeEnum($Enums.Role),
+    groupId: z.string().min(1, { message: "Required field" }),
   })
   .refine((data) => !data.password || data.password === data.confirmPassword, {
     path: ["confirmPassword"],
     message: "Passwords do not match",
   });
 
-function UpdateDialog(props: { user: User }) {
+function UpdateDialog(props: { user: User; groups: GroupItem[] }) {
   const { refresh } = useRouter();
   const { user } = props;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { role: user.role, password: "", confirmPassword: "" },
+    defaultValues: {
+      role: user.role,
+      password: "",
+      confirmPassword: "",
+      groupId: user.groupId ?? "",
+    },
   });
 
   const onUpdate = async (values: z.infer<typeof formSchema>) => {
-    await updatePwAndRole(user.id, { password: values.password, role: values.role });
+    await updatePwAndRole(user.id, {
+      password: values.password,
+      role: values.role,
+      groupId: values.groupId,
+    });
     refresh();
   };
 
@@ -273,6 +317,31 @@ function UpdateDialog(props: { user: User }) {
                       <SelectContent>
                         <SelectItem value="USER">USER</SelectItem>
                         <SelectItem value="ADMIN">ADMIN</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="groupId"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Group</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Role" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {props.groups.map((group) => (
+                          <SelectItem key={group.id} value={group.id}>
+                            {group.name}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />

@@ -13,6 +13,7 @@ export type IDashboardAction =
   | { type: "IS_PANTRY_CLOSE"; payload: boolean }
   | { type: "IS_PANTRY_UPDATING"; payload: boolean }
   | { type: "ADD_SUPPLIER"; payload: Supplier[] }
+  | { type: "ADD_GROUP"; payload: { id: string; name: string }[] }
   | { type: "TRIGGER_FETCH" };
 
 export type IDashboardState = {
@@ -22,6 +23,7 @@ export type IDashboardState = {
   isPantryAlreadyAdded: boolean;
   isPantryUpdating: boolean;
   triggerFetch: number;
+  groups: { id: string; name: string }[];
 };
 
 export const initState: IDashboardState = {
@@ -31,6 +33,7 @@ export const initState: IDashboardState = {
   isPantryAlreadyAdded: false,
   isPantryUpdating: false,
   triggerFetch: 0,
+  groups: [],
 };
 
 export function reducer(state: IDashboardState, action: IDashboardAction): IDashboardState {
@@ -75,6 +78,9 @@ export function reducer(state: IDashboardState, action: IDashboardAction): IDash
     }
     case "TRIGGER_FETCH": {
       return { ...state, triggerFetch: state.triggerFetch + 1 };
+    }
+    case "ADD_GROUP": {
+      return { ...state, groups: action.payload };
     }
 
     default:

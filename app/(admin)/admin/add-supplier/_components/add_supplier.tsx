@@ -34,7 +34,7 @@ export default function AddSupplier() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { supplier_name: "", isFreeMainDish: false, isFreeSideDish: false },
+    defaultValues: { supplier_name: "", isFreeMainDish: true, isFreeSideDish: false },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -81,7 +81,7 @@ export default function AddSupplier() {
                       )}
                     />
 
-                    <div className="flex gap-3 mt-3">
+                    {/* <div className="flex gap-3 mt-3">
                       <FormField
                         control={form.control}
                         name="isFreeMainDish"
@@ -111,7 +111,7 @@ export default function AddSupplier() {
                           </FormItem>
                         )}
                       />
-                    </div>
+                    </div> */}
                   </div>
 
                   <div className="flex flex-col gap-3">

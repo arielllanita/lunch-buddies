@@ -1,22 +1,36 @@
 "use client";
 
 import { ClientDataTable } from "@/components/client-data-table";
+import { GroupFilter } from "@/components/group-filter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 import { useParams } from "next/navigation";
-import { type structureTableData } from "../_helpers/structure_table_data";
 import { toast } from "sonner";
+import { type structureTableData } from "../_helpers/structure_table_data";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 
 type OrderListProps = {
   orders: ReturnType<typeof structureTableData>;
   addShareButton?: boolean;
+  appUrl?: string;
+  groups?: { id: string; name: string }[];
 };
 
-export default function OrderList({ orders, addShareButton = true }: OrderListProps) {
+export default function OrderList({
+  orders,
+  addShareButton = true,
+  appUrl = "",
+  groups = [],
+}: OrderListProps) {
   const params = useParams<{ date: string }>();
 
+  // Check if any order has a sideDish
+  const hasSideDish = orders.some((order) => order.sideDish && order.sideDish.quantity > 0);
+
+  // Define columns, conditionally including side dish columns
   const columns: ColumnDef<(typeof orders)[number]>[] = [
     {
       id: "userName",
@@ -76,21 +90,26 @@ export default function OrderList({ orders, addShareButton = true }: OrderListPr
       accessorFn: (row) => row.mainDish?.remarks ?? "",
       header: "Remarks",
     },
-    {
-      id: "sideDish",
-      accessorFn: (row) => row.sideDish?.name ?? "",
-      header: "Side Dish",
-    },
-    {
-      id: "sideDishQuantity",
-      accessorFn: (row) => row.sideDish?.quantity ?? "",
-      header: "Qty",
-    },
-    {
-      id: "sideDishRemarks",
-      accessorFn: (row) => row.sideDish?.remarks ?? "",
-      header: "Remarks",
-    },
+    // Conditionally include side dish columns
+    ...(hasSideDish
+      ? [
+          {
+            id: "sideDish",
+            accessorFn: (row: OrderListProps["orders"][number]) => row.sideDish?.name ?? "",
+            header: "Side Dish",
+          },
+          {
+            id: "sideDishQuantity",
+            accessorFn: (row: OrderListProps["orders"][number]) => row.sideDish?.quantity ?? "",
+            header: "Qty",
+          },
+          {
+            id: "sideDishRemarks",
+            accessorFn: (row: OrderListProps["orders"][number]) => row.sideDish?.remarks ?? "",
+            header: "Remarks",
+          },
+        ]
+      : []),
     {
       id: "extraDish",
       accessorFn: (row) => row.extraDish?.name ?? "",
@@ -113,33 +132,46 @@ export default function OrderList({ orders, addShareButton = true }: OrderListPr
       <CardContent className="px-3 py-4">
         <div className="flex justify-between mb-4">
           <h1 className="text-3xl">Orders List</h1>
-          {addShareButton && (
-            <Button
-              variant={"outline"}
-              className="border-primary text-primary hover:text-primary"
-              onClick={async () => {
-                const orderSummaryUrl = `/supplier/order-summary/${params.date}`;
-                try {
-                  await navigator.share({
-                    title: `Order Summary - ${params.date}`,
-                    text: `Check out the order summary for ${params.date}`,
-                    url: orderSummaryUrl,
-                  });
-                } catch (err) {
-                  // Copy to clipboard fallback
-                  await navigator.clipboard.writeText(orderSummaryUrl);
-                  toast.success("Link copied to clipboard");
-                }
-              }}
-            >
-              Share this report <ShareSvg />
-            </Button>
-          )}
+
+          <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center gap-2">
+              <Label>Group</Label>
+              <GroupFilter groups={groups} includeShowAll={false} />
+            </div>
+
+            {addShareButton && (
+              <>
+                <Separator orientation="vertical" className="mx-1" />
+                <Button
+                  variant={"outline"}
+                  className="border-primary text-primary hover:text-primary"
+                  onClick={() => handleShareReport(params, appUrl)}
+                >
+                  Share this report <ShareSvg />
+                </Button>
+              </>
+            )}
+          </div>
         </div>
         <ClientDataTable columns={columns} data={orders} />
       </CardContent>
     </Card>
   );
+}
+
+async function handleShareReport(params: { date: string }, appUrl: string) {
+  const orderSummaryUrl = `/supplier/order-summary/${params.date}`;
+  try {
+    await navigator.share({
+      title: `Order Summary - ${params.date}`,
+      text: `Check out the order summary for ${params.date}`,
+      url: orderSummaryUrl,
+    });
+  } catch (err) {
+    // Copy to clipboard fallback
+    await navigator.clipboard.writeText(`${appUrl}${orderSummaryUrl}`);
+    toast.success("Link copied to clipboard");
+  }
 }
 
 const ShareSvg = () => {

@@ -1,5 +1,6 @@
 import { getMenuToday } from "@/actions/menu.actions";
 import { getUserOrders } from "@/actions/order.actions";
+import { Group } from "@prisma/client";
 import { uniqBy } from "lodash";
 
 type CartType = Pick<MenuToday, "dish" | "quantity" | "id"> & {
@@ -14,12 +15,18 @@ export type MenuToday = Awaited<ReturnType<typeof getMenuToday>>[0];
 
 export type UserOrderType = Awaited<ReturnType<typeof getUserOrders>>;
 
+export type UserGroup = Pick<
+  Group,
+  "isFreeForFirstMainOrder" | "isFreeForFirstSideOrder" | "name" | "id"
+>;
+
 export type IHompageAction =
   | { type: "ADD_TO_CART" | "EDIT_CART"; payload: CartType }
   | { type: "REMOVE_TO_CART"; payload: string }
   | { type: "CLEAR_CART" }
   | { type: "FETCH_MENU_TODAY"; payload: MenuToday[] }
   | { type: "FETCH_USER_ORDER"; payload: UserOrderType }
+  | { type: "FETCH_USER_GROUP"; payload: UserGroup }
   | { type: "SET_OPEN_DIALOGS"; payload: Partial<Record<DialogNames, boolean>> };
 
 export type IHomepageState = {
@@ -29,6 +36,7 @@ export type IHomepageState = {
   isFreeMainDishInCart: boolean;
   isFreeSideDishInCart: boolean;
   dialogs: Partial<Record<DialogNames, boolean>>;
+  userGroup: UserGroup | undefined;
 };
 
 export const initState: IHomepageState = {
@@ -38,25 +46,31 @@ export const initState: IHomepageState = {
   isFreeMainDishInCart: false,
   isFreeSideDishInCart: false,
   dialogs: { cart: false, order: false },
+  userGroup: undefined,
 };
 
 export function reducer(state: IHomepageState, action: IHompageAction): IHomepageState {
   switch (action.type) {
     case "ADD_TO_CART": {
       const cart = uniqBy(state.cart.concat(action.payload), "id");
+      const isFreeForFirstMainOrder = state.userGroup!.isFreeForFirstMainOrder;
+      const isFreeForFirstSideOrder = state.userGroup!.isFreeForFirstSideOrder;
 
       const isFreeMainDishInCart = cart.some(
-        (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish,
+        (menu) => menu.dish.type === "MAIN" && isFreeForFirstMainOrder,
       );
 
       const isFreeSideDishInCart = cart.some(
-        (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish,
+        (menu) => menu.dish.type === "SIDE" && isFreeForFirstSideOrder,
       );
 
       return { ...state, cart, isFreeMainDishInCart, isFreeSideDishInCart };
     }
     case "REMOVE_TO_CART": {
       // Calculate new discount
+      const isFreeForFirstMainOrder = state.userGroup!.isFreeForFirstMainOrder;
+      const isFreeForFirstSideOrder = state.userGroup!.isFreeForFirstSideOrder;
+
       const temp = state.cart
         .filter((menu) => menu.id !== action.payload)
         .reduce<{
@@ -66,22 +80,18 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
         }>(
           (acc, curr) => {
             const isFreeMainDishInCart = acc.cart.some(
-              (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish,
+              (menu) => menu.dish.type === "MAIN" && isFreeForFirstMainOrder,
             );
 
             const isFreeSideDishInCart = acc.cart.some(
-              (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish,
+              (menu) => menu.dish.type === "SIDE" && isFreeForFirstSideOrder,
             );
 
             const isFreeMainDishApplicable =
-              curr.dish.type === "MAIN" &&
-              !isFreeMainDishInCart &&
-              curr.dish.supplier.isFreeMainDish;
+              curr.dish.type === "MAIN" && !isFreeMainDishInCart && isFreeForFirstMainOrder;
 
             const isFreeSideDishApplicable =
-              curr.dish.type === "SIDE" &&
-              !isFreeSideDishInCart &&
-              curr.dish.supplier.isFreeSideDish;
+              curr.dish.type === "SIDE" && !isFreeSideDishInCart && isFreeForFirstSideOrder;
 
             const discount =
               isFreeMainDishApplicable || isFreeSideDishApplicable ? curr.dish.price : 0;
@@ -96,11 +106,11 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
       const cart = temp.cart;
 
       const isFreeMainDishInCart = cart.some(
-        (menu) => menu.dish.type === "MAIN" && menu.dish.supplier.isFreeMainDish,
+        (menu) => menu.dish.type === "MAIN" && isFreeForFirstMainOrder,
       );
 
       const isFreeSideDishInCart = cart.some(
-        (menu) => menu.dish.type === "SIDE" && menu.dish.supplier.isFreeSideDish,
+        (menu) => menu.dish.type === "SIDE" && isFreeForFirstSideOrder,
       );
 
       return { ...state, cart, isFreeMainDishInCart, isFreeSideDishInCart };
@@ -124,6 +134,9 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
     }
     case "SET_OPEN_DIALOGS": {
       return { ...state, dialogs: { ...state.dialogs, ...action.payload } };
+    }
+    case "FETCH_USER_GROUP": {
+      return { ...state, userGroup: action.payload };
     }
 
     default:

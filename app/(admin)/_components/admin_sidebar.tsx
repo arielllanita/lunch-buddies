@@ -9,7 +9,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { format } from "date-fns/format";
-import { FileText, Home, Sandwich, ShoppingCart, User, Users } from "lucide-react";
+import { FileText, Home, Sandwich, ShoppingCart, User, Users, Group } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -44,6 +44,11 @@ const items = [
     title: "User Management",
     url: "/admin/user-management",
     icon: Users,
+  },
+  {
+    title: "Group Management",
+    url: "/admin/group-management",
+    icon: Group,
   },
   // {
   //   title: "Archive",

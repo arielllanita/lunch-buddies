@@ -3,7 +3,7 @@ import { isValidDateFormat } from "@/lib/utils";
 import prisma from "@/prisma/client";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import DatePick from "../_components/date_pick";
 import DownloadXlsBtn from "../_components/download_xls_btn";
 import InputSearch from "../_components/input_search";
@@ -11,17 +11,27 @@ import OrderList from "../_components/order_list";
 import Overview from "../_components/overview";
 import RefreshBtn from "../_components/refresh_btn";
 import { structureTableData } from "../_helpers/structure_table_data";
+import { getGroups } from "@/actions/group.action";
 
 export default async function Page({
   params,
-  searchParams: { query },
+  searchParams: { query, groupId },
 }: {
   params: { date: string };
-  searchParams: { query: string };
+  searchParams: Record<"query" | "groupId", string | undefined>;
 }) {
-  if (!isValidDateFormat(params.date)) return notFound();
+  if (!isValidDateFormat(params.date)) notFound();
+
+  const groups = await getGroups({ isActive: true }, { id: true, name: true });
+
+  if (!groupId && groups.length > 0) {
+    redirect(
+      `/admin/order-summary/${params.date}?groupId=${groups[0].id}${(query && `&query=${encodeURIComponent(query)}`) || ""}`,
+    );
+  }
 
   const dateFilter = new Date(params.date);
+  const appUrl = process.env.NEXTAUTH_URL ?? "";
 
   const orders = await prisma.order.findMany({
     where: {
@@ -34,6 +44,7 @@ export default async function Page({
           { user: { firstName: { contains: query, mode: "insensitive" } } },
         ],
       }),
+      ...(groupId && { user: { groupId } }),
     },
     orderBy: { createdAt: "desc" },
     include: {
@@ -61,7 +72,7 @@ export default async function Page({
       </div>
 
       <Overview orders={orders} />
-      <OrderList orders={structuredOrders} />
+      <OrderList orders={structuredOrders} appUrl={appUrl} groups={groups} />
     </div>
   );
 }

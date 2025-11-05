@@ -87,8 +87,13 @@ export default function DishList({
       header: "Supplier",
     },
     {
+      accessorKey: "actualCost",
+      header: "Actual Cost",
+      cell: ({ row }) => priceFormat(row.original.actualCost),
+    },
+    {
       accessorKey: "price",
-      header: "Price",
+      header: "Selling Price",
       cell: ({ row }) => priceFormat(row.original.price),
     },
     {
@@ -158,6 +163,7 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
       supplier: dish.supplierId,
       tags: dish.tags,
       price: dish.price,
+      actualCost: dish.actualCost,
     },
   });
 
@@ -170,6 +176,7 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
     formData.append("supplierId", values.supplier);
     formData.append("tags", values.tags.trim());
     formData.append("price", `${values.price}`);
+    formData.append("actualCost", `${values.actualCost}`);
 
     startTransition(async () => {
       const updatedDish = await updateDish(dish.id, formData);
@@ -268,6 +275,20 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
                     <FormLabel>Price</FormLabel>
                     <FormControl>
                       <Input type="number" placeholder="Price" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="actualCost"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Actual Cost</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="Actual Cost" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

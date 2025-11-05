@@ -19,13 +19,21 @@ export async function createUser(payload: UserCreate): Promise<User> {
   return user;
 }
 
-export async function loginUser(email: string, password: string): Promise<User | null> {
-  const user = await prisma.user.findUnique({ where: { email } });
+export async function loginUser(email: string, password: string) {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { group: { select: { isActive: true } } },
+  });
   if (!user) return null;
 
   const isCorrectPassword = await bcrypt.compare(password, user.password);
 
-  return isCorrectPassword ? user : null;
+  if (isCorrectPassword) {
+    const { password, ...rest } = user;
+    return rest;
+  } else {
+    return null;
+  }
 }
 
 export async function removeUser(id: string) {
@@ -70,16 +78,44 @@ export async function updatePasswordById(pw: string, userId: string) {
   return { success: true };
 }
 
-export async function updatePwAndRole(id: string, data: { password?: string; role: $Enums.Role }) {
+export async function updatePwAndRole(
+  id: string,
+  data: { password?: string; role: $Enums.Role; groupId?: string },
+) {
   // TODO: Update session user if they update their own data
 
   const hashedPw = data.password ? await bcrypt.hash(data.password, 10) : "";
-  const obj: typeof data = { password: hashedPw, role: data.role };
-
-  if (!data.password) delete obj.password;
+  const obj: any = { role: data.role };
+  if (data.groupId) {
+    obj.group = { connect: { id: data.groupId } };
+  }
+  if (data.password) {
+    obj.password = hashedPw;
+  }
   await prisma.user.update({ where: { id }, data: obj });
 }
 
 export async function deactivateUser(id: string) {
   await prisma.user.update({ where: { id }, data: { isActive: false } });
+}
+
+export async function getUserGroup() {
+  const session = await getServerSession(auth_options);
+  const userId = session!.user.id as string;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      group: {
+        select: {
+          id: true,
+          name: true,
+          isFreeForFirstMainOrder: true,
+          isFreeForFirstSideOrder: true,
+        },
+      },
+    },
+  });
+
+  return user?.group;
 }

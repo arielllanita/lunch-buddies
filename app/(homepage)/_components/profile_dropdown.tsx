@@ -95,7 +95,7 @@ export default function ProfileDropDown({ profile: { user } }: { profile: Sessio
       <MyOrders
         isDialogOpen={state.dialogs.order ?? false}
         setDialogState={(isOpen) =>
-          dispatch({ type: "SET_OPEN_DIALOGS", payload: { order: isOpen } })
+          dispatch({ type: "SET_OPEN_DIALOGS", payload: { order: isOpen, cart: false } })
         }
       />
       <ChangePassword

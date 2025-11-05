@@ -7,53 +7,52 @@ const prisma = new PrismaClient();
 // npx prisma db seed
 
 async function seed() {
-  await prisma.user.createMany({
-    data: [
-      {
-        email: "ariel@test.com",
-        firstName: "Ariel",
-        lastName: "Llanita",
-        password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
-        role: "ADMIN",
-      },
-      {
-        email: "ellen@test.com",
-        firstName: "Ma. Vic Ellen",
-        lastName: "Apares",
-        password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
-        role: "ADMIN",
-      },
-      {
-        email: "revemar@test.com",
-        firstName: "Revemar Grace",
-        lastName: "Surigao",
-        password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
-        role: "ADMIN",
-      },
-      {
-        email: "clyde@test.com",
-        firstName: "Clyde",
-        lastName: "Valcorza",
-        password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
-        role: "ADMIN",
-      },
-      {
-        email: "emman@test.com",
-        firstName: "Emmanuel",
-        lastName: "Galleto",
-        password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
-        role: "ADMIN",
-      },
-      {
-        email: "florencio@test.com",
-        firstName: "Florencio Jr.",
-        lastName: "Terez",
-        password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
-        role: "ADMIN",
-      },
-    ],
-  });
-
+  // await prisma.user.createMany({
+  //   data: [
+  //     {
+  //       email: "ariel@test.com",
+  //       firstName: "Ariel",
+  //       lastName: "Llanita",
+  //       password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
+  //       role: "ADMIN",
+  //     },
+  //     {
+  //       email: "ellen@test.com",
+  //       firstName: "Ma. Vic Ellen",
+  //       lastName: "Apares",
+  //       password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
+  //       role: "ADMIN",
+  //     },
+  //     {
+  //       email: "revemar@test.com",
+  //       firstName: "Revemar Grace",
+  //       lastName: "Surigao",
+  //       password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
+  //       role: "ADMIN",
+  //     },
+  //     {
+  //       email: "clyde@test.com",
+  //       firstName: "Clyde",
+  //       lastName: "Valcorza",
+  //       password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
+  //       role: "ADMIN",
+  //     },
+  //     {
+  //       email: "emman@test.com",
+  //       firstName: "Emmanuel",
+  //       lastName: "Galleto",
+  //       password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
+  //       role: "ADMIN",
+  //     },
+  //     {
+  //       email: "florencio@test.com",
+  //       firstName: "Florencio Jr.",
+  //       lastName: "Terez",
+  //       password: "$2b$10$BiSIOgndKrrL46etGqB.WedZJcd1j4JVNheTofbzgF35z157DdVYG",
+  //       role: "ADMIN",
+  //     },
+  //   ],
+  // });
   // ADD USER
   // await prisma.user.upsert({
   //   where: { email: "user@test.com" },
@@ -66,7 +65,6 @@ async function seed() {
   //   },
   //   update: {},
   // });
-
   // // ADD SUPPLIER
   // const supplier = await prisma.supplier.upsert({
   //   where: { name: "TEST SUPPLIER" },
@@ -77,7 +75,6 @@ async function seed() {
   //   },
   //   update: {},
   // });
-
   // // ADD DISHES
   // const dishTypes = ["MAIN", "SIDE", "EXTRA"];
   // for (let i = 0; i < dishTypes.length; i++) {

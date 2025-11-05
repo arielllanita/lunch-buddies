@@ -1,12 +1,12 @@
-.tmp
-**/.git
-**/.hg
-**/.pnp.*
-**/.svn
-**/.yarn/**
-**/build
-**/dist/**
-**/node_modules
-**/temp
-**/docs/**
-tsconfig.json
+# Dependencies and builds
+node_modules
+.next
+out
+dist
+build
+coverage
+
+# Env and lock files
+.env
+.env.*
+package-lock.json

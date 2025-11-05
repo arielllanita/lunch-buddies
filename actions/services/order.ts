@@ -1,12 +1,12 @@
 import { getAppConfig } from "@/lib/app_config";
 import prisma from "@/prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
+import { DefaultArgs } from "@prisma/client/runtime/library";
 import { isBefore, parse } from "date-fns";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
 import { sumBy } from "lodash";
 import { CreateOrder } from "../order.actions";
-import { DefaultArgs } from "@prisma/client/runtime/library";
-import { Prisma, PrismaClient } from "@prisma/client";
 
 type PrismaClientTransaction = Omit<
   PrismaClient<Prisma.PrismaClientOptions, never, DefaultArgs>,
@@ -75,6 +75,7 @@ export async function createOrders(
         select: {
           type: true,
           price: true,
+          actualCost: true,
           supplier: { select: { isFreeMainDish: true, isFreeSideDish: true } },
         },
       },
@@ -82,7 +83,7 @@ export async function createOrders(
   });
 
   // Map menuId to dishPrice for easier lookup
-  const menuMap = menus.reduce<Record<string, (typeof menus)[0]["dish"]>>((acc, menu) => {
+  const menuMap = menus.reduce<Record<string, (typeof menus)[number]["dish"]>>((acc, menu) => {
     acc[menu.id] = menu.dish;
     return acc;
   }, {});
@@ -93,20 +94,29 @@ export async function createOrders(
     SIDE: false,
   };
 
+  // Get user group data
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: { group: { select: { isFreeForFirstMainOrder: true, isFreeForFirstSideOrder: true } } },
+  });
+
   // Prepare the data with calculated `dishPrice`, `total` and `discount`
   const ordersData = data.map((order) => {
     const menu = menuMap[order.menuId];
     const dishPrice = menu.price;
+    const actualPrice = menu.actualCost;
     const dishType = menu.type;
 
     let discount = 0;
 
     // Check if it's the first order for this dish type (MAIN or SIDE) and if it's applicable
     if (dishType === "MAIN" && !userOrderTracker.MAIN) {
-      discount = menu.supplier.isFreeMainDish ? dishPrice : 0;
+      // discount = menu.supplier.isFreeMainDish ? dishPrice : 0;
+      discount = user?.group.isFreeForFirstMainOrder ? dishPrice : 0;
       userOrderTracker.MAIN = true; // Mark as ordered
     } else if (dishType === "SIDE" && !userOrderTracker.SIDE) {
-      discount = menu.supplier.isFreeSideDish ? dishPrice : 0;
+      // discount = menu.supplier.isFreeSideDish ? dishPrice : 0;
+      discount = user?.group.isFreeForFirstSideOrder ? dishPrice : 0;
       userOrderTracker.SIDE = true; // Mark as ordered
     }
 
@@ -117,6 +127,7 @@ export async function createOrders(
       quantity: order.orderQuantity,
       note: order.note,
       dishPrice,
+      actualPrice,
       discount,
       total,
       userId,

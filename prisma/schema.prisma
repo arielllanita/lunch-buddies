@@ -32,6 +32,8 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   order     Order[]
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId   String   @db.ObjectId
 
   @@map("users")
 }
@@ -41,6 +43,7 @@ model Supplier {
   name           String   @unique
   isFreeMainDish Boolean
   isFreeSideDish Boolean
+  isActive       Boolean  @default(true)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   dish           Dish[]
@@ -48,11 +51,28 @@ model Supplier {
   @@map("suppliers")
 }
 
+model Group {
+  id                      String   @id @default(auto()) @map("_id") @db.ObjectId
+  name                    String
+  email                   String   @unique
+  address                 String
+  contactNumber           String
+  isFreeForFirstMainOrder Boolean  @default(false)
+  isFreeForFirstSideOrder Boolean  @default(false)
+  isActive                Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  users                   User[]
+
+  @@map("groups")
+}
+
 model Dish {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
   name       String
   type       DishType
   price      Float
+  actualCost Float    @default(0.0)
   tags       String
   imgUrl     String   @default("/images/default-dish-img.jpg")
   isActive   Boolean  @default(true)
@@ -80,18 +100,34 @@ model Menu {
 }
 
 model Order {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  dishPrice Float
-  quantity  Int
-  total     Float
-  discount  Float
-  note      String   @default("")
-  createdAt DateTime @default(now())
-  menu      Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
-  menuId    String   @db.ObjectId
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String   @db.ObjectId
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  actualPrice Float    @default(0.0) // New field for actual cost of the dish
+  dishPrice   Float
+  quantity    Int
+  total       Float
+  discount    Float
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+  menu        Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  menuId      String   @db.ObjectId
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String   @db.ObjectId
 
   @@index([createdAt, userId])
   @@map("orders")
 }
+
+/* 
+{
+    "_id" : ObjectId("68e3d1c827686ad8e56d06cf"),
+    "name" : "Innovuze Solutions, Inc.",
+    "email" : "contact@innovuze.com",
+    "address" : "5th Level, Gateway Tower, Limketkai Center, Cagayan De Oro City, 9000 Misamis Oriental",
+    "contactNumber" : "N/A",
+    "isFreeForFirstMainOrder" : true,
+    "isFreeForFirstSideOrder" : true,
+    "isActive" : true,
+    "createdAt" : ISODate("2025-10-06T14:27:20.796+0000"),
+    "updatedAt" : ISODate("2025-11-03T08:17:08.119+0000")
+}
+ */

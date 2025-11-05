@@ -42,8 +42,8 @@ export default function ListSupplier({ suppliers }: { suppliers: Supplier[] }) {
             <TableHeader>
               <TableRow>
                 <TableHead>Supplier Name</TableHead>
-                <TableHead>Free Main Dish</TableHead>
-                <TableHead>Free Side Dish</TableHead>
+                {/* <TableHead>Free Main Dish</TableHead>
+                <TableHead>Free Side Dish</TableHead> */}
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -67,8 +67,8 @@ function Row({ supplier }: { supplier: Supplier }) {
   return (
     <TableRow>
       <TableCell>{supplier.name}</TableCell>
-      <TableCell>{supplier.isFreeMainDish ? <Check /> : <X />}</TableCell>
-      <TableCell>{supplier.isFreeSideDish ? <Check /> : <X />}</TableCell>
+      {/* <TableCell>{supplier.isFreeMainDish ? <Check /> : <X />}</TableCell>
+      <TableCell>{supplier.isFreeSideDish ? <Check /> : <X />}</TableCell> */}
       <TableCell>
         <div className="flex justify-end">
           <Button variant={"ghost"} size={"icon"} onClick={() => setIsEditMode(true)}>
@@ -113,7 +113,7 @@ function EditRow({ supplier, cancelEdit }: { supplier: Supplier; cancelEdit: () 
           onChange={(e) => setRowData((v) => ({ ...v, name: e.target.value.trim() }))}
         />
       </TableCell>
-      <TableCell>
+      {/* <TableCell>
         <Switch
           checked={rowData.isFreeMainDish}
           onCheckedChange={(checked) => setRowData((v) => ({ ...v, isFreeMainDish: checked }))}
@@ -124,7 +124,7 @@ function EditRow({ supplier, cancelEdit }: { supplier: Supplier; cancelEdit: () 
           checked={rowData.isFreeSideDish}
           onCheckedChange={(checked) => setRowData((v) => ({ ...v, isFreeSideDish: checked }))}
         />
-      </TableCell>
+      </TableCell> */}
       <TableCell>
         <div className="flex justify-end">
           <Button variant={"ghost"} size={"icon"} onClick={saveUpdate}>
@@ -146,7 +146,7 @@ function DeleteSupplierBtn({ supplier }: { supplier: Supplier }) {
   const removeHandler = async () => {
     await removeSupplier(supplier.id);
 
-    toast.success(`${supplier.name} has been deleted`);
+    toast.success(`${supplier.name} has been archived successfully!`);
     router.refresh();
   };
 
@@ -170,11 +170,10 @@ function DeleteSupplierBtn({ supplier }: { supplier: Supplier }) {
 
         <DialogHeader>
           <DialogTitle className="text-center">
-            Are you sure want to delete {supplier.name}?
+            Are you sure want to archive {supplier.name}?
           </DialogTitle>
           <DialogDescription className="text-destructive text-center">
-            This supplier and all of its dishes will be deleted immediately. You can&apos;t undo
-            this action.
+            This will set the supplier to inactive. You can reactivate it by contacting the DITS.
           </DialogDescription>
         </DialogHeader>
 
@@ -183,7 +182,7 @@ function DeleteSupplierBtn({ supplier }: { supplier: Supplier }) {
             <Button variant={"ghost"}>Cancel</Button>
           </DialogClose>
           <Button variant={"destructive"} onClick={removeHandler}>
-            Yes, Delete
+            Yes, Archive
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -6,6 +6,7 @@ import { type Socket } from "socket.io-client";
 import { IHomepageState, IHompageAction, initState, reducer } from "./homepage.reducer";
 import { getMenuToday } from "@/actions/menu.actions";
 import { getUserOrders } from "@/actions/order.actions";
+import { getUserGroup } from "@/actions/user.action";
 
 export type HomepageContextType = {
   state: IHomepageState;
@@ -51,19 +52,14 @@ export function HomepageProvider({ children }: { children: React.ReactNode }) {
     };
   }, [socket]);
 
-  // useEffect(() => {
-  //   // fetch existing cart
-  //   // document.co
-
-  //   return () => {
-  //     const CART_COOKIE_NAME = "user:cart";
-  //     const CART_COOKIE_VALUE = JSON.stringify(state.cart);
-  //     const CART_COOKIE_MAX_AGE = 60 * 60 * 8;
-
-  //     document.cookie = `${CART_COOKIE_NAME}=${CART_COOKIE_VALUE}; path=/; max-age=${CART_COOKIE_MAX_AGE}`;
-  //   };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
+  // Fetch user group
+  useEffect(() => {
+    (async () => {
+      const userGroup = await getUserGroup();
+      if (!userGroup) throw new Error("User group not found");
+      dispatch({ type: "FETCH_USER_GROUP", payload: userGroup });
+    })();
+  }, []);
 
   return (
     <HomepageContext.Provider value={{ state, dispatch, socket }}>

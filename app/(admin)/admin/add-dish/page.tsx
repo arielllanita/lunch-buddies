@@ -33,6 +33,7 @@ export default async function Page({ searchParams }: PageProps) {
     <div className="flex flex-col gap-6 p-7">
       <AddDish suppliers={suppliers} />
       <DishList dishes={dishes} suppliers={suppliers} />
+      {/* <pre>{JSON.stringify(dishes, null, 2)}</pre> */}
     </div>
   );
 }
