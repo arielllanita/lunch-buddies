@@ -1,0 +1,21 @@
+---
+alwaysApply: true
+---
+## Project tech stack
+
+This is a full-stack web application built with modern JavaScript/TypeScript technologies:
+
+### Frontend & Framework
+- **Next.js 14** - React framework for production with App Router, server components, and API routes
+- **TypeScript** - Type-safe JavaScript for better developer experience and code reliability
+- **Tailwind CSS** - Utility-first CSS framework for rapid UI development
+- **Shadcn/ui** - Modern component library built on top of Radix UI and Tailwind CSS
+
+### Backend & Database
+- **MongoDB** - NoSQL document database for flexible data storage
+- **Prisma ORM** - Type-safe database toolkit and ORM for database management with MongoDB
+- **NextAuth.js** - Complete open-source authentication solution for Next.js applications
+
+### Development Tools
+- **ESLint** & **Prettier** - Code linting and formatting
+- **Husky** - Git hooks for pre-commit quality checks
