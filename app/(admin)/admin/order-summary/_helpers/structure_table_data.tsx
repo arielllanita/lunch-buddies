@@ -39,10 +39,12 @@ export const structureTableData = (orders: Orders[]) => {
           name: dish.menu.dish.name,
           quantity: dish.quantity,
           remarks: dish.note,
+          amount: dish.dishPrice,
         };
       };
 
       return {
+        date: format(userOrders[userOrders.length - 1].createdAt, "PP"),
         orderTime: format(userOrders[userOrders.length - 1].createdAt, "pp"),
         user: {
           id: userOrders[0].userId,

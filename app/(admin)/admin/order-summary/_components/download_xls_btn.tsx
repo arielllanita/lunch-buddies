@@ -8,11 +8,12 @@ import { type structureTableData } from "../_helpers/structure_table_data";
 
 type Data = {
   data: ReturnType<typeof structureTableData>;
-  date: string;
+  startDate: string;
+  endDate: string;
   orders: Awaited<ReturnType<typeof getOrderSummary>>;
 };
 
-export default function DownloadXlsBtn({ data, date, orders }: Data) {
+export default function DownloadXlsBtn({ data, startDate, endDate, orders }: Data) {
   const createExcel = async () => {
     const ExcelJS = (await import("exceljs")).default;
     const saveAs = (await import("file-saver")).default;
@@ -25,38 +26,84 @@ export default function DownloadXlsBtn({ data, date, orders }: Data) {
     });
 
     const sheetOneHeader = sheetOne.addRow([
+      "Date",
       "Order Time",
       "Name",
       "Main Dish",
+      "Main Dish Amount",
       "Main Dish Qty",
       "Main Dish Remarks",
       "Side Dish",
+      "Side Dish Amount",
       "Side Dish Qty",
       "Side Dish Remarks",
       "Extra Dish",
+      "Extra Dish Amount",
       "Extra Dish Qty",
       "Extra Dish Remarks",
+      "Total Amount",
     ]);
 
     styleHeader(sheetOneHeader);
 
     const sheetOneData = data.map((o) => [
+      o.date,
       o.orderTime,
       `${o.user.firstName} ${o.user.lastName}`,
       o.mainDish?.name,
+      o.mainDish?.amount,
       o.mainDish?.quantity,
       o.mainDish?.remarks,
       o.sideDish?.name,
+      o.sideDish?.amount,
       o.sideDish?.quantity,
       o.sideDish?.remarks,
       o.extraDish?.name,
+      o.extraDish?.amount,
       o.extraDish?.quantity,
       o.extraDish?.remarks,
+      [o.mainDish, o.sideDish, o.extraDish].reduce(
+        (total, dish) => total + (dish?.amount ?? 0) * (dish?.quantity ?? 0),
+        0,
+      ),
     ]);
 
     sheetOneData.forEach((data) => {
       sheetOne.addRow(data);
     });
+
+    // Calculate total quantities and total amount for the columns
+    const totalMainQty = data.reduce((sum, o) => sum + (o.mainDish?.quantity ?? 0), 0);
+    const totalSideQty = data.reduce((sum, o) => sum + (o.sideDish?.quantity ?? 0), 0);
+    const totalExtraQty = data.reduce((sum, o) => sum + (o.extraDish?.quantity ?? 0), 0);
+    const totalAmount = data.reduce(
+      (total, o) =>
+        total +
+        [o.mainDish, o.sideDish, o.extraDish].reduce(
+          (dishSum, dish) => dishSum + (dish?.amount ?? 0) * (dish?.quantity ?? 0),
+          0,
+        ),
+      0,
+    );
+
+    sheetOne.addRow([
+      "", // Date
+      "", // Order Time
+      "Total", // Name
+      "", // Main Dish
+      "", // Main Dish Amount
+      totalMainQty, // Main Dish Qty
+      "", // Main Dish Remarks
+      "", // Side Dish
+      "", // Side Dish Amount
+      totalSideQty, // Side Dish Qty
+      "", // Side Dish Remarks
+      "", // Extra Dish
+      "", // Extra Dish Amount
+      totalExtraQty, // Extra Dish Qty
+      "", // Extra Dish Remarks
+      totalAmount, // Total Amount
+    ]);
 
     setColumnWidth(sheetOne);
 
@@ -92,8 +139,10 @@ export default function DownloadXlsBtn({ data, date, orders }: Data) {
     setColumnWidth(sheetTwo);
 
     const buffer = await workbook.xlsx.writeBuffer();
-    const formattedDate = format(new Date(date), "PP");
-    saveAs(new Blob([buffer]), `Order summary (${formattedDate}).xlsx`);
+    const startDateFormatted = format(new Date(startDate), "MMM dd");
+    const endDateFormatted = format(new Date(endDate), "MMM dd, yyyy");
+    const dateRangeText = `${startDateFormatted} - ${endDateFormatted}`;
+    saveAs(new Blob([buffer]), `Order summary (${dateRangeText}).xlsx`);
   };
 
   return (
