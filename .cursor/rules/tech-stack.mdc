@@ -13,8 +13,8 @@ This is a full-stack web application built with modern JavaScript/TypeScript tec
 
 ### Backend & Database
 - **MongoDB** - NoSQL document database for flexible data storage
-- **Prisma ORM** - Type-safe database toolkit and ORM for database management with MongoDB
-- **NextAuth.js** - Complete open-source authentication solution for Next.js applications
+- **Prisma ORM 6** - Type-safe database toolkit and ORM for database management with MongoDB (using Prisma 6, not Prisma 7)
+- **NextAuth.js 4** - Complete open-source authentication solution for Next.js applications (using NextAuth 4, not NextAuth 5)
 
 ### Development Tools
 - **ESLint** & **Prettier** - Code linting and formatting
