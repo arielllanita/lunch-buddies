@@ -34,6 +34,11 @@ export default function OrderList({
   // Define columns, conditionally including side dish columns
   const columns: ColumnDef<(typeof orders)[number]>[] = [
     {
+      id: "date",
+      accessorFn: (row) => row.date,
+      header: "Date",
+    },
+    {
       id: "userName",
       accessorFn: (row) => `${row.user.firstName} ${row.user.lastName}`,
       header: ({ column }) => {
