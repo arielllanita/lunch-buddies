@@ -1,19 +1,19 @@
+import { getGroups } from "@/actions/group.action";
 import { getSuppliers } from "@/actions/supplier.action";
+import { isValidDateFormat } from "@/lib/utils";
 import prisma from "@/prisma/client";
 import { addDays } from "date-fns/addDays";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
+import { redirect } from "next/navigation";
 import Filters from "./_components/filters";
 import Reports from "./_components/reports";
-import { getGroups } from "@/actions/group.action";
-import { notFound, redirect } from "next/navigation";
-import { isValidDateFormat } from "@/lib/utils";
 
-export default async function WeeklyReport({
-  searchParams,
-}: {
+type Props = {
   searchParams: Record<"supplier" | "startDate" | "endDate" | "groupId", string>;
-}) {
+};
+
+export default async function WeeklyReport({ searchParams }: Props) {
   const groups = await getGroups({ isActive: true }, { id: true, name: true });
 
   if (!searchParams.groupId && groups.length > 0) {
