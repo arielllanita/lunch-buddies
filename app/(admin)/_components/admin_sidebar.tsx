@@ -8,7 +8,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { format } from "date-fns/format";
 import { FileText, Home, Sandwich, ShoppingCart, User, Users, Group } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -32,7 +31,7 @@ const items = [
   },
   {
     title: "Order Summary",
-    url: `/admin/order-summary/${format(new Date(), "yyyy-MM-dd")}`,
+    url: "/admin/order-summary",
     icon: ShoppingCart,
   },
   {
@@ -60,11 +59,6 @@ const items = [
 export default function AdminSidebar() {
   const pathname = usePathname();
 
-  const isOrderSummaryPage = (url: string) => {
-    const regex = /^\/admin\/order-summary\/\d{4}-\d{2}-\d{2}$/;
-    return regex.test(url) && regex.test(pathname);
-  };
-
   return (
     <Sidebar>
       <SidebarHeader className="justify-center bg-black h-16 p-0 pl-6">
@@ -88,10 +82,7 @@ export default function AdminSidebar() {
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton
-                asChild
-                isActive={item.url === pathname || isOrderSummaryPage(item.url)}
-              >
+              <SidebarMenuButton asChild isActive={item.url === pathname}>
                 <Link href={item.url} className="text-white rounded-none p-7">
                   <item.icon />
                   <span>{item.title}</span>

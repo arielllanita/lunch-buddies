@@ -11,10 +11,10 @@ export function styleHeader(row: Row, opts?: { color?: string; fgColor?: string;
   });
 }
 
-export function setColumnWidth(sheet: Worksheet, additionalWidth?: number) {
+export function setColumnWidth(sheet: Worksheet, additionalWidth: number = 5) {
   sheet.columns.forEach((column) => {
     const lengths = column?.values?.map((v) => v?.toString()?.length ?? 0) ?? [];
     const maxLength = Math.max(...lengths.filter((v) => typeof v === "number"));
-    column.width = maxLength + (additionalWidth ?? 5);
+    column.width = maxLength + additionalWidth;
   });
 }

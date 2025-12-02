@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { type structureTableData } from "../_helpers/structure_table_data";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { format } from "date-fns/format";
 
 type OrderListProps = {
   orders: ReturnType<typeof structureTableData>;
@@ -25,13 +26,18 @@ export default function OrderList({
   appUrl = "",
   groups = [],
 }: OrderListProps) {
-  const params = useParams<{ date: string }>();
+  const searchParams = useSearchParams();
 
   // Check if any order has a sideDish
   const hasSideDish = orders.some((order) => order.sideDish && order.sideDish.quantity > 0);
 
   // Define columns, conditionally including side dish columns
   const columns: ColumnDef<(typeof orders)[number]>[] = [
+    {
+      id: "date",
+      accessorFn: (row) => row.date,
+      header: "Date",
+    },
     {
       id: "userName",
       accessorFn: (row) => `${row.user.firstName} ${row.user.lastName}`,
@@ -145,7 +151,7 @@ export default function OrderList({
                 <Button
                   variant={"outline"}
                   className="border-primary text-primary hover:text-primary"
-                  onClick={() => handleShareReport(params, appUrl)}
+                  onClick={() => handleShareReport(searchParams, appUrl)}
                 >
                   Share this report <ShareSvg />
                 </Button>
@@ -159,12 +165,21 @@ export default function OrderList({
   );
 }
 
-async function handleShareReport(params: { date: string }, appUrl: string) {
-  const orderSummaryUrl = `/supplier/order-summary/${params.date}`;
+async function handleShareReport(searchParams: URLSearchParams, appUrl: string) {
+  const startDate = searchParams.get("startDate");
+  const endDate = searchParams.get("endDate");
+
+  if (!startDate || !endDate) return;
+
+  const startDateFormatted = format(new Date(startDate), "MMM dd, yyyy");
+  const endDateFormatted = format(new Date(endDate), "MMM dd, yyyy");
+  const dateRangeText = `${startDateFormatted} to ${endDateFormatted}`;
+
+  const orderSummaryUrl = `/admin/order-summary?startDate=${startDate}&endDate=${endDate}`;
   try {
     await navigator.share({
-      title: `Order Summary - ${params.date}`,
-      text: `Check out the order summary for ${params.date}`,
+      title: `Order Summary - ${dateRangeText}`,
+      text: `Check out the order summary for ${dateRangeText}`,
       url: orderSummaryUrl,
     });
   } catch (err) {

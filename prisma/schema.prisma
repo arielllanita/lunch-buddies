@@ -35,6 +35,7 @@ model User {
   group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
   groupId   String   @db.ObjectId
 
+  @@index([groupId])
   @@map("users")
 }
 
@@ -82,6 +83,7 @@ model Dish {
   supplierId String   @db.ObjectId
   menu       Menu[]
 
+  @@index([supplierId])
   @@map("dishes")
 }
 
@@ -116,18 +118,3 @@ model Order {
   @@index([createdAt, userId])
   @@map("orders")
 }
-
-/* 
-{
-    "_id" : ObjectId("68e3d1c827686ad8e56d06cf"),
-    "name" : "Innovuze Solutions, Inc.",
-    "email" : "contact@innovuze.com",
-    "address" : "5th Level, Gateway Tower, Limketkai Center, Cagayan De Oro City, 9000 Misamis Oriental",
-    "contactNumber" : "N/A",
-    "isFreeForFirstMainOrder" : true,
-    "isFreeForFirstSideOrder" : true,
-    "isActive" : true,
-    "createdAt" : ISODate("2025-10-06T14:27:20.796+0000"),
-    "updatedAt" : ISODate("2025-11-03T08:17:08.119+0000")
-}
- */

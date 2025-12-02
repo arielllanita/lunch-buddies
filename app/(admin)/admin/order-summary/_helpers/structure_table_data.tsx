@@ -39,20 +39,26 @@ export const structureTableData = (orders: Orders[]) => {
           name: dish.menu.dish.name,
           quantity: dish.quantity,
           remarks: dish.note,
+          amount: dish.dishPrice,
+          date: dish.createdAt,
         };
       };
+      const mainDish = getDish("MAIN");
+      const sideDish = getDish("SIDE");
+      const extraDish = getDish("EXTRA");
 
       return {
-        orderTime: format(userOrders[userOrders.length - 1].createdAt, "pp"),
+        date: format(mainDish?.date ?? sideDish?.date ?? extraDish?.date!, "PP"),
+        orderTime: format(mainDish?.date ?? sideDish?.date ?? extraDish?.date!, "pp"),
         user: {
           id: userOrders[0].userId,
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
         },
-        mainDish: getDish("MAIN"),
-        sideDish: getDish("SIDE"),
-        extraDish: getDish("EXTRA"),
+        mainDish,
+        sideDish,
+        extraDish,
       };
     });
   });
