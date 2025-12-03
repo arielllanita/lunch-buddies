@@ -69,19 +69,21 @@ model Group {
 }
 
 model Dish {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  name       String
-  type       DishType
-  price      Float
-  actualCost Float    @default(0.0)
-  tags       String
-  imgUrl     String   @default("/images/default-dish-img.jpg")
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  supplierId String   @db.ObjectId
-  menu       Menu[]
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  type         DishType
+  /// The selling price of the dish
+  sellingPrice Float    @map("price")
+  /// The actual cost of the dish
+  actualCost   Float    @default(0.0)
+  tags         String
+  imgUrl       String   @default("/images/default-dish-img.jpg")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  supplier     Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  supplierId   String   @db.ObjectId
+  menu         Menu[]
 
   @@index([supplierId])
   @@map("dishes")
@@ -103,7 +105,9 @@ model Menu {
 
 model Order {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  actualPrice Float    @default(0.0) // New field for actual cost of the dish
+  /// The actual cost of the dish
+  actualPrice Float    @default(0.0)
+  /// The selling price of the dish
   dishPrice   Float
   quantity    Int
   total       Float

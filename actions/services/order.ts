@@ -74,7 +74,7 @@ export async function createOrders(
       dish: {
         select: {
           type: true,
-          price: true,
+          sellingPrice: true,
           actualCost: true,
           supplier: { select: { isFreeMainDish: true, isFreeSideDish: true } },
         },
@@ -103,7 +103,7 @@ export async function createOrders(
   // Prepare the data with calculated `dishPrice`, `total` and `discount`
   const ordersData = data.map((order) => {
     const menu = menuMap[order.menuId];
-    const dishPrice = menu.price;
+    const dishPrice = menu.sellingPrice;
     const actualPrice = menu.actualCost;
     const dishType = menu.type;
 

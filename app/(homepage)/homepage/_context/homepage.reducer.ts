@@ -94,7 +94,7 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
               curr.dish.type === "SIDE" && !isFreeSideDishInCart && isFreeForFirstSideOrder;
 
             const discount =
-              isFreeMainDishApplicable || isFreeSideDishApplicable ? curr.dish.price : 0;
+              isFreeMainDishApplicable || isFreeSideDishApplicable ? curr.dish.sellingPrice : 0;
 
             const cart = acc["cart"].concat({ ...curr, discount });
 

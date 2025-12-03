@@ -51,7 +51,7 @@ export default function UserCart() {
 
   const [isOrderConfirmAlertOpen, setIsOrderConfirmAlertOpen] = useState(false);
 
-  const totalCost = sumBy(state.cart, (o) => o.dish.price * o.orderQuantity);
+  const totalCost = sumBy(state.cart, (o) => o.dish.sellingPrice * o.orderQuantity);
   const totalDiscount = sumBy(state.cart, "discount");
   const totalAmountDue = totalCost - totalDiscount;
 
@@ -141,15 +141,15 @@ export default function UserCart() {
                           min={1}
                         />
                       </TableCell>
-                      <TableCell>{priceFormat(menu.dish.price)}</TableCell>
+                      <TableCell>{priceFormat(menu.dish.sellingPrice)}</TableCell>
                       <TableCell>
                         <span
                           className={cn(
-                            menu.discount === menu.dish.price && "text-primary font-bold",
+                            menu.discount === menu.dish.sellingPrice && "text-primary font-bold",
                           )}
                         >
                           {priceFormat(menu.discount)}{" "}
-                          {menu.discount === menu.dish.price && "(Free)"}
+                          {menu.discount === menu.dish.sellingPrice && "(Free)"}
                         </span>
                       </TableCell>
                       <TableCell>
