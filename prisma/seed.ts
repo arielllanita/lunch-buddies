@@ -166,7 +166,7 @@ async function seed() {
     {
       name: "Chicken Adobo",
       type: "MAIN" as DishType,
-      price: 120.0,
+      sellingPrice: 120.0,
       actualCost: 80.0,
       tags: "Filipino,Traditional",
       supplierId: supplier1.id,
@@ -174,7 +174,7 @@ async function seed() {
     {
       name: "Beef Sinigang",
       type: "MAIN" as DishType,
-      price: 150.0,
+      sellingPrice: 150.0,
       actualCost: 100.0,
       tags: "Filipino,Sour",
       supplierId: supplier1.id,
@@ -182,7 +182,7 @@ async function seed() {
     {
       name: "Pork Sisig",
       type: "MAIN" as DishType,
-      price: 130.0,
+      sellingPrice: 130.0,
       actualCost: 85.0,
       tags: "Filipino,Spicy",
       supplierId: supplier1.id,
@@ -191,7 +191,7 @@ async function seed() {
     {
       name: "Steamed Rice",
       type: "SIDE" as DishType,
-      price: 25.0,
+      sellingPrice: 25.0,
       actualCost: 10.0,
       tags: "Basic",
       supplierId: supplier1.id,
@@ -199,7 +199,7 @@ async function seed() {
     {
       name: "Garlic Rice",
       type: "SIDE" as DishType,
-      price: 30.0,
+      sellingPrice: 30.0,
       actualCost: 12.0,
       tags: "Garlic",
       supplierId: supplier1.id,
@@ -208,7 +208,7 @@ async function seed() {
     {
       name: "Grilled Chicken Salad",
       type: "MAIN" as DishType,
-      price: 140.0,
+      sellingPrice: 140.0,
       actualCost: 90.0,
       tags: "Healthy,Grilled",
       supplierId: supplier2.id,
@@ -216,7 +216,7 @@ async function seed() {
     {
       name: "Quinoa Bowl",
       type: "MAIN" as DishType,
-      price: 135.0,
+      sellingPrice: 135.0,
       actualCost: 88.0,
       tags: "Healthy,Vegetarian",
       supplierId: supplier2.id,
@@ -225,7 +225,7 @@ async function seed() {
     {
       name: "Mixed Vegetables",
       type: "SIDE" as DishType,
-      price: 40.0,
+      sellingPrice: 40.0,
       actualCost: 20.0,
       tags: "Healthy,Vegetarian",
       supplierId: supplier2.id,
@@ -233,7 +233,7 @@ async function seed() {
     {
       name: "Fresh Fruit",
       type: "SIDE" as DishType,
-      price: 35.0,
+      sellingPrice: 35.0,
       actualCost: 18.0,
       tags: "Healthy,Fresh",
       supplierId: supplier2.id,
@@ -242,7 +242,7 @@ async function seed() {
     {
       name: "Spicy Curry Chicken",
       type: "MAIN" as DishType,
-      price: 145.0,
+      sellingPrice: 145.0,
       actualCost: 95.0,
       tags: "Spicy,Curry,Indian",
       supplierId: supplier3.id,
@@ -250,7 +250,7 @@ async function seed() {
     {
       name: "Butter Chicken",
       type: "MAIN" as DishType,
-      price: 150.0,
+      sellingPrice: 150.0,
       actualCost: 100.0,
       tags: "Creamy,Indian",
       supplierId: supplier3.id,
@@ -259,7 +259,7 @@ async function seed() {
     {
       name: "Extra Sauce",
       type: "EXTRA" as DishType,
-      price: 15.0,
+      sellingPrice: 15.0,
       actualCost: 5.0,
       tags: "Condiment",
       supplierId: supplier1.id,
@@ -267,7 +267,7 @@ async function seed() {
     {
       name: "Soft Drink",
       type: "EXTRA" as DishType,
-      price: 25.0,
+      sellingPrice: 25.0,
       actualCost: 12.0,
       tags: "Beverage",
       supplierId: supplier2.id,
@@ -275,7 +275,7 @@ async function seed() {
     {
       name: "Dessert",
       type: "EXTRA" as DishType,
-      price: 50.0,
+      sellingPrice: 50.0,
       actualCost: 25.0,
       tags: "Sweet",
       supplierId: supplier3.id,
@@ -351,7 +351,7 @@ async function seed() {
 
     if (dish) {
       const quantity = Math.floor(Math.random() * 3) + 1; // 1-3 items
-      const dishPrice = dish.price;
+      const dishPrice = dish.sellingPrice;
       const discount = Math.random() > 0.7 ? dishPrice * 0.1 : 0; // 10% chance of 10% discount
       const total = dishPrice * quantity - discount;
 
@@ -378,7 +378,7 @@ async function seed() {
 
     if (dish) {
       const quantity = Math.floor(Math.random() * 3) + 1;
-      const dishPrice = dish.price;
+      const dishPrice = dish.sellingPrice;
       const discount = Math.random() > 0.8 ? dishPrice * 0.15 : 0;
       const total = dishPrice * quantity - discount;
 

@@ -104,7 +104,7 @@ export default function DishContainer({
                 isPriceCrashOut && "line-through",
               )}
             >
-              {priceFormat(dish.price)}
+              {priceFormat(dish.sellingPrice)}
             </span>
 
             {isFreeFirstOrder && (
@@ -198,7 +198,8 @@ function AddToCartBtn({ menu, isPriceCrashOut, isDialogOpen, setIsDialogOpen }: 
     const isFreeSideDishApplicable =
       menu.dish.type === "SIDE" && !state.isFreeSideDishInCart && isFreeForFirstSideOrder;
 
-    const discount = isFreeMainDishApplicable || isFreeSideDishApplicable ? menu.dish.price : 0;
+    const discount =
+      isFreeMainDishApplicable || isFreeSideDishApplicable ? menu.dish.sellingPrice : 0;
 
     dispatch({
       type: "ADD_TO_CART",
@@ -264,7 +265,7 @@ function AddToCartBtn({ menu, isPriceCrashOut, isDialogOpen, setIsDialogOpen }: 
                   isPriceCrashOut && "line-through",
                 )}
               >
-                {priceFormat(menu.dish.price)}
+                {priceFormat(menu.dish.sellingPrice)}
               </span>
             </div>
           </div>

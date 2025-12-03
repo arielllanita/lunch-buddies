@@ -92,9 +92,9 @@ export default function DishList({
       cell: ({ row }) => priceFormat(row.original.actualCost),
     },
     {
-      accessorKey: "price",
+      accessorKey: "sellingPrice",
       header: "Selling Price",
-      cell: ({ row }) => priceFormat(row.original.price),
+      cell: ({ row }) => priceFormat(row.original.sellingPrice),
     },
     {
       accessorKey: "createdAt",
@@ -162,7 +162,7 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
       dish_type: dish.type,
       supplier: dish.supplierId,
       tags: dish.tags,
-      price: dish.price,
+      price: dish.sellingPrice,
       actualCost: dish.actualCost,
     },
   });
@@ -272,7 +272,7 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
                 name="price"
                 render={({ field }) => (
                   <FormItem className="flex-1">
-                    <FormLabel>Price</FormLabel>
+                    <FormLabel>Selling Price</FormLabel>
                     <FormControl>
                       <Input type="number" placeholder="Price" {...field} />
                     </FormControl>
