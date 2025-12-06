@@ -16,6 +16,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Form,
   FormControl,
   FormDescription,
@@ -36,9 +45,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { $Enums, Prisma, User } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
-import { ArrowUpDown, Pencil, Trash2 } from "lucide-react";
+import { ArrowUpDown, Filter, Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -74,7 +83,7 @@ export default function UserList({ users, groups, totalUsers }: PageProps) {
     },
     {
       accessorKey: "isActive",
-      header: "Status",
+      header: () => <StatusFilter />,
       cell: ({ row }) => {
         const data = row.original;
         return (
@@ -143,6 +152,53 @@ export default function UserList({ users, groups, totalUsers }: PageProps) {
         <ServerDataTable columns={columns} data={users} totalCount={totalUsers} />
       </CardContent>
     </Card>
+  );
+}
+
+function StatusFilter() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const current = searchParams.get("isActive");
+  const value = current === "true" || current === "false" ? current : "";
+
+  const updateStatus = (nextValue: string) => {
+    const params = new URLSearchParams(searchParams);
+
+    if (nextValue) {
+      params.set("isActive", nextValue);
+    } else {
+      params.delete("isActive");
+    }
+    params.delete("page");
+
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname);
+    router.refresh();
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          className="flex items-center gap-2 hover:bg-inherit hover:text-inherit"
+        >
+          Status
+          <Filter className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-40">
+        <DropdownMenuLabel>Filter by status</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup value={value} onValueChange={updateStatus}>
+          <DropdownMenuRadioItem value="">All</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="true">Active</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="false">Inactive</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
