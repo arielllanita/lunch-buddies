@@ -34,6 +34,7 @@ export default function AddGroup() {
       address: "",
       contactNumber: "",
       email: "",
+      isActive: true,
       isFreeForFirstMainOrder: false,
       isFreeForFirstSideOrder: false,
       name: "",
@@ -41,18 +42,26 @@ export default function AddGroup() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    await addGroup({
-      name: values.name,
-      email: values.email,
-      address: values.address,
-      contactNumber: values.contactNumber,
-      isFreeForFirstMainOrder: values.isFreeForFirstMainOrder,
-      isFreeForFirstSideOrder: values.isFreeForFirstSideOrder,
-    });
-    toast.success(`${values.name} added successfully!`);
-    form.reset();
-    setshowForm(false);
-    router.refresh();
+    try {
+      await addGroup({
+        name: values.name,
+        email: values.email,
+        address: values.address,
+        contactNumber: values.contactNumber,
+        isActive: values.isActive,
+        isFreeForFirstMainOrder: values.isFreeForFirstMainOrder,
+        isFreeForFirstSideOrder: values.isFreeForFirstSideOrder,
+      });
+      toast.success(`${values.name} added successfully!`);
+      form.reset();
+      setshowForm(false);
+    } catch (error) {
+      toast.error("Failed to add group", {
+        description: error instanceof Error ? error.message : "Unknown error",
+      });
+    } finally {
+      router.refresh();
+    }
   }
 
   return (
@@ -161,7 +170,11 @@ export default function AddGroup() {
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <Button type="submit" className="bg-primary">
+                    <Button
+                      type="submit"
+                      className="bg-primary"
+                      loading={form.formState.isSubmitting}
+                    >
                       Add Company <Plus />
                     </Button>
                     <Button
