@@ -245,8 +245,8 @@ function AddToCartBtn({ menu, isPriceCrashOut, isDialogOpen, setIsDialogOpen }: 
         <div className="p-6 pt-0 grid gap-4">
           <Alert className="bg-[color:#F3F9EC] border-none rounded-none">
             <AlertDescription>
-              DISCLAIMER: Image on above are for presentation purposes only. Actual food item may
-              vary.
+              DISCLAIMER: The image above is for presentation purposes only. The actual food item
+              may vary.
             </AlertDescription>
           </Alert>
 

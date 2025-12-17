@@ -30,7 +30,7 @@ export async function checkCuttOffTime() {
   return isBefore(orderTime, cutoffTime);
 }
 
-export async function checkIfUserOrdered(userId: string, tx: PrismaClientTransaction = prisma) {
+export async function checkIfUserOrdered(userId: string, tx: PrismaClientTransaction) {
   const today = new Date();
   const orders = await tx.order.count({
     where: { userId, createdAt: { gte: startOfDay(today), lte: endOfDay(today) } },
@@ -39,10 +39,7 @@ export async function checkIfUserOrdered(userId: string, tx: PrismaClientTransac
   return orders > 0;
 }
 
-export async function checkOrderIfReachedLimit(
-  data: CreateOrder,
-  tx: PrismaClientTransaction = prisma,
-) {
+export async function checkOrderIfReachedLimit(data: CreateOrder, tx: PrismaClientTransaction) {
   const menu = await tx.menu.findMany({
     where: { id: { in: data.map((order) => order.menuId) } },
     select: { id: true, quantity: true, order: { select: { quantity: true } } },
@@ -61,11 +58,7 @@ export async function checkOrderIfReachedLimit(
   return orders.some((o) => o.totalOrder > o.stock);
 }
 
-export async function createOrders(
-  data: CreateOrder,
-  userId: string,
-  tx: PrismaClientTransaction = prisma,
-) {
+export async function createOrders(data: CreateOrder, userId: string, tx: PrismaClientTransaction) {
   // Get all related menu items and their dish details
   const menus = await tx.menu.findMany({
     where: { id: { in: data.map((order) => order.menuId) } },

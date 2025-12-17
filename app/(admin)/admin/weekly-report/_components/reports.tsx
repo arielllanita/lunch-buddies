@@ -100,7 +100,7 @@ export default function Reports({ orders }: ReportsProps) {
     <Card>
       <CardContent className="px-3 py-4">
         <h1 className="text-3xl">Summary</h1>
-        <h2 className="text-muted-foreground text-sm mb-4">Excluding the Free Meal Discount</h2>
+        <h2 className="text-primary text-sm mb-4">Excluding the Free Meal Discount</h2>
         <Table>
           <TableHeader>
             <TableRow>

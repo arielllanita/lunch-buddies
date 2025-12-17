@@ -6,10 +6,13 @@ import prisma from "@/prisma/client";
 export default async function UserManagement({
   searchParams,
 }: {
-  searchParams: Record<"page" | "query" | "groupId" | "pageSize", string | undefined>;
+  searchParams: Record<"page" | "query" | "groupId" | "pageSize" | "isActive", string | undefined>;
 }) {
+  const isActive =
+    searchParams.isActive === "true" ? true : searchParams.isActive === "false" ? false : undefined;
+
   const userListFilter: Prisma.UserWhereInput = {
-    // isActive: true,
+    ...(typeof isActive === "boolean" && { isActive }),
     ...(searchParams.query && {
       OR: [
         { firstName: { contains: searchParams.query, mode: "insensitive" } },
