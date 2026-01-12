@@ -17,6 +17,7 @@ export default async function Page({ searchParams }: PageProps) {
     where: {
       type: dishType,
       isActive: true,
+      supplier: { isActive: true },
       OR: [
         { name: { contains: query, mode: "insensitive" } },
         { tags: { contains: query, mode: "insensitive" } },

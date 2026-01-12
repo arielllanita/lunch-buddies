@@ -62,6 +62,7 @@ export default function Suppliers() {
       const res = await getDish({
         isActive: true,
         supplierId: selectedSupplier,
+        supplier: { isActive: true },
         ...(dishNameFilter ? { name: { contains: dishNameFilter, mode: "insensitive" } } : {}),
       });
 
