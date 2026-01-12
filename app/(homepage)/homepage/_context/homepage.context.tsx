@@ -27,6 +27,8 @@ export function HomepageProvider({ children }: { children: React.ReactNode }) {
   // Initial fetch
   useEffect(() => {
     (async () => {
+      dispatch({ type: "SET_LOADING", payload: true });
+
       const promises = await Promise.all([getMenuToday(), getUserOrders()]);
 
       const menus = promises[0];
@@ -34,6 +36,7 @@ export function HomepageProvider({ children }: { children: React.ReactNode }) {
 
       dispatch({ type: "FETCH_MENU_TODAY", payload: menus });
       dispatch({ type: "FETCH_USER_ORDER", payload: userOrders });
+      dispatch({ type: "SET_LOADING", payload: false });
     })();
   }, []);
 

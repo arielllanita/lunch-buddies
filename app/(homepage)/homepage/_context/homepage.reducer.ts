@@ -27,7 +27,8 @@ export type IHompageAction =
   | { type: "FETCH_MENU_TODAY"; payload: MenuToday[] }
   | { type: "FETCH_USER_ORDER"; payload: UserOrderType }
   | { type: "FETCH_USER_GROUP"; payload: UserGroup }
-  | { type: "SET_OPEN_DIALOGS"; payload: Partial<Record<DialogNames, boolean>> };
+  | { type: "SET_OPEN_DIALOGS"; payload: Partial<Record<DialogNames, boolean>> }
+  | { type: "SET_LOADING"; payload: boolean };
 
 export type IHomepageState = {
   cart: CartType[];
@@ -37,6 +38,7 @@ export type IHomepageState = {
   isFreeSideDishInCart: boolean;
   dialogs: Partial<Record<DialogNames, boolean>>;
   userGroup: UserGroup | undefined;
+  isLoading: boolean;
 };
 
 export const initState: IHomepageState = {
@@ -47,6 +49,7 @@ export const initState: IHomepageState = {
   isFreeSideDishInCart: false,
   dialogs: { cart: false, order: false },
   userGroup: undefined,
+  isLoading: true,
 };
 
 export function reducer(state: IHomepageState, action: IHompageAction): IHomepageState {
@@ -137,6 +140,9 @@ export function reducer(state: IHomepageState, action: IHompageAction): IHomepag
     }
     case "FETCH_USER_GROUP": {
       return { ...state, userGroup: action.payload };
+    }
+    case "SET_LOADING": {
+      return { ...state, isLoading: action.payload };
     }
 
     default:

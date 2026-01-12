@@ -5,9 +5,25 @@ import React, { useContext } from "react";
 import { HomepageContext } from "../_context/homepage.context";
 import { IHomepageState } from "../_context/homepage.reducer";
 import DishContainer from "./dish_container";
+import { DishSectionSkeleton } from "./dish_skeleton";
 
 export default function HomepageWrapper() {
   const { state } = useContext(HomepageContext);
+
+  // Show skeleton loading state
+  if (state.isLoading) {
+    return (
+      <>
+        <DishSectionSkeleton title="Main Dish" subtitle="with Rice" count={3} />
+        <DishSectionSkeleton
+          title="Extra Dish"
+          className="bg-slate-50"
+          subtitle="Loading..."
+          count={3}
+        />
+      </>
+    );
+  }
 
   const getDishByType = (type: string) => state.menu.filter(({ dish }) => dish.type === type);
 
