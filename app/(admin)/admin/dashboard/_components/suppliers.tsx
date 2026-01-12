@@ -36,7 +36,7 @@ export default function Suppliers() {
   // Fetch suppliers
   useEffect(() => {
     (async () => {
-      const suppliers = await getSuppliers();
+      const suppliers = await getSuppliers({ isActive: true });
       dispatch({ type: "ADD_SUPPLIER", payload: suppliers });
     })();
   }, [dispatch]);
@@ -60,8 +60,9 @@ export default function Suppliers() {
       }
 
       const res = await getDish({
+        isActive: true,
         supplierId: selectedSupplier,
-        name: { contains: dishNameFilter, mode: "insensitive" },
+        ...(dishNameFilter ? { name: { contains: dishNameFilter, mode: "insensitive" } } : {}),
       });
 
       dispatch({ type: "ADD_DISH", payload: res });

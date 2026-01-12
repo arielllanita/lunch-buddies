@@ -2,12 +2,12 @@
 
 import { cn } from "@/lib/utils";
 import React, { useContext } from "react";
-import { HomepageContext } from "../_context/homepage.context";
-import { IHomepageState } from "../_context/homepage.reducer";
-import DishContainer from "./dish_container";
-import { DishSectionSkeleton } from "./dish_skeleton";
+import { HomepageContext } from "./_context/homepage.context";
+import { IHomepageState } from "./_context/homepage.reducer";
+import DishContainer from "./_components/dish_container";
+import { DishSectionSkeleton } from "./_components/dish_skeleton";
 
-export default function HomepageWrapper() {
+export default function PageClient() {
   const { state } = useContext(HomepageContext);
 
   // Show skeleton loading state
