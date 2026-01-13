@@ -361,11 +361,10 @@ function DeleteDishBtn({ dish }: { dish: DishWIthSupplier }) {
 
         <DialogHeader>
           <DialogTitle className="text-center">
-            Are you sure want to delete {dish.name}?
+            Are you sure want to archive {dish.name}?
           </DialogTitle>
           <DialogDescription className="text-destructive text-center">
-            This dish and its related menus and orders will be deleted. You can&apos;t undo this
-            action.
+            This dish will be archived. You can reactivate it by contacting the DITS.
           </DialogDescription>
         </DialogHeader>
 
@@ -374,7 +373,7 @@ function DeleteDishBtn({ dish }: { dish: DishWIthSupplier }) {
             <Button variant={"ghost"}>Cancel</Button>
           </DialogClose>
           <Button variant={"destructive"} onClick={removeHandler}>
-            Yes, Delete
+            Yes, Archive
           </Button>
         </DialogFooter>
       </DialogContent>
