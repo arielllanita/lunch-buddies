@@ -1,8 +1,8 @@
+import { checkCuttOffTime } from "@/actions/services/order";
 import { auth_options } from "@/lib/auth_options";
 import { getServerSession } from "next-auth";
-import HomepageWrapper from "./_components/homepage.wrapper";
-import { checkCuttOffTime } from "@/actions/services/order";
 import ClosedPantry from "../_components/closed_pantry";
+import PageClient from "./page.client";
 
 export default async function Employee() {
   const session = await getServerSession(auth_options);
@@ -20,7 +20,7 @@ export default async function Employee() {
         <p className="text-lg">What&apos;s your food mood today?</p>
       </div>
 
-      <HomepageWrapper />
+      <PageClient />
     </main>
   );
 }

@@ -49,9 +49,13 @@ export async function updateDish(id: string, formData: FormData) {
 }
 
 export async function deleteDish(id: string) {
-  const dish = await prisma.dish.delete({ where: { id } });
-  await dishImageRemove(dish.imgUrl);
-  return dish;
+  // const dish = await prisma.dish.delete({ where: { id } });
+  // await dishImageRemove(dish.imgUrl);
+  // return dish;
+  await prisma.dish.update({
+    where: { id },
+    data: { isActive: false },
+  });
 }
 
 export async function createDish(formData: FormData) {

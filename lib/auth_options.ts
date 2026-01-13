@@ -46,6 +46,6 @@ export const auth_options: NextAuthOptions = {
   pages: { signIn: "/" },
   session: {
     strategy: "jwt",
-    maxAge: 43200,
+    maxAge: 14400, // 4 hours
   },
 };
