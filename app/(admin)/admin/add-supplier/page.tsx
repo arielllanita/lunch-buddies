@@ -1,10 +1,12 @@
 import AddSupplier from "./_components/add_supplier";
-import dynamic from "next/dynamic";
+import dynamicNext from "next/dynamic";
 import prisma from "@/prisma/client";
 
-const ListSupplier = dynamic(() => import("./_components/list_supplier"), {
+const ListSupplier = dynamicNext(() => import("./_components/list_supplier"), {
   ssr: false,
 });
+
+export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const suppliers = await prisma.supplier.findMany({ where: { isActive: true } });
