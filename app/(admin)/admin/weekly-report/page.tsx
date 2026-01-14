@@ -13,6 +13,8 @@ type Props = {
   searchParams: Record<"supplier" | "startDate" | "endDate" | "groupId", string>;
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function WeeklyReport({ searchParams }: Props) {
   const groups = await getGroups({ isActive: true }, { id: true, name: true });
 
