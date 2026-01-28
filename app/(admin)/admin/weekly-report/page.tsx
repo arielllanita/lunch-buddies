@@ -33,7 +33,7 @@ export default async function WeeklyReport({ searchParams }: Props) {
     redirect(`/admin/weekly-report?${params.toString()}`);
   }
 
-  const suppliers = await getSuppliers();
+  const suppliers = await prisma.supplier.findMany({ where: { isActive: true } });
 
   const startDate = searchParams.startDate ? new Date(searchParams.startDate) : new Date();
   const endDate = searchParams.endDate ? new Date(searchParams.endDate) : addDays(startDate, 5);
