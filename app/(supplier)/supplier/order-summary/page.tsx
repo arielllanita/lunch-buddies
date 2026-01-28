@@ -8,38 +8,46 @@ import { startOfDay } from "date-fns/startOfDay";
 import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 
-type PageProps = { params: { date: string } };
+type PageProps = {
+  searchParams: Record<"startDate" | "endDate" | "groupId", string | undefined>;
+};
 
 export async function generateMetadata(
-  { params }: PageProps,
+  { searchParams: { startDate = "", endDate = "", groupId = "" } }: PageProps,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  if (!isValidDateFormat(params.date)) return {};
+  if (!isValidDateFormat(startDate) || !isValidDateFormat(endDate) || !groupId) return {};
 
-  const date = format(params.date, "MMMM d, yyyy");
+  const startDateFormatted = format(new Date(startDate), "yyyy-MM-dd");
+  const endDateFormatted = format(new Date(endDate), "yyyy-MM-dd");
+
   const previousMetadata = await parent;
 
   return {
     title: "Innovuze Lunch Buddies",
-    description: `Order summary for ${date}`,
+    description: `Order summary for ${startDateFormatted} to ${endDateFormatted}`,
     openGraph: {
       type: "website",
       title: "Innovuze Lunch Buddies",
-      description: `Order summary for ${date}`,
-      url: `${process.env.NEXTAUTH_URL}/supplier/order-summary/${params.date}`,
+      description: `Order summary for ${startDateFormatted} to ${endDateFormatted}`,
+      url: `${process.env.NEXTAUTH_URL}/supplier/order-summary?startDate=${startDate}&endDate=${endDate}&groupId=${groupId}`,
       images: previousMetadata.openGraph?.images ?? [],
     },
   };
 }
 
-export default async function Page({ params }: PageProps) {
-  if (!isValidDateFormat(params.date)) notFound();
+export default async function Page({
+  searchParams: { startDate = "", endDate = "", groupId },
+}: PageProps) {
+  if (!isValidDateFormat(startDate) || !isValidDateFormat(endDate) || !groupId) notFound();
 
-  const dateFilter = new Date(params.date);
+  const startDateFilter = new Date(startDate);
+  const endDateFilter = new Date(endDate);
 
   const orders = await prisma.order.findMany({
     where: {
-      createdAt: { gte: startOfDay(dateFilter), lte: endOfDay(dateFilter) },
+      createdAt: { gte: startOfDay(startDateFilter), lte: endOfDay(endDateFilter) },
+      user: { groupId },
     },
     orderBy: { menu: { dish: { name: "desc" } } },
     include: {
@@ -54,7 +62,12 @@ export default async function Page({ params }: PageProps) {
 
   return (
     <div className="container flex flex-col gap-6 py-7 m-auto">
-      <OrderList orders={structuredOrders} addShareButton={false} appUrl={appUrl} />
+      <OrderList
+        orders={structuredOrders}
+        addShareButton={false}
+        addGroupFilter={false}
+        appUrl={appUrl}
+      />
     </div>
   );
 }

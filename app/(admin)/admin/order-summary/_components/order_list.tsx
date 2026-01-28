@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { ReadonlyURLSearchParams, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { type structureTableData } from "../_helpers/structure_table_data";
 import { Label } from "@/components/ui/label";
@@ -17,12 +17,14 @@ type OrderListProps = {
   orders: ReturnType<typeof structureTableData>;
   addShareButton?: boolean;
   appUrl?: string;
+  addGroupFilter?: boolean;
   groups?: { id: string; name: string }[];
 };
 
 export default function OrderList({
   orders,
   addShareButton = true,
+  addGroupFilter = true,
   appUrl = "",
   groups = [],
 }: OrderListProps) {
@@ -140,10 +142,12 @@ export default function OrderList({
           <h1 className="text-3xl">Orders List</h1>
 
           <div className="flex items-center justify-center gap-2">
-            <div className="flex items-center gap-2">
-              <Label>Group</Label>
-              <GroupFilter groups={groups} includeShowAll={false} />
-            </div>
+            {addGroupFilter && (
+              <div className="flex items-center gap-2">
+                <Label>Group</Label>
+                <GroupFilter groups={groups} includeShowAll={false} />
+              </div>
+            )}
 
             {addShareButton && (
               <>
@@ -165,9 +169,10 @@ export default function OrderList({
   );
 }
 
-async function handleShareReport(searchParams: URLSearchParams, appUrl: string) {
+async function handleShareReport(searchParams: ReadonlyURLSearchParams, appUrl: string) {
   const startDate = searchParams.get("startDate");
   const endDate = searchParams.get("endDate");
+  const groupId = searchParams.get("groupId");
 
   if (!startDate || !endDate) return;
 
@@ -175,16 +180,16 @@ async function handleShareReport(searchParams: URLSearchParams, appUrl: string) 
   const endDateFormatted = format(new Date(endDate), "MMM dd, yyyy");
   const dateRangeText = `${startDateFormatted} to ${endDateFormatted}`;
 
-  const orderSummaryUrl = `/admin/order-summary?startDate=${startDate}&endDate=${endDate}`;
+  const orderSummaryPath = `/supplier/order-summary?startDate=${startDate}&endDate=${endDate}&groupId=${groupId}`;
   try {
     await navigator.share({
       title: `Order Summary - ${dateRangeText}`,
       text: `Check out the order summary for ${dateRangeText}`,
-      url: orderSummaryUrl,
+      url: `${appUrl}${orderSummaryPath}`,
     });
   } catch (err) {
     // Copy to clipboard fallback
-    await navigator.clipboard.writeText(`${appUrl}${orderSummaryUrl}`);
+    await navigator.clipboard.writeText(`${appUrl}${orderSummaryPath}`);
     toast.success("Link copied to clipboard");
   }
 }
