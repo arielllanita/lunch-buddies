@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import z from "zod";
 import { formSchema } from "../_utils/formSchema";
 import { Switch } from "@/components/ui/switch";
+import { Prisma } from "@prisma/client";
 
 export default function AddGroup() {
   const [showForm, setshowForm] = useState(false);
@@ -56,9 +57,7 @@ export default function AddGroup() {
       form.reset();
       setshowForm(false);
     } catch (error) {
-      toast.error("Failed to add group", {
-        description: error instanceof Error ? error.message : "Unknown error",
-      });
+      toast.error(error instanceof Error ? error.message : "Unknown error", { duration: 5000 });
     } finally {
       router.refresh();
     }
