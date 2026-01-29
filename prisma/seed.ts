@@ -99,10 +99,10 @@ async function seed() {
       groupId: group3.id,
     },
     {
-      email: "john@test.com",
-      firstName: "John",
-      lastName: "Doe",
-      role: "USER" as const,
+      email: "qa@test.com",
+      firstName: "QA",
+      lastName: "Admin",
+      role: "ADMIN" as const,
       groupId: group1.id,
     },
     {
@@ -284,9 +284,19 @@ async function seed() {
 
   const createdDishes = [];
   for (const dishData of dishes) {
-    const dish = await prisma.dish.create({
-      data: dishData,
+    // Find existing dish by name and supplier to avoid duplicates
+    const existingDish = await prisma.dish.findFirst({
+      where: {
+        name: dishData.name,
+        supplierId: dishData.supplierId,
+      },
     });
+
+    const dish = existingDish
+      ? existingDish
+      : await prisma.dish.create({
+          data: dishData,
+        });
     createdDishes.push(dish);
   }
 
@@ -303,28 +313,51 @@ async function seed() {
 
     // Add 2-3 main dishes per day
     const mainDishes = createdDishes.filter((d) => d.type === "MAIN");
+    // Check if menus already exist for this date/dish combination
     for (let i = 0; i < Math.min(3, mainDishes.length); i++) {
-      const menu = await prisma.menu.create({
-        data: {
+      const existingMenu = await prisma.menu.findFirst({
+        where: {
           date: menuDate,
-          quantity: Math.floor(Math.random() * 50) + 20, // 20-70 servings
           dishId: mainDishes[i].id,
         },
       });
-      menus.push(menu);
+
+      if (!existingMenu) {
+        const menu = await prisma.menu.create({
+          data: {
+            date: menuDate,
+            quantity: Math.floor(Math.random() * 50) + 20, // 20-70 servings
+            dishId: mainDishes[i].id,
+          },
+        });
+        menus.push(menu);
+      } else {
+        menus.push(existingMenu);
+      }
     }
 
     // Add 1-2 side dishes per day
     const sideDishes = createdDishes.filter((d) => d.type === "SIDE");
     for (let i = 0; i < Math.min(2, sideDishes.length); i++) {
-      const menu = await prisma.menu.create({
-        data: {
+      const existingMenu = await prisma.menu.findFirst({
+        where: {
           date: menuDate,
-          quantity: Math.floor(Math.random() * 100) + 50, // 50-150 servings
           dishId: sideDishes[i].id,
         },
       });
-      menus.push(menu);
+
+      if (!existingMenu) {
+        const menu = await prisma.menu.create({
+          data: {
+            date: menuDate,
+            quantity: Math.floor(Math.random() * 100) + 50, // 50-150 servings
+            dishId: sideDishes[i].id,
+          },
+        });
+        menus.push(menu);
+      } else {
+        menus.push(existingMenu);
+      }
     }
   }
 
@@ -335,66 +368,105 @@ async function seed() {
 
   const todayMenus = menus.filter((m) => {
     const menuDate = new Date(m.date);
+    menuDate.setHours(0, 0, 0, 0);
     return menuDate.getTime() === today.getTime();
   });
 
   const yesterdayMenus = menus.filter((m) => {
     const menuDate = new Date(m.date);
+    menuDate.setHours(0, 0, 0, 0);
     return menuDate.getTime() === yesterday.getTime();
   });
 
-  // Create orders for today
-  for (let i = 0; i < Math.min(5, todayMenus.length); i++) {
-    const menu = todayMenus[i];
-    const dish = createdDishes.find((d) => d.id === menu.dishId);
-    const user = createdUsers[Math.floor(Math.random() * createdUsers.length)];
+  // Check if orders already exist for today/yesterday to avoid duplicates
+  const todayStart = new Date(today);
+  todayStart.setHours(0, 0, 0, 0);
+  const todayEnd = new Date(today);
+  todayEnd.setHours(23, 59, 59, 999);
 
-    if (dish) {
-      const quantity = Math.floor(Math.random() * 3) + 1; // 1-3 items
-      const dishPrice = dish.sellingPrice;
-      const discount = Math.random() > 0.7 ? dishPrice * 0.1 : 0; // 10% chance of 10% discount
-      const total = dishPrice * quantity - discount;
+  const existingTodayOrders = await prisma.order.count({
+    where: {
+      createdAt: {
+        gte: todayStart,
+        lte: todayEnd,
+      },
+    },
+  });
 
-      await prisma.order.create({
-        data: {
-          menuId: menu.id,
-          userId: user.id,
-          dishPrice,
-          actualPrice: dish.actualCost,
-          quantity,
-          total,
-          discount,
-          note: i === 0 ? "No onions please" : "",
-        },
-      });
+  const yesterdayStart = new Date(yesterday);
+  yesterdayStart.setHours(0, 0, 0, 0);
+  const yesterdayEnd = new Date(yesterday);
+  yesterdayEnd.setHours(23, 59, 59, 999);
+
+  const existingYesterdayOrders = await prisma.order.count({
+    where: {
+      createdAt: {
+        gte: yesterdayStart,
+        lte: yesterdayEnd,
+      },
+    },
+  });
+
+  // Create orders for today (only if none exist)
+  if (existingTodayOrders === 0 && todayMenus.length > 0) {
+    for (let i = 0; i < Math.min(5, todayMenus.length); i++) {
+      const menu = todayMenus[i];
+      const dish = createdDishes.find((d) => d.id === menu.dishId);
+      const user = createdUsers[Math.floor(Math.random() * createdUsers.length)];
+
+      if (dish) {
+        const quantity = Math.floor(Math.random() * 3) + 1; // 1-3 items
+        const dishPrice = dish.sellingPrice;
+        const discount = Math.random() > 0.7 ? dishPrice * 0.1 : 0; // 10% chance of 10% discount
+        const total = dishPrice * quantity - discount;
+
+        await prisma.order.create({
+          data: {
+            menuId: menu.id,
+            userId: user.id,
+            dishPrice,
+            actualPrice: dish.actualCost,
+            quantity,
+            total,
+            discount,
+            note: i === 0 ? "No onions please" : "",
+          },
+        });
+      }
     }
+  } else if (existingTodayOrders > 0) {
+    console.log(`   ⏭️  Skipping today's orders (${existingTodayOrders} already exist)`);
   }
 
-  // Create orders for yesterday
-  for (let i = 0; i < Math.min(8, yesterdayMenus.length); i++) {
-    const menu = yesterdayMenus[i];
-    const dish = createdDishes.find((d) => d.id === menu.dishId);
-    const user = createdUsers[Math.floor(Math.random() * createdUsers.length)];
+  // Create orders for yesterday (only if none exist)
+  if (existingYesterdayOrders === 0 && yesterdayMenus.length > 0) {
+    for (let i = 0; i < Math.min(8, yesterdayMenus.length); i++) {
+      const menu = yesterdayMenus[i];
+      const dish = createdDishes.find((d) => d.id === menu.dishId);
+      const user = createdUsers[Math.floor(Math.random() * createdUsers.length)];
 
-    if (dish) {
-      const quantity = Math.floor(Math.random() * 3) + 1;
-      const dishPrice = dish.sellingPrice;
-      const discount = Math.random() > 0.8 ? dishPrice * 0.15 : 0;
-      const total = dishPrice * quantity - discount;
+      if (dish) {
+        const quantity = Math.floor(Math.random() * 3) + 1;
+        const dishPrice = dish.sellingPrice;
+        const discount = Math.random() > 0.8 ? dishPrice * 0.15 : 0;
+        const total = dishPrice * quantity - discount;
 
-      await prisma.order.create({
-        data: {
-          menuId: menu.id,
-          userId: user.id,
-          dishPrice,
-          actualPrice: dish.actualCost,
-          quantity,
-          total,
-          discount,
-          note: "",
-        },
-      });
+        await prisma.order.create({
+          data: {
+            menuId: menu.id,
+            userId: user.id,
+            dishPrice,
+            actualPrice: dish.actualCost,
+            quantity,
+            total,
+            discount,
+            note: "",
+          },
+        });
+      }
     }
+  } else if (existingYesterdayOrders > 0) {
+    console.log(`   ⏭️  Skipping yesterday's orders (${existingYesterdayOrders} already exist)`);
   }
 
   console.log("✅ Database seed completed successfully!");
