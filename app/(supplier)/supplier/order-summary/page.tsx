@@ -1,4 +1,3 @@
-import OrderList from "@/app/(admin)/admin/order-summary/_components/order_list";
 import { structureTableData } from "@/app/(admin)/admin/order-summary/_helpers/structure_table_data";
 import { isValidDateFormat } from "@/lib/utils";
 import prisma from "@/prisma/client";
@@ -7,6 +6,7 @@ import { format } from "date-fns/format";
 import { startOfDay } from "date-fns/startOfDay";
 import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
+import PageClient from "./page.client";
 
 type PageProps = {
   searchParams: Record<"startDate" | "endDate" | "groupId", string | undefined>;
@@ -58,16 +58,5 @@ export default async function Page({
 
   const structuredOrders = structureTableData(orders);
 
-  const appUrl = process.env.NEXTAUTH_URL!;
-
-  return (
-    <div className="container flex flex-col gap-6 py-7 m-auto">
-      <OrderList
-        orders={structuredOrders}
-        addShareButton={false}
-        addGroupFilter={false}
-        appUrl={appUrl}
-      />
-    </div>
-  );
+  return <PageClient orders={structuredOrders} />;
 }
