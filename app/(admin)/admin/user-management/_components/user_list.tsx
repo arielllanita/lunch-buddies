@@ -45,7 +45,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { $Enums, Prisma, User } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
-import { ArrowUpDown, Filter, Pencil, Trash2 } from "lucide-react";
+import { Filter, Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -101,26 +101,7 @@ export default function UserList({ users, groups, totalUsers }: PageProps) {
     },
     {
       accessorKey: "role",
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => {
-              const direction = column.getIsSorted();
-
-              if (direction === "desc") {
-                column.clearSorting();
-              } else {
-                column.toggleSorting(direction === "asc");
-              }
-            }}
-            className="hover:bg-inherit hover:text-inherit"
-          >
-            User Type
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
+      header: () => <RoleFilter />,
       cell: ({ row }) => `${capitalCase(row.getValue("role"))}`,
     },
     {
@@ -155,6 +136,29 @@ export default function UserList({ users, groups, totalUsers }: PageProps) {
   );
 }
 
+type FilterUpdateArgs = {
+  searchParams: ReturnType<typeof useSearchParams>;
+  pathname: string;
+  router: ReturnType<typeof useRouter>;
+  key: string;
+  value: string;
+};
+
+const updateSearchParam = ({ searchParams, pathname, router, key, value }: FilterUpdateArgs) => {
+  const params = new URLSearchParams(searchParams);
+
+  if (value) {
+    params.set(key, value);
+  } else {
+    params.delete(key);
+  }
+  params.delete("page");
+
+  const query = params.toString();
+  router.replace(query ? `${pathname}?${query}` : pathname);
+  router.refresh();
+};
+
 function StatusFilter() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -164,18 +168,13 @@ function StatusFilter() {
   const value = current === "true" || current === "false" ? current : "";
 
   const updateStatus = (nextValue: string) => {
-    const params = new URLSearchParams(searchParams);
-
-    if (nextValue) {
-      params.set("isActive", nextValue);
-    } else {
-      params.delete("isActive");
-    }
-    params.delete("page");
-
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname);
-    router.refresh();
+    updateSearchParam({
+      searchParams,
+      pathname,
+      router,
+      key: "isActive",
+      value: nextValue,
+    });
   };
 
   return (
@@ -196,6 +195,52 @@ function StatusFilter() {
           <DropdownMenuRadioItem value="">All</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="true">Active</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="false">Inactive</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function RoleFilter() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const roleValues = Object.values($Enums.Role);
+  const current = searchParams.get("role");
+  const value = roleValues.includes(current as $Enums.Role) ? current ?? "" : "";
+
+  const updateRole = (nextValue: string) => {
+    updateSearchParam({
+      searchParams,
+      pathname,
+      router,
+      key: "role",
+      value: nextValue,
+    });
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          className="flex items-center gap-2 hover:bg-inherit hover:text-inherit"
+        >
+          User Type
+          <Filter className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-44">
+        <DropdownMenuLabel>Filter by role</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup value={value} onValueChange={updateRole}>
+          <DropdownMenuRadioItem value="">All</DropdownMenuRadioItem>
+          {roleValues.map((role) => (
+            <DropdownMenuRadioItem key={role} value={role}>
+              {capitalCase(role)}
+            </DropdownMenuRadioItem>
+          ))}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
