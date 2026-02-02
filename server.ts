@@ -3,7 +3,7 @@ import next from "next";
 import { Server } from "socket.io";
 
 const hostname = process.env.HOSTNAME || "localhost";
-const port = (process.env.PORT || 3000) as number;
+const port = parseInt(process.env.PORT || "3000", 10);
 const dev = process.env.NODE_ENV !== "production";
 
 // When using middleware `hostname` and `port` must be provided below
