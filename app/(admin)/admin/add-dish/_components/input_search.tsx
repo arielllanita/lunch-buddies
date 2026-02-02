@@ -20,8 +20,10 @@ export default function InputSearch() {
     } else {
       params.delete("query");
     }
+    params.set("page", "1");
 
     router.replace(`${pathname}?${params.toString()}`);
+    router.refresh();
   }
 
   return (

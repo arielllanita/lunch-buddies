@@ -1,7 +1,7 @@
 "use client";
 
 import { DishWIthSupplier, deleteDish, updateDish } from "@/actions/dish.actions";
-import { ClientDataTable } from "@/components/client-data-table";
+import { ServerDataTable } from "@/components/server-data-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -50,9 +50,11 @@ import { priceFormat } from "@/lib/utils";
 export default function DishList({
   dishes,
   suppliers,
+  totalDishes,
 }: {
   dishes: DishWIthSupplier[];
   suppliers: Supplier[];
+  totalDishes: number;
 }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -68,8 +70,10 @@ export default function DishList({
     } else {
       params.set(key, value);
     }
+    params.set("page", "1");
 
     router.replace(`${pathname}?${params.toString()}`);
+    router.refresh();
   };
 
   const columns: ColumnDef<(typeof dishes)[number]>[] = [
@@ -144,7 +148,7 @@ export default function DishList({
             </Select>
           </div>
         </div>
-        <ClientDataTable columns={columns} data={dishes} />
+        <ServerDataTable columns={columns} data={dishes} totalCount={totalDishes} />
       </CardContent>
     </Card>
   );
