@@ -37,7 +37,7 @@ export default function GroupUserFilter({ groups }: { groups: GroupItem[] }) {
       <SelectContent>
         {groups.map((v) => (
           <SelectItem key={v.id} value={v.id}>
-            {v.name}
+            {v.name.trim()}
           </SelectItem>
         ))}
       </SelectContent>
