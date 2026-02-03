@@ -45,8 +45,12 @@ export default function MyOrders({
 
   return (
     <Dialog open={isDialogOpen}>
-      <DialogContent className="p-0" showCloseBtn={false}>
-        <DialogHeader className="p-6 pb-0">
+      <DialogContent
+        className="p-0 max-h-[90vh] overflow-y-auto sm:overflow-y-visible"
+        showCloseBtn={false}
+        size={"lg"}
+      >
+        <DialogHeader className="p-4 sm:p-6 pb-0">
           <DialogTitle>
             <div className="flex items-center gap-2">
               <CartCheckIcon />
@@ -57,46 +61,93 @@ export default function MyOrders({
         </DialogHeader>
 
         {state.orders.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            <Table>
-              <TableHeader className="bg-transparent">
-                <TableRow>
-                  <TableHead className="text-black font-bold">Order</TableHead>
-                  <TableHead className="text-black font-bold">Quantity</TableHead>
-                  <TableHead className="text-black font-bold">Price</TableHead>
-                  <TableHead className="text-black font-bold">Discount</TableHead>
-                  <TableHead></TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {state.orders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell>
-                      <div className="flex flex-col">
-                        <span className="text-sm">{order.menu.dish.name}</span>
-                        <span className="text-primary text-xs">
-                          {capitalCase(order.menu.dish.type)} Dish
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell>{order.quantity}</TableCell>
-                    <TableCell>{priceFormat(order.dishPrice)}</TableCell>
-                    <TableCell>
-                      <span className={cn(order.discount > 0 && "text-primary")}>
-                        {priceFormat(order.discount)} {order.discount > 0 && "(Free)"}
-                      </span>
-                    </TableCell>
-                    <TableCell className="px-0 text-center">
-                      <Check className="text-primary w-5 h-5" />
-                    </TableCell>
-                    <TableCell className="px-0">
+          <div className="flex flex-col gap-3 sm:gap-4">
+            {/* Mobile Card Layout */}
+            <div className="block sm:hidden px-4 space-y-3">
+              {state.orders.map((order) => (
+                <div key={order.id} className="border rounded-lg p-4 bg-white shadow-sm space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-base font-semibold text-gray-900 truncate">
+                        {order.menu.dish.name}
+                      </h3>
+                      <p className="text-primary text-sm mt-1">
+                        {capitalCase(order.menu.dish.type)} Dish
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 ml-2">
+                      <Button variant="ghost" size="icon" className="rounded-full h-8 w-8">
+                        <Check className="text-primary w-4 h-4" />
+                      </Button>
                       <DeleteOrderBtn orderId={order.id} />
-                    </TableCell>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Quantity</p>
+                      <p className="text-sm font-medium mt-1">{order.quantity}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Price</p>
+                      <p className="text-sm font-medium mt-1">{priceFormat(order.dishPrice)}</p>
+                    </div>
+                    <div className="col-span-2">
+                      <p className="text-xs text-muted-foreground">Discount</p>
+                      <p
+                        className={cn(
+                          "text-sm font-medium mt-1",
+                          order.discount > 0 && "text-primary",
+                        )}
+                      >
+                        {priceFormat(order.discount)} {order.discount > 0 && "(Free)"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table Layout */}
+            <div className="hidden sm:block overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-transparent">
+                  <TableRow>
+                    <TableHead className="text-black font-bold">Order</TableHead>
+                    <TableHead className="text-black font-bold">Quantity</TableHead>
+                    <TableHead className="text-black font-bold">Price</TableHead>
+                    <TableHead className="text-black font-bold">Discount</TableHead>
+                    <TableHead className="w-0"></TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {state.orders.map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell className="p-2">
+                        <div className="flex flex-col">
+                          <span className="text-sm">{order.menu.dish.name}</span>
+                          <span className="text-primary text-xs">
+                            {capitalCase(order.menu.dish.type)} Dish
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-2">{order.quantity}</TableCell>
+                      <TableCell className="p-2">{priceFormat(order.dishPrice)}</TableCell>
+                      <TableCell className="p-2">
+                        <span className={cn(order.discount > 0 && "text-primary")}>
+                          {priceFormat(order.discount)} {order.discount > 0 && "(Free)"}
+                        </span>
+                      </TableCell>
+                      <TableCell className="p-2 flex items-center">
+                        <Button variant="ghost" size="icon" className="rounded-full">
+                          <Check className="text-primary w-5 h-5" />
+                        </Button>
+                        <DeleteOrderBtn orderId={order.id} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
 
             <div className="grid grid-cols-4 px-3 mt-3">
               <div className="col-start-3">
@@ -122,12 +173,14 @@ export default function MyOrders({
             </div>
           </div>
         ) : (
-          <div className="text-center">
-            <div className="flex justify-center">
+          <div className="text-center py-8 px-4">
+            <div className="flex justify-center mb-4">
               <Frown className="text-primary" size={30} />
             </div>
-            <p className="text-lg">You have no active orders.</p>
-            <p className="text-base">Looks like you haven&apos;t placed any orders yet</p>
+            <p className="text-lg font-medium">You have no active orders.</p>
+            <p className="text-sm sm:text-base text-muted-foreground mt-1">
+              Looks like you haven&apos;t placed any orders yet
+            </p>
           </div>
         )}
 
@@ -164,18 +217,24 @@ function DeleteOrderBtn({ orderId }: { orderId: string }) {
   }
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger>
-        <Trash2 className="text-primary w-5 h-5" />
+    <Popover open={isOpen} onOpenChange={setIsOpen} modal={true}>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" className="rounded-full h-8 w-8 sm:h-10 sm:w-10">
+          <Trash2 className="text-primary w-4 h-4 sm:w-5 sm:h-5" />
+        </Button>
       </PopoverTrigger>
-      <PopoverContent>
-        <div className="grid">
-          Are you sure you want to delete this order?
+      <PopoverContent align="end">
+        <div className="space-y-4">
+          <p className="text-sm sm:text-base">Are you sure you want to delete this order?</p>
           <div className="flex justify-end gap-3">
-            <Button variant={"ghost"} onClick={() => setIsOpen(false)}>
+            <Button
+              variant={"ghost"}
+              onClick={() => setIsOpen(false)}
+              className="text-sm sm:text-base"
+            >
               Cancel
             </Button>
-            <Button variant={"destructive"} onClick={onDelete}>
+            <Button variant={"destructive"} onClick={onDelete} className="text-sm sm:text-base">
               Delete
             </Button>
           </div>
