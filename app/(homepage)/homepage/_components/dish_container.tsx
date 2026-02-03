@@ -47,7 +47,7 @@ export default function DishContainer({
     <>
       <article
         className={cn(
-          "group rounded-lg border shadow-lg hover:shadow-xl overflow-hidden",
+          "group flex flex-col rounded-lg border shadow-lg hover:shadow-xl overflow-hidden",
           isOutOfStock && "grayscale cursor-not-allowed",
         )}
         role="button"
@@ -94,41 +94,42 @@ export default function DishContainer({
           </div>
         </div>
 
-        <div className="bg-black p-3">
+        <div className="bg-black p-3 flex-1 flex flex-col justify-between">
           <h2 className="text-white font-bold text-lg">{dish.name}</h2>
 
-          <div className="flex items-center justify-between gap-1 mt-3">
-            <span
-              className={cn(
-                "text-primary font-bold text-sm 2xl:text-lg",
-                isPriceCrashOut && "line-through",
-              )}
-            >
-              {priceFormat(dish.sellingPrice)}
-            </span>
-
-            {isFreeFirstOrder && (
-              <span className="text-orange-500 italic font-bold text-sm 2xl:text-lg">
-                FREE for first order
+          <div>
+            <div className="flex items-center justify-between gap-1 mt-3">
+              <span
+                className={cn(
+                  "text-primary font-bold text-sm 2xl:text-lg",
+                  isPriceCrashOut && "line-through",
+                )}
+              >
+                {priceFormat(dish.sellingPrice)}
               </span>
-            )}
 
-            <div className="flex items-center gap-1 text-white">
-              <MenuCakeSvg />
-              <span className="text-sm">{sentenceCase(dish.type)} Dish</span>
+              {isFreeFirstOrder && (
+                <span className="text-orange-500 italic font-bold text-sm 2xl:text-lg">
+                  FREE for first order
+                </span>
+              )}
+
+              <div className="flex items-center gap-1 text-white">
+                <MenuCakeSvg />
+                <span className="text-sm">{sentenceCase(dish.type)} Dish</span>
+              </div>
             </div>
-          </div>
 
-          <Progress
-            value={quantity - totalOrder}
-            max={quantity}
-            className="h-2 w-[70%] mt-2 mb-1"
-          />
+            <Progress
+              value={quantity - totalOrder}
+              max={quantity}
+              className="h-2 w-[70%] mt-2 mb-1"
+            />
 
-          <div className="flex items-center justify-between">
-            <span className="text-white text-xs">{quantity - totalOrder} meal/s left</span>
-
-            <span className="self-end text-primary text-xs">Supplier: {dish.supplier.name}</span>
+            <div className="flex items-center justify-between">
+              <span className="text-white text-xs">{quantity - totalOrder} meal/s left</span>
+              <span className="self-end text-primary text-xs">Supplier: {dish.supplier.name}</span>
+            </div>
           </div>
         </div>
       </article>
