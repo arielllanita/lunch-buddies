@@ -5,7 +5,7 @@ import DishList from "./_components/dish_list";
 
 type PageProps = {
   searchParams: Record<
-    "page" | "pageSize" | "page_size" | "dishType" | "query",
+    "page" | "pageSize" | "dishType" | "query",
     string | undefined
   >;
 };
