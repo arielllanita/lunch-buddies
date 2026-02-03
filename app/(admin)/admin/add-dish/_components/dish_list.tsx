@@ -48,28 +48,26 @@ import ImgUpload, { ImgUploadRef } from "./img_upload";
 import { priceFormat } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-export default function DishList({
-  dishes,
-  suppliers,
-  totalDishes,
-}: {
+type Props = {
   dishes: DishWIthSupplier[];
   suppliers: Supplier[];
   totalDishes: number;
-}) {
+};
+
+export default function DishList({ dishes, suppliers, totalDishes }: Props) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
 
   const DISH_SEARCH_KEY = "dishType";
 
-  const querySearch = (key: string, value: string) => {
+  const querySearch = (value: string) => {
     const params = new URLSearchParams(searchParams);
 
     if (value === "ALL") {
       params.delete(DISH_SEARCH_KEY);
     } else {
-      params.set(key, value);
+      params.set(DISH_SEARCH_KEY, value);
     }
     params.set("page", "1");
 
@@ -151,7 +149,7 @@ export default function DishList({
             <Label className="font-normal">View by:</Label>
             <Select
               defaultValue={searchParams.get(DISH_SEARCH_KEY) ?? ""}
-              onValueChange={(type) => querySearch(DISH_SEARCH_KEY, type)}
+              onValueChange={querySearch}
             >
               <SelectTrigger className="w-[200px]">
                 <SelectValue placeholder="All Dish" />
