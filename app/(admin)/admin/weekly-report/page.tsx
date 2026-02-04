@@ -1,5 +1,5 @@
 import { getGroups } from "@/actions/group.action";
-import { getSuppliers } from "@/actions/supplier.action";
+import { JsonViewerContainer } from "@/components/json-viewer";
 import { isValidDateFormat } from "@/lib/utils";
 import prisma from "@/prisma/client";
 import { addDays } from "date-fns/addDays";
@@ -65,6 +65,8 @@ export default async function WeeklyReport({ searchParams }: Props) {
     },
   });
 
+  const isDev = process.env.NODE_ENV === "development";
+
   return (
     <div className="flex flex-col gap-6 p-7">
       <h1 className="text-4xl">Weekly Report</h1>
@@ -77,6 +79,8 @@ export default async function WeeklyReport({ searchParams }: Props) {
         groups={groups}
       />
       <Reports orders={orders} />
+
+      {isDev && <JsonViewerContainer data={orders} title="Orders Data" />}
     </div>
   );
 }
