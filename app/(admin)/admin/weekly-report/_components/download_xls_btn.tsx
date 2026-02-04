@@ -3,9 +3,10 @@ import { setColumnWidth, styleHeader } from "@/lib/xlsx";
 import { Prisma } from "@prisma/client";
 import { capitalCase } from "change-case";
 import { format } from "date-fns/format";
-import { groupBy, sumBy, uniqBy } from "lodash";
+import type { Workbook } from "exceljs";
+import { sumBy } from "lodash";
 
-type Orders = Prisma.OrderGetPayload<{
+type Order = Prisma.OrderGetPayload<{
   include: {
     user: {
       select: {
@@ -24,132 +25,152 @@ type Orders = Prisma.OrderGetPayload<{
     };
     menu: { include: { dish: { include: { supplier: true } } } };
   };
-}>[];
+}>;
 
-type DownloadXlsBtnProps = {
-  orders: Orders;
+type Props = {
+  orders: Order[];
   startDate: Date;
   endDate: Date;
 };
 
-export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadXlsBtnProps) {
-  const getMinMax = (numbers: number[]) => {
-    const max = Math.max.apply(null, numbers);
-    const min = Math.min.apply(null, numbers);
-    return max === min ? max.toString() : `${min}-${max}`;
-  };
+type ReportContext = {
+  workbook: Workbook;
+  orders: Order[];
+  ordersByDate: Record<string, Order[]>;
+  startDateLongFormat: string;
+  endDateLongFormat: string;
+  groupName: string;
+  supplierName: string;
+};
 
-  const hasFreeMainDish = orders[0]?.user.group?.isFreeForFirstMainOrder ?? false;
-  // const hasFreeSideDish = orders[0]?.user.group?.isFreeForFirstSideOrder ?? false;
-
-  async function generateExcelWithFreeMeal() {
+export default function DownloadXlsBtn({ orders, startDate, endDate }: Props) {
+  async function generateExcel() {
     const ExcelJS = (await import("exceljs")).default;
     const saveAs = (await import("file-saver")).default;
 
-    const startDateLongFormat = format(startDate, "PP");
-    const endDateLongFormat = format(endDate, "PP");
+    const wb = new ExcelJS.Workbook();
 
-    const ordersByDate = groupBy(orders, (o) => format(o.createdAt, "yyyy-MM-dd"));
+    const ordersByDate = orders.reduce<Record<string, Order[]>>((acc, o) => {
+      const key = format(o.createdAt, "yyyy-MM-dd");
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(o);
+      return acc;
+    }, {});
 
-    const workbook = new ExcelJS.Workbook();
+    const ctx: ReportContext = {
+      workbook: wb,
+      orders,
+      ordersByDate,
+      startDateLongFormat: format(startDate, "PP"),
+      endDateLongFormat: format(endDate, "PP"),
+      groupName: orders[0].user.group.name,
+      supplierName: orders[0].menu.dish.supplier.name,
+    };
 
-    // --------- EMPLOYEE ORDERS NAME SHEET
-    const ws1 = workbook.addWorksheet("Employee Orders Name", {
+    buildEmployeesOrderSheet(ctx);
+    buildAccountingSheet(ctx);
+    buildProfitAndLossSheet(ctx);
+    buildLunchExtraOrdersSheet(ctx);
+
+    const buffer = await ctx.workbook.xlsx.writeBuffer();
+    saveAs(
+      new Blob([buffer]),
+      `Weekly report (${ctx.startDateLongFormat} - ${ctx.endDateLongFormat}) for ${ctx.groupName}.xlsx`,
+    );
+  }
+
+  function buildEmployeesOrderSheet(ctx: ReportContext) {
+    const sheet = ctx.workbook.addWorksheet("Employee Orders", {
       views: [{ state: "frozen", ySplit: 4 }],
     });
 
-    const ws1Header = ws1.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
-    styleHeader(ws1Header, { bold: false });
+    const sheetHeader = sheet.addRow(["Date", "Employee Name", "Order", "Price", "Total Amount"]);
+    styleHeader(sheetHeader, { bold: false });
 
-    Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE"].includes(o.menu.dish.type),
-      );
-      const uniqUsers = uniqBy(currentOrders, "userId");
-
-      // header
-      const ws1DateHeaders = ws1.addRow([
+    Object.keys(ctx.ordersByDate).forEach((date) => {
+      // Filter discounted orders meaning company paid for the meal
+      const currentOrders = ctx.ordersByDate[date].filter((o) => o.discount > 0);
+      const sheetRowHeader = sheet.addRow([
         date,
-        uniqUsers.length,
-        Math.max(...currentOrders.map((o) => o.discount)),
-        sumBy(currentOrders, (o) => o.discount),
+        currentOrders.length,
+        "",
+        "",
+        currentOrders.reduce((sum, o) => sum + o.actualPrice, 0),
       ]);
-      styleHeader(ws1DateHeaders, { fgColor: "F4F9EC", color: "000000", bold: false });
+      styleHeader(sheetRowHeader, { fgColor: "F4F9EC", color: "000000", bold: false });
 
-      // users
-      for (let index = 0; index < uniqUsers.length; index++) {
-        const order = uniqUsers[index];
-        ws1.addRow([index + 1, `${order.user.firstName} ${order.user.lastName}`, "", ""]);
+      for (let index = 0; index < currentOrders.length; index++) {
+        const order = currentOrders[index];
+        sheet.addRow([
+          index + 1,
+          `${order.user.firstName} ${order.user.lastName}`,
+          order.menu.dish.name,
+          order.actualPrice,
+          "",
+        ]);
       }
     });
 
-    setColumnWidth(ws1);
+    setColumnWidth(sheet);
 
-    const ws1Info = ws1.insertRow(1, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
-    ws1.mergeCells("A1:D1");
-    styleHeader(ws1Info, { bold: false });
+    const sheetInfo = sheet.insertRow(1, [`Supplier: ${ctx.supplierName}`]);
+    sheet.mergeCells("A1:E1");
+    styleHeader(sheetInfo, { bold: false });
 
-    const ws1Group = ws1.insertRow(2, [`Group: ${orders[0].user.group.name}`]);
-    ws1.mergeCells("A2:D2");
-    styleHeader(ws1Group, { bold: false });
-
-    const ws1Period = ws1.insertRow(3, [
-      `Lunch Orders List. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
+    const sheetPeriod = sheet.insertRow(2, [
+      `Period: ${ctx.startDateLongFormat} to ${ctx.endDateLongFormat}`,
     ]);
-    ws1.mergeCells("A3:D3");
-    styleHeader(ws1Period, { bold: false });
+    sheet.mergeCells("A2:E2");
+    styleHeader(sheetPeriod, { bold: false });
 
-    // --------- ACCOUNTING SHEET
-    const ws2 = workbook.addWorksheet("Accounting Sheet", {
+    const sheetGroup = sheet.insertRow(3, [`Group: ${ctx.groupName}`]);
+    sheet.mergeCells("A3:E3");
+    styleHeader(sheetGroup, { bold: false });
+  }
+
+  function buildAccountingSheet(ctx: ReportContext) {
+    const sheet = ctx.workbook.addWorksheet("Accounting Sheet", {
       views: [{ state: "frozen", ySplit: 4 }],
     });
 
-    const ws2Header = ws2.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
-    styleHeader(ws2Header, { bold: false });
+    const sheetHeader = sheet.addRow(["Date", "Number of Employees", "Total Amount"]);
+    styleHeader(sheetHeader, { bold: false });
 
-    let grandTotalUsers = 0;
     let grandTotalAmount = 0;
 
-    Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE"].includes(o.menu.dish.type),
-      );
+    Object.keys(ctx.ordersByDate).forEach((date) => {
+      // Filter discounted orders meaning company paid for the meal
+      const currentOrders = ctx.ordersByDate[date].filter((o) => o.discount > 0);
+      const uniqueUserCount = new Set(currentOrders.map((o) => o.userId)).size;
 
-      const uniqueUsers = uniqBy(currentOrders, "userId").length;
-      grandTotalUsers += uniqueUsers;
-
-      const totalAmount = sumBy(currentOrders, (o) => o.discount);
+      const totalAmount = currentOrders.reduce((sum, o) => sum + o.actualPrice, 0);
       grandTotalAmount += totalAmount;
 
-      ws2.addRow([
-        date,
-        uniqueUsers,
-        Math.max(...currentOrders.map((o) => o.discount)),
-        totalAmount,
-      ]);
+      sheet.addRow([date, uniqueUserCount, totalAmount]);
     });
 
-    const ws2LastRow = ws2.addRow(["Grand Total", grandTotalUsers, "", grandTotalAmount]);
-    styleHeader(ws2LastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
+    const sheetLastRow = sheet.addRow(["Grand Total", "", grandTotalAmount]);
+    styleHeader(sheetLastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
 
-    setColumnWidth(ws2);
+    setColumnWidth(sheet);
 
-    const ws2Info = ws2.insertRow(1, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
-    ws2.mergeCells("A1:D1");
-    styleHeader(ws2Info, { bold: false });
+    const sheetInfo = sheet.insertRow(1, [`Supplier: ${ctx.supplierName}`]);
+    sheet.mergeCells("A1:C1");
+    styleHeader(sheetInfo, { bold: false });
 
-    const ws2Period = ws2.insertRow(2, [
-      `Lunch Orders Summary. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
+    const sheetPeriod = sheet.insertRow(2, [
+      `Period: ${ctx.startDateLongFormat} to ${ctx.endDateLongFormat}`,
     ]);
-    ws2.mergeCells("A2:D2");
-    styleHeader(ws2Period, { bold: false });
+    sheet.mergeCells("A2:C2");
+    styleHeader(sheetPeriod, { bold: false });
 
-    const ws2Group = ws2.insertRow(3, [`Group: ${orders[0].user.group.name}`]);
-    ws2.mergeCells("A3:D3");
-    styleHeader(ws2Group, { bold: false });
+    const sheetGroup = sheet.insertRow(3, [`Group: ${ctx.groupName}`]);
+    sheet.mergeCells("A3:C3");
+    styleHeader(sheetGroup, { bold: false });
+  }
 
-    // --------- P/L REPORT
-    const ws3 = workbook.addWorksheet("P&L", {
+  function buildProfitAndLossSheet(ctx: ReportContext) {
+    const sheet = ctx.workbook.addWorksheet("Profit and Loss", {
       views: [{ state: "frozen", ySplit: 9 }],
     });
 
@@ -167,7 +188,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     let grandExtraProfit = 0;
 
     // Pre-calculate totals
-    orders.forEach((o) => {
+    ctx.orders.forEach((o) => {
       const qty = o.quantity;
       const sales = o.dishPrice * qty;
       const cost = o.actualPrice * qty;
@@ -191,12 +212,12 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
     });
 
     // Add table header
-    const ws3TableHeader = ws3.addRow(["Date", "Quantity", "Sales Revenue", "Cost", "Profit"]);
-    styleHeader(ws3TableHeader, { bold: true });
+    const sheetTableHeader = sheet.addRow(["Date", "Quantity", "Sales Revenue", "Cost", "Profit"]);
+    styleHeader(sheetTableHeader, { bold: true });
 
     // Add daily breakdown
-    Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date];
+    Object.keys(ctx.ordersByDate).forEach((date) => {
+      const currentOrders = ctx.ordersByDate[date];
       const formattedDate = format(new Date(date), "MMMM d");
 
       const mainOrders = currentOrders.filter((o) => o.menu.dish.type === "MAIN");
@@ -220,98 +241,71 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       const extraProfit = extraSales - extraCost;
 
       // Date subtotal row (highlighted)
-      const dateRow = ws3.addRow([
-        formattedDate,
-        "",
-        daySales.toFixed(2),
-        dayCost.toFixed(2),
-        dayProfit.toFixed(2),
-      ]);
+      const dateRow = sheet.addRow([formattedDate, "", daySales, dayCost, dayProfit]);
       styleHeader(dateRow, { fgColor: "F4F9EC", color: "000000", bold: true });
 
       // Main Dish row
-      ws3.addRow([
-        `• Main Dish`,
-        mainQty,
-        mainSales.toFixed(2),
-        mainCost.toFixed(2),
-        mainProfit.toFixed(2),
-      ]);
+      sheet.addRow([`• Main Dish`, mainQty, mainSales, mainCost, mainProfit]);
 
       // Extra Orders row
-      ws3.addRow([
-        `• Extra Orders`,
-        extraQty,
-        extraSales.toFixed(2),
-        extraCost.toFixed(2),
-        extraProfit.toFixed(2),
-      ]);
+      sheet.addRow([`• Extra Orders`, extraQty, extraSales, extraCost, extraProfit]);
     });
 
     // Grand Total section
-    const totalRow = ws3.addRow([
+    const totalRow = sheet.addRow([
       "TOTAL",
       "",
-      grandTotalSalesRevenue.toFixed(2),
-      grandTotalCost.toFixed(2),
-      grandTotalProfit.toFixed(2),
+      grandTotalSalesRevenue,
+      grandTotalCost,
+      grandTotalProfit,
     ]);
     styleHeader(totalRow, { fgColor: "F4F9EC", color: "000000", bold: true });
 
-    ws3.addRow([
-      `• Main Dish`,
-      grandMainQty,
-      grandMainSales.toFixed(2),
-      grandMainCost.toFixed(2),
-      grandMainProfit.toFixed(2),
-    ]);
-    ws3.addRow([
+    sheet.addRow([`• Main Dish`, grandMainQty, grandMainSales, grandMainCost, grandMainProfit]);
+    sheet.addRow([
       `• Extra Orders`,
       grandExtraQty,
-      grandExtraSales.toFixed(2),
-      grandExtraCost.toFixed(2),
-      grandExtraProfit.toFixed(2),
+      grandExtraSales,
+      grandExtraCost,
+      grandExtraProfit,
     ]);
 
-    setColumnWidth(ws3);
+    setColumnWidth(sheet);
 
     // Insert header rows at top
-    const ws3Title = ws3.insertRow(1, ["PROFIT AND LOSS STATEMENT"]);
-    ws3.mergeCells("A1:E1");
-    styleHeader(ws3Title, { bold: true });
+    const sheetTitle = sheet.insertRow(1, ["PROFIT AND LOSS STATEMENT"]);
+    sheet.mergeCells("A1:E1");
+    styleHeader(sheetTitle, { bold: true });
 
-    const ws3Supplier = ws3.insertRow(2, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
-    ws3.mergeCells("A2:E2");
-    styleHeader(ws3Supplier, { bold: false });
+    const sheetSupplier = sheet.insertRow(2, [`Supplier: ${ctx.supplierName}`]);
+    sheet.mergeCells("A2:E2");
+    styleHeader(sheetSupplier, { bold: false });
 
-    const ws3Period = ws3.insertRow(3, [`Period: ${startDateLongFormat} to ${endDateLongFormat}`]);
-    ws3.mergeCells("A3:E3");
-    styleHeader(ws3Period, { bold: false });
+    const sheetPeriod = sheet.insertRow(3, [
+      `Period: ${ctx.startDateLongFormat} to ${ctx.endDateLongFormat}`,
+    ]);
+    sheet.mergeCells("A3:E3");
+    styleHeader(sheetPeriod, { bold: false });
 
     // Insert blank row
-    ws3.insertRow(4, []);
+    sheet.insertRow(4, []);
 
     // Insert summary section
-    ws3.insertRow(5, ["Sales Revenue", "", "", "", grandTotalSalesRevenue.toFixed(2)]);
-    ws3.insertRow(6, ["Cost of Goods Sold (COGS)", "", "", "", `(${grandTotalCost.toFixed(2)})`]);
-    const ws3ProfitRow = ws3.insertRow(7, [
-      "Profit",
-      "",
-      "",
-      "",
-      `₱${grandTotalProfit.toFixed(2)}`,
-    ]);
-    ws3ProfitRow.getCell(5).font = { bold: true };
+    sheet.insertRow(5, ["Sales Revenue", "", "", "", grandTotalSalesRevenue]);
+    sheet.insertRow(6, ["Cost of Goods Sold (COGS)", "", "", "", `(${grandTotalCost})`]);
+    const sheetProfitRow = sheet.insertRow(7, ["Profit", "", "", "", `₱${grandTotalProfit}`]);
+    sheetProfitRow.getCell(5).font = { bold: true };
 
     // Insert blank row before table
-    ws3.insertRow(8, []);
+    sheet.insertRow(8, []);
+  }
 
-    // --------- LUNCH EXTRA ORDERS
-    const ws4 = workbook.addWorksheet("Lunch Extra Orders", {
+  function buildLunchExtraOrdersSheet(ctx: ReportContext) {
+    const sheet = ctx.workbook.addWorksheet("Lunch Extra Orders", {
       views: [{ state: "frozen", ySplit: 1 }],
     });
 
-    const ws4Header = ws4.addRow([
+    const sheetHeader = sheet.addRow([
       "Date",
       "Dish Type",
       "Employee",
@@ -320,13 +314,12 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       "Unit Price",
       "Total",
     ]);
-    styleHeader(ws4Header, { bold: false });
+    styleHeader(sheetHeader, { bold: false });
 
-    const extraOrders = orders.filter((o) => o.total > 0);
+    const extraOrders = ctx.orders.filter((o) => o.total > 0);
 
     extraOrders.forEach((o) => {
-      // TODO: Correct the quantity
-      ws4.addRow([
+      sheet.addRow([
         format(o.createdAt, "yyyy-MM-dd"),
         capitalCase(`${o.menu.dish.type} Dish`),
         `${o.user.firstName} ${o.user.lastName}`,
@@ -337,7 +330,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       ]);
     });
 
-    const ws4LastRow = ws4.addRow([
+    const sheetLastRow = sheet.addRow([
       "Grand Total",
       "",
       "",
@@ -346,341 +339,16 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: DownloadX
       "",
       sumBy(extraOrders, (o) => o.total),
     ]);
-    styleHeader(ws4LastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
+    styleHeader(sheetLastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
 
-    setColumnWidth(ws4);
-
-    const buffer = await workbook.xlsx.writeBuffer();
-    saveAs(
-      new Blob([buffer]),
-      `Weekly report (${startDateLongFormat} - ${endDateLongFormat}) for ${orders[0].user.group.name}.xlsx`,
-    );
-  }
-
-  async function generateExcelWithoutFreeMeal() {
-    const ExcelJS = (await import("exceljs")).default;
-    const saveAs = (await import("file-saver")).default;
-
-    const startDateLongFormat = format(startDate, "PP");
-    const endDateLongFormat = format(endDate, "PP");
-
-    const ordersByDate = groupBy(orders, (o) => format(o.createdAt, "yyyy-MM-dd"));
-
-    const workbook = new ExcelJS.Workbook();
-
-    // --------- EMPLOYEE ORDERS NAME SHEET
-    const ws1 = workbook.addWorksheet("Employee Orders Name", {
-      views: [{ state: "frozen", ySplit: 4 }],
-    });
-
-    const ws1Header = ws1.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
-    styleHeader(ws1Header, { bold: false });
-
-    Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE"].includes(o.menu.dish.type),
-      );
-      const uniqUsers = uniqBy(currentOrders, "userId");
-
-      // header
-      const ws1DateHeaders = ws1.addRow([
-        date,
-        uniqUsers.length,
-        Math.max(...currentOrders.map((o) => o.dishPrice)),
-        sumBy(currentOrders, (o) => o.total),
-      ]);
-      styleHeader(ws1DateHeaders, { fgColor: "F4F9EC", color: "000000", bold: false });
-
-      // users
-      for (let index = 0; index < uniqUsers.length; index++) {
-        const order = uniqUsers[index];
-        ws1.addRow([index + 1, `${order.user.firstName} ${order.user.lastName}`, "", ""]);
-      }
-    });
-
-    setColumnWidth(ws1);
-
-    const ws1Info = ws1.insertRow(1, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
-    ws1.mergeCells("A1:D1");
-    styleHeader(ws1Info, { bold: false });
-
-    const ws1Group = ws1.insertRow(2, [`Group: ${orders[0].user.group.name}`]);
-    ws1.mergeCells("A2:D2");
-    styleHeader(ws1Group, { bold: false });
-
-    const ws1Period = ws1.insertRow(3, [
-      `Lunch Orders List. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
-    ]);
-    ws1.mergeCells("A3:D3");
-    styleHeader(ws1Period, { bold: false });
-
-    // --------- ACCOUNTING SHEET
-    const ws2 = workbook.addWorksheet("Accounting Sheet", {
-      views: [{ state: "frozen", ySplit: 4 }],
-    });
-
-    const ws2Header = ws2.addRow(["Date", "Number of Employees", "Price", "Total Amount"]);
-    styleHeader(ws2Header, { bold: false });
-
-    let grandTotalUsers = 0;
-    let grandTotalAmount = 0;
-
-    Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date].filter((o) =>
-        ["MAIN", "SIDE", "EXTRA"].includes(o.menu.dish.type),
-      );
-
-      const uniqueUsers = uniqBy(currentOrders, "userId").length;
-      grandTotalUsers += uniqueUsers;
-
-      const totalAmount = sumBy(currentOrders, (o) => o.total);
-      grandTotalAmount += totalAmount;
-
-      ws2.addRow([
-        date,
-        uniqueUsers,
-        getMinMax(currentOrders.map((o) => o.dishPrice)),
-        totalAmount,
-      ]);
-    });
-
-    const ws2LastRow = ws2.addRow(["Grand Total", grandTotalUsers, "", grandTotalAmount]);
-    styleHeader(ws2LastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
-
-    setColumnWidth(ws2);
-
-    const ws2Info = ws2.insertRow(1, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
-    ws2.mergeCells("A1:D1");
-    styleHeader(ws2Info, { bold: false });
-
-    const ws2Period = ws2.insertRow(2, [
-      `Lunch Orders Summary. Period: ${startDateLongFormat} to ${endDateLongFormat}`,
-    ]);
-    ws2.mergeCells("A2:D2");
-    styleHeader(ws2Period, { bold: false });
-
-    const ws2Group = ws2.insertRow(3, [`Group: ${orders[0].user.group.name}`]);
-    ws2.mergeCells("A3:D3");
-    styleHeader(ws2Group, { bold: false });
-
-    // --------- P/L REPORT
-    const ws3 = workbook.addWorksheet("P&L", {
-      views: [{ state: "frozen", ySplit: 9 }],
-    });
-
-    // Calculate grand totals first for summary section
-    let grandTotalQuantity = 0;
-    let grandTotalSalesRevenue = 0;
-    let grandTotalCost = 0;
-    let grandTotalProfit = 0;
-    let grandMainQty = 0;
-    let grandMainSales = 0;
-    let grandMainCost = 0;
-    let grandMainProfit = 0;
-    let grandExtraQty = 0;
-    let grandExtraSales = 0;
-    let grandExtraCost = 0;
-    let grandExtraProfit = 0;
-
-    // Pre-calculate totals
-    orders.forEach((o) => {
-      const qty = o.quantity;
-      const sales = o.dishPrice * qty;
-      const cost = o.actualPrice * qty;
-      const profit = sales - cost;
-
-      grandTotalQuantity += qty;
-      grandTotalSalesRevenue += sales;
-      grandTotalCost += cost;
-      grandTotalProfit += profit;
-
-      if (o.menu.dish.type === "MAIN") {
-        grandMainQty += qty;
-        grandMainSales += sales;
-        grandMainCost += cost;
-        grandMainProfit += profit;
-      } else {
-        grandExtraQty += qty;
-        grandExtraSales += sales;
-        grandExtraCost += cost;
-        grandExtraProfit += profit;
-      }
-    });
-
-    // Add table header
-    const ws3TableHeader = ws3.addRow(["Date", "Quantity", "Sales Revenue", "Cost", "Profit"]);
-    styleHeader(ws3TableHeader, { bold: true });
-
-    // Add daily breakdown
-    Object.keys(ordersByDate).forEach((date) => {
-      const currentOrders = ordersByDate[date];
-      const formattedDate = format(new Date(date), "MMMM d");
-
-      const mainOrders = currentOrders.filter((o) => o.menu.dish.type === "MAIN");
-      const extraOrdersForDate = currentOrders.filter((o) =>
-        ["EXTRA", "SIDE"].includes(o.menu.dish.type),
-      );
-
-      // Calculate daily totals
-      const dayQty = sumBy(currentOrders, (o) => o.quantity);
-      const daySales = sumBy(currentOrders, (o) => o.dishPrice * o.quantity);
-      const dayCost = sumBy(currentOrders, (o) => o.actualPrice * o.quantity);
-      const dayProfit = daySales - dayCost;
-
-      // Calculate main dish totals
-      const mainQty = sumBy(mainOrders, (o) => o.quantity);
-      const mainSales = sumBy(mainOrders, (o) => o.dishPrice * o.quantity);
-      const mainCost = sumBy(mainOrders, (o) => o.actualPrice * o.quantity);
-      const mainProfit = mainSales - mainCost;
-
-      // Calculate extra orders totals
-      const extraQty = sumBy(extraOrdersForDate, (o) => o.quantity);
-      const extraSales = sumBy(extraOrdersForDate, (o) => o.dishPrice * o.quantity);
-      const extraCost = sumBy(extraOrdersForDate, (o) => o.actualPrice * o.quantity);
-      const extraProfit = extraSales - extraCost;
-
-      // Date subtotal row (highlighted)
-      const dateRow = ws3.addRow([
-        formattedDate,
-        "",
-        daySales.toFixed(2),
-        dayCost.toFixed(2),
-        dayProfit.toFixed(2),
-      ]);
-      styleHeader(dateRow, { fgColor: "F4F9EC", color: "000000", bold: true });
-
-      // Main Dish row
-      ws3.addRow([
-        `• Main Dish`,
-        mainQty,
-        mainSales.toFixed(2),
-        mainCost.toFixed(2),
-        mainProfit.toFixed(2),
-      ]);
-
-      // Extra Orders row
-      ws3.addRow([
-        `• Extra Orders`,
-        extraQty,
-        extraSales.toFixed(2),
-        extraCost.toFixed(2),
-        extraProfit.toFixed(2),
-      ]);
-    });
-
-    // Grand Total section
-    const totalRow = ws3.addRow([
-      "TOTAL",
-      "",
-      grandTotalSalesRevenue.toFixed(2),
-      grandTotalCost.toFixed(2),
-      grandTotalProfit.toFixed(2),
-    ]);
-    styleHeader(totalRow, { fgColor: "F4F9EC", color: "000000", bold: true });
-
-    ws3.addRow([
-      `• Main Dish`,
-      grandMainQty,
-      grandMainSales.toFixed(2),
-      grandMainCost.toFixed(2),
-      grandMainProfit.toFixed(2),
-    ]);
-    ws3.addRow([
-      `• Extra Orders`,
-      grandExtraQty,
-      grandExtraSales.toFixed(2),
-      grandExtraCost.toFixed(2),
-      grandExtraProfit.toFixed(2),
-    ]);
-
-    setColumnWidth(ws3);
-
-    // Insert header rows at top
-    const ws3Title = ws3.insertRow(1, ["PROFIT AND LOSS STATEMENT"]);
-    ws3.mergeCells("A1:E1");
-    styleHeader(ws3Title, { bold: true });
-
-    const ws3Supplier = ws3.insertRow(2, [`Supplier: ${orders[0].menu.dish.supplier.name}`]);
-    ws3.mergeCells("A2:E2");
-    styleHeader(ws3Supplier, { bold: false });
-
-    const ws3Period = ws3.insertRow(3, [`Period: ${startDateLongFormat} to ${endDateLongFormat}`]);
-    ws3.mergeCells("A3:E3");
-    styleHeader(ws3Period, { bold: false });
-
-    // Insert blank row
-    ws3.insertRow(4, []);
-
-    // Insert summary section
-    ws3.insertRow(5, ["Sales Revenue", "", "", "", grandTotalSalesRevenue.toFixed(2)]);
-    ws3.insertRow(6, ["Cost of Goods Sold (COGS)", "", "", "", `(${grandTotalCost.toFixed(2)})`]);
-    const ws3ProfitRow = ws3.insertRow(7, [
-      "Profit",
-      "",
-      "",
-      "",
-      `₱${grandTotalProfit.toFixed(2)}`,
-    ]);
-    ws3ProfitRow.getCell(5).font = { bold: true };
-
-    // Insert blank row before table
-    ws3.insertRow(8, []);
-
-    // --------- LUNCH EXTRA ORDERS
-    const ws4 = workbook.addWorksheet("Lunch Extra Orders", {
-      views: [{ state: "frozen", ySplit: 1 }],
-    });
-
-    const ws4Header = ws4.addRow([
-      "Date",
-      "Dish Type",
-      "Employee",
-      "Order",
-      "Qty",
-      "Unit Price",
-      "Total",
-    ]);
-    styleHeader(ws4Header, { bold: false });
-
-    const extraOrders = orders;
-
-    extraOrders.forEach((o) => {
-      ws4.addRow([
-        format(o.createdAt, "yyyy-MM-dd"),
-        capitalCase(`${o.menu.dish.type} Dish`),
-        `${o.user.firstName} ${o.user.lastName}`,
-        o.menu.dish.name,
-        o.quantity,
-        o.dishPrice,
-        o.total,
-      ]);
-    });
-
-    const ws4LastRow = ws4.addRow([
-      "Grand Total",
-      "",
-      "",
-      "",
-      "",
-      "",
-      sumBy(extraOrders, (o) => o.total),
-    ]);
-    styleHeader(ws4LastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
-
-    setColumnWidth(ws4);
-
-    const buffer = await workbook.xlsx.writeBuffer();
-    saveAs(
-      new Blob([buffer]),
-      `Weekly report (${startDateLongFormat} - ${endDateLongFormat}) for ${orders[0].user.group.name}.xlsx`,
-    );
+    setColumnWidth(sheet);
   }
 
   return (
     <Button
       variant={"ghost"}
       className="p-0 ml-2"
-      onClick={hasFreeMainDish ? generateExcelWithFreeMeal : generateExcelWithoutFreeMeal}
+      onClick={generateExcel}
       disabled={orders.length === 0}
     >
       <svg

@@ -1,0 +1,47 @@
+---
+description: Making sure that the seed file matches the schema
+alwaysApply: false
+---
+## Prisma Schema and Seed File Synchronization
+
+When making structural changes to `prisma/schema.prisma`, you MUST also update `prisma/seed.ts` to ensure the seeder fills the database with correct data that matches the schema structure.
+
+### What constitutes "structural changes":
+- Adding, removing, or modifying model fields (including types, defaults, constraints)
+- Adding, removing, or modifying models
+- Adding, removing, or modifying enums
+- Changing relationships between models
+- Modifying field constraints (required/optional, unique, indexes)
+- Changing default values
+
+### Update requirements for seed.ts:
+1. **Model creation**: Ensure all models defined in the schema have corresponding seed data creation logic
+2. **Field mapping**: All required fields must be populated in seed data
+3. **Relationships**: Maintain correct foreign key relationships and ensure parent records are created before child records
+4. **Enums**: Use correct enum values matching the schema definition
+5. **Defaults**: Respect default values defined in the schema (don't redundantly set them unless testing)
+6. **Constraints**: Ensure seed data respects unique constraints, required fields, and other validations
+
+### Order of operations:
+1. Update `prisma/schema.prisma` with structural changes
+2. Run `npx prisma generate` to update Prisma Client types
+3. Update `prisma/seed.ts` to reflect the schema changes
+4. Verify seed data matches all schema requirements
+5. Test the seed with `npx prisma db seed` to ensure it runs without errors
+
+### Safety considerations:
+- **Idempotency**: The seed file is designed to be idempotent (safe to run multiple times):
+  - Groups, Users, and Suppliers use `upsert` with empty `update: {}` - existing records won't be modified
+  - Dishes and Menus check for existing records before creating to avoid duplicates
+  - Orders check if sample orders already exist for today/yesterday before creating new ones
+- **Testing**: Running `npx prisma db seed` on a database with existing data is safe - it won't modify or delete existing records, only create missing ones
+- **Production warning**: While safe, avoid running seeds in production databases. Use a development/test database for seed testing
+
+### Example scenarios:
+- **New field added**: Add the field to seed data creation objects
+- **Field removed**: Remove the field from seed data creation objects
+- **New model added**: Add seed data creation logic for the new model
+- **Relationship changed**: Update seed data creation order and foreign key assignments
+- **Enum value added/removed**: Update any seed data using that enum
+
+Always ensure the seed file creates a complete, valid dataset that matches the current schema structure.

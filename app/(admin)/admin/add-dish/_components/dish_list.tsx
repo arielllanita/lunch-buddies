@@ -1,7 +1,7 @@
 "use client";
 
 import { DishWIthSupplier, deleteDish, updateDish } from "@/actions/dish.actions";
-import { ClientDataTable } from "@/components/client-data-table";
+import { ServerDataTable } from "@/components/server-data-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -46,36 +46,56 @@ import { z } from "zod";
 import { formSchema } from "../_utils/formSchema";
 import ImgUpload, { ImgUploadRef } from "./img_upload";
 import { priceFormat } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-export default function DishList({
-  dishes,
-  suppliers,
-}: {
+type Props = {
   dishes: DishWIthSupplier[];
   suppliers: Supplier[];
-}) {
+  totalDishes: number;
+};
+
+export default function DishList({ dishes, suppliers, totalDishes }: Props) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
 
   const DISH_SEARCH_KEY = "dishType";
 
-  const querySearch = (key: string, value: string) => {
+  const querySearch = (value: string) => {
     const params = new URLSearchParams(searchParams);
 
     if (value === "ALL") {
       params.delete(DISH_SEARCH_KEY);
     } else {
-      params.set(key, value);
+      params.set(DISH_SEARCH_KEY, value);
     }
+    params.set("page", "1");
 
     router.replace(`${pathname}?${params.toString()}`);
+    router.refresh();
   };
 
   const columns: ColumnDef<(typeof dishes)[number]>[] = [
     {
       accessorKey: "name",
       header: "Dish Name",
+      cell: ({ row }) => {
+        const defaultImgUrl = "/images/default-dish-img.jpg";
+
+        return (
+          <div className="flex items-center gap-3">
+            <Avatar>
+              {row.original.imgUrl !== defaultImgUrl && (
+                <AvatarImage src={`${row.original.imgUrl}`} alt={row.original.name} />
+              )}
+              <AvatarFallback className="text-xs">
+                {row.original.name.charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <p>{row.original.name}</p>
+          </div>
+        );
+      },
     },
     {
       accessorKey: "type",
@@ -129,7 +149,7 @@ export default function DishList({
             <Label className="font-normal">View by:</Label>
             <Select
               defaultValue={searchParams.get(DISH_SEARCH_KEY) ?? ""}
-              onValueChange={(type) => querySearch(DISH_SEARCH_KEY, type)}
+              onValueChange={querySearch}
             >
               <SelectTrigger className="w-[200px]">
                 <SelectValue placeholder="All Dish" />
@@ -144,7 +164,7 @@ export default function DishList({
             </Select>
           </div>
         </div>
-        <ClientDataTable columns={columns} data={dishes} />
+        <ServerDataTable columns={columns} data={dishes} totalCount={totalDishes} />
       </CardContent>
     </Card>
   );

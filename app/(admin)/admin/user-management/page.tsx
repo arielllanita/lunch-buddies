@@ -1,18 +1,29 @@
-import { Prisma } from "@prisma/client";
+import { $Enums, Prisma } from "@prisma/client";
 import AddUser from "./_components/add_user";
 import UserList from "./_components/user_list";
 import prisma from "@/prisma/client";
 
-export default async function UserManagement({
-  searchParams,
-}: {
-  searchParams: Record<"page" | "query" | "groupId" | "pageSize" | "isActive", string | undefined>;
-}) {
+type PageProps = {
+  searchParams: Record<
+    "page" | "query" | "groupId" | "pageSize" | "isActive" | "role",
+    string | undefined
+  >;
+};
+
+export default async function UserManagement(props: PageProps) {
+  const { searchParams } = props;
+
   const isActive =
     searchParams.isActive === "true" ? true : searchParams.isActive === "false" ? false : undefined;
+  const roleValues = new Set(Object.values($Enums.Role));
+  const role =
+    searchParams.role && roleValues.has(searchParams.role as $Enums.Role)
+      ? (searchParams.role as $Enums.Role)
+      : undefined;
 
   const userListFilter: Prisma.UserWhereInput = {
     ...(typeof isActive === "boolean" && { isActive }),
+    ...(role && { role }),
     ...(searchParams.query && {
       OR: [
         { firstName: { contains: searchParams.query, mode: "insensitive" } },
