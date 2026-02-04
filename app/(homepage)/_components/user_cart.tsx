@@ -39,7 +39,6 @@ import { cn, priceFormat } from "@/lib/utils";
 import { capitalCase } from "change-case";
 import { sumBy } from "lodash";
 import { ChevronRight, ShoppingCart, Trash2 } from "lucide-react";
-import Image from "next/image";
 import { useContext, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { HomepageContext } from "../homepage/_context/homepage.context";
@@ -74,7 +73,7 @@ export default function UserCart() {
           </div>
         </DialogTrigger>
 
-        <DialogContent position={isMobile ? "default" : "tr"} className="p-0">
+        <DialogContent position={isMobile ? "default" : "tr"} size={"lg"} className="p-0">
           <DialogHeader className="p-6 pb-0">
             <DialogTitle>
               <div className="flex items-center gap-2">
@@ -117,7 +116,7 @@ export default function UserCart() {
                 <TableBody>
                   {state.cart.map((menu) => (
                     <TableRow key={menu.id}>
-                      <TableCell className="w-[27%]">
+                      <TableCell className="w-[27%] py-2 sm:py-4">
                         <div className="flex flex-col">
                           <span className="text-sm">{menu.dish.name}</span>
                           <span className="text-primary text-xs">
@@ -125,7 +124,7 @@ export default function UserCart() {
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="py-2 sm:py-4">
                         <InputNumber
                           value={menu.orderQuantity}
                           onChange={(value) => {
@@ -141,8 +140,10 @@ export default function UserCart() {
                           min={1}
                         />
                       </TableCell>
-                      <TableCell>{priceFormat(menu.dish.sellingPrice)}</TableCell>
-                      <TableCell>
+                      <TableCell className="py-2 sm:py-4">
+                        {priceFormat(menu.dish.sellingPrice)}
+                      </TableCell>
+                      <TableCell className="py-2 sm:py-4">
                         <span
                           className={cn(
                             menu.discount === menu.dish.sellingPrice && "text-primary font-bold",
@@ -152,7 +153,7 @@ export default function UserCart() {
                           {menu.discount === menu.dish.sellingPrice && "(Free)"}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="py-2 sm:py-4 pl-0">
                         <Button
                           size={"icon"}
                           variant={"ghost"}
@@ -189,7 +190,7 @@ export default function UserCart() {
                 <p className="font-bold text-2xl">{priceFormat(totalAmountDue)}</p>
               </div>
 
-              <DialogFooter className="px-3 pb-6 pt-0">
+              <DialogFooter className="px-3 pb-6 pt-0 gap-2 sm:gap-0">
                 <DialogClose asChild>
                   <Button
                     variant={"outline"}
