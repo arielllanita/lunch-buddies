@@ -1,6 +1,6 @@
-import ProfileDropDown from "@/components/profile_dropdown";
+import ProfileDropDown from "@/components/profile-dropdown";
 import Timer from "@/components/timer";
-import { auth_options } from "@/lib/auth_options";
+import { auth_options } from "@/lib/auth-options";
 import { getServerSession } from "next-auth";
 
 export default async function TopNav() {

@@ -1,6 +1,6 @@
 import { getGroups } from "@/actions/group.action";
-import AddGroup from "./_components/add_group";
-import GroupList from "./_components/group_list";
+import AddGroup from "./_components/add-group";
+import GroupList from "./_components/group-list";
 
 export const dynamic = "force-dynamic";
 

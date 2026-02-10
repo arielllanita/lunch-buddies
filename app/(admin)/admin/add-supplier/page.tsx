@@ -1,8 +1,8 @@
-import AddSupplier from "./_components/add_supplier";
+import AddSupplier from "./_components/add-supplier";
 import dynamicNext from "next/dynamic";
 import prisma from "@/prisma/client";
 
-const ListSupplier = dynamicNext(() => import("./_components/list_supplier"), {
+const ListSupplier = dynamicNext(() => import("./_components/list-supplier"), {
   ssr: false,
 });
 

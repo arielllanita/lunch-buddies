@@ -1,7 +1,7 @@
 "use client";
 
-import { InputTime } from "@/components/input_time";
-import { getAppConfig, setAppConfig } from "@/lib/app_config";
+import { InputTime } from "@/components/input-time";
+import { getAppConfig, setAppConfig } from "@/lib/app-config";
 import { format } from "date-fns/format";
 import { parse } from "date-fns/parse";
 import { useRouter } from "next/navigation";

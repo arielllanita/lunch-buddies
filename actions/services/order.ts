@@ -1,4 +1,4 @@
-import { getAppConfig } from "@/lib/app_config";
+import { getAppConfig } from "@/lib/app-config";
 import prisma from "@/prisma/client";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { DefaultArgs } from "@prisma/client/runtime/library";

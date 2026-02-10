@@ -1,7 +1,7 @@
 import { checkCuttOffTime } from "@/actions/services/order";
-import { auth_options } from "@/lib/auth_options";
+import { auth_options } from "@/lib/auth-options";
 import { getServerSession } from "next-auth";
-import ClosedPantry from "../_components/closed_pantry";
+import ClosedPantry from "../_components/closed-pantry";
 import PageClient from "./page.client";
 
 export default async function Employee() {

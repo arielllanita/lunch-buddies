@@ -1,4 +1,4 @@
-import { getAppConfig } from "@/lib/app_config";
+import { getAppConfig } from "@/lib/app-config";
 import { cn } from "@/lib/utils";
 import { Clock3 } from "lucide-react";
 import React from "react";

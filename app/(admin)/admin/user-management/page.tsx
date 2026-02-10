@@ -1,6 +1,6 @@
 import { $Enums, Prisma } from "@prisma/client";
-import AddUser from "./_components/add_user";
-import UserList from "./_components/user_list";
+import AddUser from "./_components/add-user";
+import UserList from "./_components/user-list";
 import prisma from "@/prisma/client";
 
 type PageProps = {

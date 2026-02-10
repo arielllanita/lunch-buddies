@@ -1,4 +1,4 @@
-import { dishImageGet } from "@/lib/dish_image";
+import { dishImageGet } from "@/lib/dish-image";
 import { notFound } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 

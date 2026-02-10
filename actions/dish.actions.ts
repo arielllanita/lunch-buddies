@@ -2,7 +2,7 @@
 
 "use server";
 
-import { dishImageRemove, dishImageUpdate, dishImageUpload } from "@/lib/dish_image";
+import { dishImageRemove, dishImageUpdate, dishImageUpload } from "@/lib/dish-image";
 import prisma from "@/prisma/client";
 import { DishType, Prisma } from "@prisma/client";
 

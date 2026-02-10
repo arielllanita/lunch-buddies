@@ -1,6 +1,6 @@
 "use client";
 
-import ImageWithFallback from "@/components/image_with_fallback";
+import ImageWithFallback from "@/components/image-with-fallback";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,8 +18,8 @@ import { cn, priceFormat } from "@/lib/utils";
 import { sentenceCase } from "change-case";
 import { Minus, Plus } from "lucide-react";
 import { useContext, useState } from "react";
-import { HomepageContext } from "../_context/homepage.context";
-import { MenuToday } from "../_context/homepage.reducer";
+import { HomepageContext } from "../_context/homepage-context";
+import { MenuToday } from "../_context/homepage-reducer";
 
 export default function DishContainer({
   menu: { dish, quantity, totalOrder, id },

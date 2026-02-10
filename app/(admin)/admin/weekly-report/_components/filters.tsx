@@ -10,11 +10,11 @@ import {
 } from "@/components/ui/select";
 import { Prisma, Supplier } from "@prisma/client";
 import { format } from "date-fns/format";
-import { DatePickerWithPresets } from "@/components/date_picker_with_presets";
+import { DatePickerWithPresets } from "@/components/date-picker-with-presets";
 import { Label } from "@/components/ui/label";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import DownloadXlsBtn from "./download_xls_btn";
+import DownloadXlsBtn from "./download-xls-btn";
 import { GroupFilter } from "@/components/group-filter";
 
 type Orders = Prisma.OrderGetPayload<{

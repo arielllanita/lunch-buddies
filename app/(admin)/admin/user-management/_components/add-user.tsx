@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form";
 import z from "zod";
 
 import { createUser } from "@/actions/user.action";
-import { PasswordInput } from "@/components/input_password";
+import { PasswordInput } from "@/components/input-password";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";

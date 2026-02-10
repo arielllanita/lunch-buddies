@@ -1,8 +1,8 @@
 "use client";
 
 import { createMenu, getMenus, removeMenuByDate, updateMenu } from "@/actions/menu.actions";
-import { DatePickerWithPresets } from "@/components/date_picker_with_presets";
-import InputNumber from "@/components/input_number";
+import { DatePickerWithPresets } from "@/components/date-picker-with-presets";
+import InputNumber from "@/components/input-number";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,10 +39,10 @@ import { startOfDay } from "date-fns/startOfDay";
 import { Minus, Plus } from "lucide-react";
 import { Dispatch, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { DashboardContext } from "../_context/dashboard.context";
-import { IDashboardAction, IDashboardState } from "../_context/dashboard.reducer";
+import { DashboardContext } from "../_context/dashboard-context";
+import { IDashboardAction, IDashboardState } from "../_context/dashboard-reducer";
 import CutoffTime from "./cutoff";
-import TimeSwitch from "./time_switch";
+import TimeSwitch from "./time-switch";
 import { getGroups } from "@/actions/group.action";
 
 export default function Pantry() {

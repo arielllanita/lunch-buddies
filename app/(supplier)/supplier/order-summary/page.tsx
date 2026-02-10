@@ -1,4 +1,4 @@
-import { structureTableData } from "@/app/(admin)/admin/order-summary/_helpers/structure_table_data";
+import { structureTableData } from "@/app/(admin)/admin/order-summary/_helpers/structure-table-data";
 import { isValidDateFormat } from "@/lib/utils";
 import prisma from "@/prisma/client";
 import { endOfDay } from "date-fns/endOfDay";

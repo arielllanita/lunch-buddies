@@ -1,11 +1,11 @@
 import Logo from "@/components/logo";
 import Timer from "@/components/timer";
-import { auth_options } from "@/lib/auth_options";
+import { auth_options } from "@/lib/auth-options";
 import { getServerSession } from "next-auth";
 import dynamic from "next/dynamic";
 
-const UserCart = dynamic(() => import("./user_cart"), { ssr: false });
-const ProfileDropDown = dynamic(() => import("./profile_dropdown"), { ssr: false });
+const UserCart = dynamic(() => import("./user-cart"), { ssr: false });
+const ProfileDropDown = dynamic(() => import("./profile-dropdown"), { ssr: false });
 
 export default async function TopNav() {
   const session = await getServerSession(auth_options);

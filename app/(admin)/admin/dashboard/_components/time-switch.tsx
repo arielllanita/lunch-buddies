@@ -1,7 +1,7 @@
 "use client";
 
 import { Switch } from "@/components/ui/switch";
-import { getAppConfig, setAppConfig } from "@/lib/app_config";
+import { getAppConfig, setAppConfig } from "@/lib/app-config";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 

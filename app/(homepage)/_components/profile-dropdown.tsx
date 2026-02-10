@@ -1,7 +1,7 @@
 "use client";
 
-import CartCheckIcon from "@/components/cart_check";
-import ChangePassword from "@/components/change_password";
+import CartCheckIcon from "@/components/cart-check";
+import ChangePassword from "@/components/change-password";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,8 +15,8 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useContext, useState } from "react";
-import { HomepageContext } from "../homepage/_context/homepage.context";
-import MyOrders from "./my_orders";
+import { HomepageContext } from "../homepage/_context/homepage-context";
+import MyOrders from "./my-orders";
 
 export default function ProfileDropDown({ profile: { user } }: { profile: Session }) {
   const pathname = usePathname();

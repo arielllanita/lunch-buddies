@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useReducer } from "react";
-import { IDashboardAction, IDashboardState, initState, reducer } from "./dashboard.reducer";
+import { IDashboardAction, IDashboardState, initState, reducer } from "./dashboard-reducer";
 
 export const DashboardContext = createContext<{
   state: IDashboardState;

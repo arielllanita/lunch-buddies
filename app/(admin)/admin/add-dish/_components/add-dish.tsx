@@ -27,9 +27,9 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
-import { formSchema } from "../_utils/formSchema";
-import ImgUpload, { ImgUploadRef } from "./img_upload";
-import InputSearch from "./input_search";
+import { formSchema } from "../_utils/form-schema";
+import ImgUpload, { ImgUploadRef } from "./img-upload";
+import InputSearch from "./input-search";
 
 export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
   const [showForm, setshowForm] = useState(false);

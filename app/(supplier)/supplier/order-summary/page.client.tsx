@@ -1,6 +1,6 @@
 "use client";
 
-import { structureTableData } from "@/app/(admin)/admin/order-summary/_helpers/structure_table_data";
+import { structureTableData } from "@/app/(admin)/admin/order-summary/_helpers/structure-table-data";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
