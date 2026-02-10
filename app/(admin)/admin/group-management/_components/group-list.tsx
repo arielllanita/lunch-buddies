@@ -32,7 +32,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { formSchema } from "../_utils/formSchema";
+import { formSchema } from "../_utils/form-schema";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 

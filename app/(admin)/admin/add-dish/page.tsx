@@ -1,7 +1,7 @@
 import prisma from "@/prisma/client";
 import { $Enums, Prisma } from "@prisma/client";
-import AddDish from "./_components/add_dish";
-import DishList from "./_components/dish_list";
+import AddDish from "./_components/add-dish";
+import DishList from "./_components/dish-list";
 
 type PageProps = {
   searchParams: Record<

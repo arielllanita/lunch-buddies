@@ -1,4 +1,4 @@
-import { auth_options } from "@/lib/auth_options";
+import { auth_options } from "@/lib/auth-options";
 import NextAuth from "next-auth";
 
 const handler = NextAuth(auth_options);

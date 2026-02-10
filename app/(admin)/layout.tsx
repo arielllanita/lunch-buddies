@@ -1,6 +1,6 @@
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import AdminSidebar from "./_components/admin_sidebar";
-import TopNav from "./_components/top_nav";
+import AdminSidebar from "./_components/admin-sidebar";
+import TopNav from "./_components/top-nav";
 
 export default function RootLayout({
   children,

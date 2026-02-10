@@ -1,6 +1,6 @@
 "use client";
 
-import { PasswordInput } from "@/components/input_password";
+import { PasswordInput } from "@/components/input-password";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";

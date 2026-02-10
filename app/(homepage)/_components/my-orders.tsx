@@ -2,7 +2,7 @@
 
 import { getMenuToday } from "@/actions/menu.actions";
 import { getUserOrders, removeOrder } from "@/actions/order.actions";
-import CartCheckIcon from "@/components/cart_check";
+import CartCheckIcon from "@/components/cart-check";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,7 +28,7 @@ import { sumBy } from "lodash";
 import { Check, Frown, Trash2 } from "lucide-react";
 import { useContext, useState } from "react";
 import { toast } from "sonner";
-import { HomepageContext } from "../homepage/_context/homepage.context";
+import { HomepageContext } from "../homepage/_context/homepage-context";
 
 export default function MyOrders({
   isDialogOpen,

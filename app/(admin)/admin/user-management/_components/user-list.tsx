@@ -1,7 +1,7 @@
 "use client";
 
 import { deactivateUser, updatePwAndRole } from "@/actions/user.action";
-import { PasswordInput } from "@/components/input_password";
+import { PasswordInput } from "@/components/input-password";
 import { ServerDataTable } from "@/components/server-data-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -52,8 +52,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
-import GroupUserFilter from "./group_user_filter";
-import InputSearch from "./input_search";
+import GroupUserFilter from "./group-user-filter";
+import InputSearch from "./input-search";
 
 // db.getCollection("users").updateMany({}, {$set: {groupId: ObjectId("68e3d1c827686ad8e56d06cf")}})
 

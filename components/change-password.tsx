@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { updatePasswordWithOld } from "@/actions/user.action";
-import { PasswordInput } from "@/components/input_password";
+import { PasswordInput } from "@/components/input-password";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

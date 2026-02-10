@@ -4,7 +4,7 @@ import { type getOrderSummary } from "@/actions/order.actions";
 import { Button } from "@/components/ui/button";
 import { setColumnWidth, styleHeader } from "@/lib/xlsx";
 import { format } from "date-fns/format";
-import { type structureTableData } from "../_helpers/structure_table_data";
+import { type structureTableData } from "../_helpers/structure-table-data";
 
 type Data = {
   data: ReturnType<typeof structureTableData>;

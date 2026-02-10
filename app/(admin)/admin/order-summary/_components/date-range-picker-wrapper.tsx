@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { format } from "date-fns/format";
 import { parse } from "date-fns/parse";
-import { DatePickerWithPresets } from "@/components/date_picker_with_presets";
+import { DatePickerWithPresets } from "@/components/date-picker-with-presets";
 
 export default function DateRangePickerWrapper() {
   const router = useRouter();

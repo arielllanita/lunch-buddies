@@ -43,8 +43,8 @@ import { useRef, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { formSchema } from "../_utils/formSchema";
-import ImgUpload, { ImgUploadRef } from "./img_upload";
+import { formSchema } from "../_utils/form-schema";
+import ImgUpload, { ImgUploadRef } from "./img-upload";
 import { priceFormat } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 

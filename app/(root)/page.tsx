@@ -1,8 +1,8 @@
 import Footer from "@/components/footer";
-import LoginForm from "./_components/login_form";
+import LoginForm from "./_components/login-form";
 import Image from "next/image";
 import { getServerSession } from "next-auth";
-import { auth_options } from "@/lib/auth_options";
+import { auth_options } from "@/lib/auth-options";
 import { redirect } from "next/navigation";
 
 export default async function Home() {

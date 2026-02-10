@@ -4,13 +4,13 @@ import { endOfDay } from "date-fns/endOfDay";
 import { format } from "date-fns/format";
 import { startOfDay } from "date-fns/startOfDay";
 import { redirect } from "next/navigation";
-import DateRangePickerWrapper from "./_components/date_range_picker_wrapper";
-import DownloadXlsBtn from "./_components/download_xls_btn";
-import InputSearch from "./_components/input_search";
-import OrderList from "./_components/order_list";
+import DateRangePickerWrapper from "./_components/date-range-picker-wrapper";
+import DownloadXlsBtn from "./_components/download-xls-btn";
+import InputSearch from "./_components/input-search";
+import OrderList from "./_components/order-list";
 import Overview from "./_components/overview";
-import RefreshBtn from "./_components/refresh_btn";
-import { structureTableData } from "./_helpers/structure_table_data";
+import RefreshBtn from "./_components/refresh-btn";
+import { structureTableData } from "./_helpers/structure-table-data";
 
 export default async function Page({
   searchParams: { query, groupId, startDate, endDate },

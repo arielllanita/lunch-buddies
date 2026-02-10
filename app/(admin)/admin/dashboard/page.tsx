@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import dynamic from "next/dynamic";
-import { DashboardProvider } from "./_context/dashboard.context";
+import { DashboardProvider } from "./_context/dashboard-context";
 
 const Suppliers = dynamic(() => import("./_components/suppliers"), {
   loading: () => <Skeleton className="h-[40rem]" />,

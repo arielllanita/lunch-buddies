@@ -2,7 +2,7 @@
 
 "use server";
 
-import { auth_options } from "@/lib/auth_options";
+import { auth_options } from "@/lib/auth-options";
 import prisma from "@/prisma/client";
 import { $Enums, Prisma, type User } from "@prisma/client";
 import bcrypt from "bcrypt";

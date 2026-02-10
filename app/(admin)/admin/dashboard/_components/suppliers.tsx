@@ -25,7 +25,7 @@ import { capitalCase } from "change-case";
 import { debounce } from "lodash";
 import { Plus, Search } from "lucide-react";
 import { ChangeEvent, useContext, useEffect, useState } from "react";
-import { DashboardContext } from "../_context/dashboard.context";
+import { DashboardContext } from "../_context/dashboard-context";
 
 export default function Suppliers() {
   const [selectedSupplier, setSelectedSupplier] = useState("");

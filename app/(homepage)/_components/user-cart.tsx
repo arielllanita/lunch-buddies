@@ -2,7 +2,7 @@
 
 import { getMenuToday } from "@/actions/menu.actions";
 import { createOrder, getUserOrders } from "@/actions/order.actions";
-import InputNumber from "@/components/input_number";
+import InputNumber from "@/components/input-number";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,7 +41,7 @@ import { sumBy } from "lodash";
 import { ChevronRight, ShoppingCart, Trash2 } from "lucide-react";
 import { useContext, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { HomepageContext } from "../homepage/_context/homepage.context";
+import { HomepageContext } from "../homepage/_context/homepage-context";
 
 export default function UserCart() {
   const isMobile = useIsMobile();

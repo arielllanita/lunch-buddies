@@ -8,7 +8,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 import { ReadonlyURLSearchParams, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { type structureTableData } from "../_helpers/structure_table_data";
+import { type structureTableData } from "../_helpers/structure-table-data";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { format } from "date-fns/format";
