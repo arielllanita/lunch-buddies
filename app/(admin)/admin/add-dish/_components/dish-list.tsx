@@ -17,6 +17,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -31,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TagsInput } from "@/components/input-tags";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Supplier } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
@@ -181,7 +183,12 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
       dish_name: dish.name,
       dish_type: dish.type,
       supplier: dish.supplierId,
-      tags: dish.tags,
+      tags: dish.tags
+        ? dish.tags
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean)
+        : [],
       price: dish.sellingPrice,
       actualCost: dish.actualCost,
     },
@@ -194,7 +201,7 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
     formData.append("name", values.dish_name);
     formData.append("type", values.dish_type);
     formData.append("supplierId", values.supplier);
-    formData.append("tags", values.tags.trim());
+    formData.append("tags", values.tags.join(","));
     formData.append("price", `${values.price}`);
     formData.append("actualCost", `${values.actualCost}`);
 
@@ -322,12 +329,15 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
                   <FormItem className="flex-1">
                     <FormLabel>Tags</FormLabel>
                     <FormControl>
-                      <Input
-                        type="text"
-                        placeholder="Comma separated tags (ex. Spicy,Halal,Sea foods)"
-                        {...field}
+                      <TagsInput
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        maxItems={3}
                       />
                     </FormControl>
+                    <FormDescription>
+                      Max 3 tags. Press Enter to add.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

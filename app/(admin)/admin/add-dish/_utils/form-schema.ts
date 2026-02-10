@@ -34,5 +34,5 @@ export const formSchema = z.object({
         message: "Price must have at most two decimal places",
       }),
   ),
-  tags: z.string(),
+  tags: z.array(z.string()).max(3, { message: "Maximum of 3 tags allowed" }),
 });
