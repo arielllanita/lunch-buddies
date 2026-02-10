@@ -4,7 +4,6 @@ import { Prisma } from "@prisma/client";
 import { capitalCase } from "change-case";
 import { format } from "date-fns/format";
 import type { Workbook } from "exceljs";
-import { sumBy } from "lodash";
 
 type Order = Prisma.OrderGetPayload<{
   include: {
@@ -224,20 +223,20 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: Props) {
       const extraOrders = currentOrders.filter((o) => ["EXTRA", "SIDE"].includes(o.menu.dish.type));
 
       // Calculate daily totals
-      const daySales = sumBy(currentOrders, (o) => o.dishPrice * o.quantity);
-      const dayCost = sumBy(currentOrders, (o) => o.actualPrice * o.quantity);
+      const daySales = currentOrders.reduce((sum, o) => sum + o.dishPrice * o.quantity, 0);
+      const dayCost = currentOrders.reduce((sum, o) => sum + o.actualPrice * o.quantity, 0);
       const dayProfit = daySales - dayCost;
 
       // Calculate main dish totals
-      const mainQty = sumBy(mainOrders, (o) => o.quantity);
-      const mainSales = sumBy(mainOrders, (o) => o.dishPrice * o.quantity);
-      const mainCost = sumBy(mainOrders, (o) => o.actualPrice * o.quantity);
+      const mainQty = mainOrders.reduce((sum, o) => sum + o.quantity, 0);
+      const mainSales = mainOrders.reduce((sum, o) => sum + o.dishPrice * o.quantity, 0);
+      const mainCost = mainOrders.reduce((sum, o) => sum + o.actualPrice * o.quantity, 0);
       const mainProfit = mainSales - mainCost;
 
       // Calculate extra orders totals
-      const extraQty = sumBy(extraOrders, (o) => o.quantity);
-      const extraSales = sumBy(extraOrders, (o) => o.dishPrice * o.quantity);
-      const extraCost = sumBy(extraOrders, (o) => o.actualPrice * o.quantity);
+      const extraQty = extraOrders.reduce((sum, o) => sum + o.quantity, 0);
+      const extraSales = extraOrders.reduce((sum, o) => sum + o.dishPrice * o.quantity, 0);
+      const extraCost = extraOrders.reduce((sum, o) => sum + o.actualPrice * o.quantity, 0);
       const extraProfit = extraSales - extraCost;
 
       // Date subtotal row (highlighted)
@@ -337,7 +336,7 @@ export default function DownloadXlsBtn({ orders, startDate, endDate }: Props) {
       "",
       "",
       "",
-      sumBy(extraOrders, (o) => o.total),
+      extraOrders.reduce((sum, o) => sum + o.total, 0),
     ]);
     styleHeader(sheetLastRow, { fgColor: "F4F9EC", color: "000000", bold: false });
 
