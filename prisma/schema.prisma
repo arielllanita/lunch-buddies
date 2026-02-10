@@ -118,7 +118,9 @@ model Order {
   menuId      String   @db.ObjectId
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId      String   @db.ObjectId
+  orderDate   String // e.g. "2026-02-10" — a simple date string for uniqueness
 
+  @@unique([userId, orderDate])
   @@index([createdAt, userId])
   @@map("orders")
 }

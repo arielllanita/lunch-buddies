@@ -2,7 +2,7 @@ import { getAppConfig } from "@/lib/app-config";
 import prisma from "@/prisma/client";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { DefaultArgs } from "@prisma/client/runtime/library";
-import { isBefore, parse } from "date-fns";
+import { format, isBefore, parse } from "date-fns";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
 import { sumBy } from "lodash";
@@ -124,6 +124,7 @@ export async function createOrders(data: CreateOrder, userId: string, tx: Prisma
       discount,
       total,
       userId,
+      orderDate: format(new Date(), "yyyy-MM-dd"),
     };
   });
 
