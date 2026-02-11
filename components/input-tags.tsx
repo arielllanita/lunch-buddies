@@ -54,7 +54,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
     const onValueChangeHandler = React.useCallback(
       (val: string) => {
         if (!value.includes(val) && value.length < parseMaxItems) {
-          onValueChange([...value, val]);
+          onValueChange([...value, val.trim()]);
         }
       },
       [value, parseMaxItems, onValueChange],
