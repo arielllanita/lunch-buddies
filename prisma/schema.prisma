@@ -90,14 +90,15 @@ model Dish {
 }
 
 model Menu {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  date      DateTime
-  quantity  Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  dish      Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
-  dishId    String   @db.ObjectId
-  order     Order[]
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  date              DateTime
+  quantity          Int
+  remainingQuantity Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  dish              Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  dishId            String   @db.ObjectId
+  order             Order[]
 
   @@index([date])
   @@map("menus")
@@ -120,7 +121,7 @@ model Order {
   userId      String   @db.ObjectId
   orderDate   String // e.g. "2026-02-10" — a simple date string for uniqueness
 
-  @@unique([userId, orderDate])
+  @@unique([userId, orderDate]) // database level idempotency application to prevent duplicate orders
   @@index([createdAt, userId])
   @@map("orders")
 }

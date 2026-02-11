@@ -5,7 +5,6 @@ import { DefaultArgs } from "@prisma/client/runtime/library";
 import { format, isBefore, parse } from "date-fns";
 import { endOfDay } from "date-fns/endOfDay";
 import { startOfDay } from "date-fns/startOfDay";
-import { sumBy } from "lodash";
 import { CreateOrder } from "../order.actions";
 
 type PrismaClientTransaction = Omit<
@@ -37,25 +36,6 @@ export async function checkIfUserOrdered(userId: string, tx: PrismaClientTransac
   });
 
   return orders > 0;
-}
-
-export async function checkOrderIfReachedLimit(data: CreateOrder, tx: PrismaClientTransaction) {
-  const menu = await tx.menu.findMany({
-    where: { id: { in: data.map((order) => order.menuId) } },
-    select: { id: true, quantity: true, order: { select: { quantity: true } } },
-  });
-
-  const userOrderQuantity = data.reduce<Record<string, number>>((acc, menu) => {
-    acc[menu.menuId] = menu.orderQuantity;
-    return acc;
-  }, {});
-
-  const orders = menu.map((o) => ({
-    stock: o.quantity,
-    totalOrder: sumBy(o.order, "quantity") + userOrderQuantity[o.id],
-  }));
-
-  return orders.some((o) => o.totalOrder > o.stock);
 }
 
 export async function createOrders(data: CreateOrder, userId: string, tx: PrismaClientTransaction) {

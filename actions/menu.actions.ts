@@ -19,11 +19,18 @@ export async function createMenu(data: Prisma.MenuCreateManyInput[]) {
 }
 
 export async function updateMenu(data: { id: string; quantity: number }[]) {
-  for (let index = 0; index < data.length; index++) {
-    const element = data[index];
+  for (const element of data) {
+    const currentMenu = await prisma.menu.findUnique({ where: { id: element.id } });
+    if (!currentMenu) continue;
+
+    const delta = element.quantity - currentMenu.quantity;
+
     await prisma.menu.update({
       where: { id: element.id },
-      data: { quantity: element.quantity },
+      data: {
+        quantity: element.quantity,
+        remainingQuantity: { increment: delta },
+      },
     });
   }
 }
