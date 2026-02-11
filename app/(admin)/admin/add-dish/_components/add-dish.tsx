@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -19,6 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TagsInput } from "@/components/input-tags";
+// import { InputTags as TagsInput } from "@/components/input-tagss";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Supplier } from "@prisma/client";
 import { Plus } from "lucide-react";
@@ -44,7 +47,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
       dish_name: "",
       dish_type: undefined,
       supplier: undefined,
-      tags: "",
+      tags: [],
       price: 1,
       actualCost: 1,
     },
@@ -74,7 +77,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
     formData.append("name", values.dish_name);
     formData.append("type", values.dish_type);
     formData.append("supplierId", values.supplier);
-    formData.append("tags", values.tags.trim());
+    formData.append("tags", values.tags.join(","));
     formData.append("price", `${values.price}`);
     formData.append("actualCost", `${values.actualCost}`);
 
@@ -214,18 +217,15 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
                           <FormItem className="flex-1">
                             <FormLabel>Tags</FormLabel>
                             <FormControl>
-                              <Input
-                                type="text"
-                                placeholder="Comma separated tags (ex. Spicy,Halal,Sea foods)"
-                                {...field}
-                              />
-                              {/* <TagsInput
+                              <TagsInput
                                 value={field.value}
                                 onValueChange={field.onChange}
-                                placeholder="Tags (comma separated ex. Spicy,Halal,Sea foods)"
-                              /> */}
-                              {/* <InputTags {...field} placeholder="Tags" /> */}
+                                maxItems={3}
+                              />
                             </FormControl>
+                            <FormDescription>
+                              Max 3 tags. Press Enter to add.
+                            </FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}

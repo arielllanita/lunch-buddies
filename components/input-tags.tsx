@@ -54,7 +54,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
     const onValueChangeHandler = React.useCallback(
       (val: string) => {
         if (!value.includes(val) && value.length < parseMaxItems) {
-          onValueChange([...value, val]);
+          onValueChange([...value, val.trim()]);
         }
       },
       [value, parseMaxItems, onValueChange],
@@ -104,8 +104,6 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
       [inputValue],
     );
 
-    // ? suggest : a refactor rather then using a useEffect
-
     React.useEffect(() => {
       const VerifyDisable = () => {
         if (value.length - 1 >= parseMinItems) {
@@ -121,14 +119,6 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
       };
       VerifyDisable();
     }, [value, parseMinItems, parseMaxItems]);
-
-    // ? check: Under build , default option support
-    // * support : for the uncontrolled && controlled ui
-
-    /*  React.useEffect(() => {
-      if (!defaultOptions) return;
-      onValueChange([...value, ...defaultOptions]);
-    }, []); */
 
     const handleKeyDown = React.useCallback(
       async (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -150,8 +140,6 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
           setActiveIndex(newIndex);
         };
         const target = e.currentTarget;
-
-        // ? Suggest : the multi select should support the same pattern
 
         switch (e.key) {
           case "ArrowLeft":
@@ -237,10 +225,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
           ref={ref}
           dir={dir}
           className={cn(
-            "flex items-center flex-wrap gap-1 p-1 rounded-lg bg-background overflow-hidden   ring-1 ring-muted  ",
-            {
-              "focus-within:ring-ring": activeIndex === -1,
-            },
+            "flex h-10 w-full items-center flex-wrap gap-2 rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
             className,
           )}
         >
@@ -251,7 +236,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
               aria-disabled={disableButton}
               data-active={activeIndex === index}
               className={cn(
-                "relative px-1 rounded flex items-center gap-1 data-[active='true']:ring-2 data-[active='true']:ring-muted-foreground truncate aria-disabled:opacity-50 aria-disabled:cursor-not-allowed",
+                "relative px-2 py-1 rounded flex items-center gap-1.5 data-[active='true']:ring-2 data-[active='true']:ring-muted-foreground truncate aria-disabled:opacity-50 aria-disabled:cursor-not-allowed",
               )}
               variant={"secondary"}
             >
@@ -282,7 +267,7 @@ export const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
             placeholder={placeholder}
             onClick={() => setActiveIndex(-1)}
             className={cn(
-              "outline-0 border-none h-7 min-w-fit flex-1 focus-visible:outline-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-0 placeholder:text-muted-foreground px-1",
+              "outline-0 border-none h-auto min-w-[120px] flex-1 focus-visible:outline-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-0 placeholder:text-muted-foreground p-0 bg-transparent",
               activeIndex !== -1 && "caret-transparent",
             )}
           />
