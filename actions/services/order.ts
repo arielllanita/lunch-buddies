@@ -70,8 +70,17 @@ export async function createOrders(data: CreateOrder, userId: string, tx: Prisma
   // Get user group data
   const user = await tx.user.findUnique({
     where: { id: userId },
-    select: { group: { select: { isFreeForFirstMainOrder: true, isFreeForFirstSideOrder: true } } },
+    select: {
+      isActive: true,
+      group: {
+        select: { isFreeForFirstMainOrder: true, isFreeForFirstSideOrder: true, isActive: true },
+      },
+    },
   });
+
+  if (!user?.isActive || !user?.group?.isActive) {
+    throw new Error("UNAUTHORIZED");
+  }
 
   // Prepare the data with calculated `dishPrice`, `total` and `discount`
   const ordersData = data.map((order) => {

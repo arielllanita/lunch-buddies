@@ -35,7 +35,11 @@ export async function createOrder(
   try {
     return await prisma.$transaction(async (tx) => {
       const session = await getServerSession(auth_options);
-      const userId = session!.user.id as string;
+      if (!session?.user?.id) {
+        throw new Error("UNAUTHORIZED");
+      }
+
+      const userId = session.user.id;
 
       const isOrderTimeValid = await checkCuttOffTime();
       if (!isOrderTimeValid) {
@@ -83,6 +87,8 @@ export async function createOrder(
           return { status: "error", msg: "You have already submitted your order" };
         case "QUANTITY_EXCEEDED":
           return { status: "error", msg: "Your order reached the maximum quantity" };
+        case "UNAUTHORIZED":
+          return { status: "error", msg: "Unauthorized" };
       }
     }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -109,6 +115,17 @@ export async function removeOrder(
       const isOrderTimeValid = await checkCuttOffTime();
       if (!isOrderTimeValid) {
         throw new Error("CUTOFF_TIME");
+      }
+
+      const user = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          isActive: true,
+          group: { select: { isActive: true } },
+        },
+      });
+      if (!user?.isActive || !user?.group?.isActive) {
+        throw new Error("UNAUTHORIZED");
       }
 
       const orderToRemove = await tx.order.findUnique({
