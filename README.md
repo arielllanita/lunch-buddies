@@ -29,8 +29,8 @@ The app uses a custom Node.js HTTP server (`server.ts`) that wraps Next.js to en
 Order creation (`actions/order.actions.ts`) uses a Prisma interactive transaction with **throw-based error handling** (not return-based) so the transaction rolls back on any failure:
 
 1. **Cutoff time check** — rejects orders past the configured cutoff
-2. **Duplicate order check** — `checkIfUserOrdered` serves as a fast pre-check; backed by a `@@unique([userId, orderDate])` compound index on the `Order` model for database-level idempotency
-3. **Atomic stock decrement** — for each menu item, `updateMany` with a `remainingQuantity >= orderQuantity` condition atomically decrements stock. If insufficient, the throw rolls back all prior decrements in the transaction
+2. **Duplicate order check** — `checkIfUserOrdered` serves as a fast pre-check that prevents a user from submitting orders more than once per day. Since the `Order` model represents individual line items (one per dish), a `@@unique([userId, menuId, orderDate])` compound index provides a database-level safety net preventing duplicate line items for the same dish per user per day
+3. **Atomic stock decrement** — for each menu item, `updateMany` with a `remainingQuantity >= orderQuantity` condition atomically decrements stock. If insufficient, the throw rolls back all prior decrements in the transaction. This is the critical guard against overselling under concurrent requests
 4. **Order insertion** — creates order records with calculated prices, discounts, and the `orderDate` field
 
 #### `remainingQuantity` on Menu

@@ -121,7 +121,7 @@ model Order {
   userId      String   @db.ObjectId
   orderDate   String // e.g. "2026-02-10" — a simple date string for uniqueness
 
-  @@unique([userId, orderDate]) // database level idempotency application to prevent duplicate orders
+  @@unique([userId, menuId, orderDate]) // prevents duplicate order line items for the same dish per user per day
   @@index([createdAt, userId])
   @@map("orders")
 }
