@@ -113,7 +113,11 @@ export default function GroupList({ data }: { data: Group[] }) {
         <div className="flex justify-between mb-4">
           <h1 className="text-3xl">Groups</h1>
         </div>
-        <ClientDataTable columns={columns} data={data} />
+        <ClientDataTable
+          columns={columns}
+          data={data}
+          getRowClassName={(row) => (!row.isActive ? "opacity-50 bg-muted/50" : "")}
+        />
       </CardContent>
     </Card>
   );
@@ -316,21 +320,21 @@ function DeleteForm({ data }: { data: Group }) {
 
   async function onDelete() {
     await deleteGroup(data.id);
-    toast.success(`${data.name} archived successfully!`);
+    toast.success(`${data.name} deactivated successfully!`);
     router.refresh();
   }
 
   return (
     <div className="space-y-3">
       <DialogHeader>
-        <DialogTitle>Archive Group</DialogTitle>
+        <DialogTitle>Deactivate {data.name}?</DialogTitle>
         <DialogDescription>
-          This will set the group to inactive. You can reactivate it by contacting the DITS.
+          This will set the group to inactive and prevent its users from making orders.
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
         <DialogClose asChild>
-          <Button onClick={onDelete} className="bg-destructive">
+          <Button onClick={onDelete} variant={"destructive"}>
             Confirm
           </Button>
         </DialogClose>
