@@ -178,7 +178,7 @@ export default function UserCart() {
                   <p className="text-right">Discount:</p>
                 </div>
                 <div className="col-start-4">
-                  <p className="font-bold text-right text-primary">{priceFormat(totalDiscount)}</p>
+                  <p className="font-bold text-right text-primary">-{priceFormat(totalDiscount)}</p>
                 </div>
                 <div className="col-start-1 col-end-5 mt-3">
                   <Separator />
