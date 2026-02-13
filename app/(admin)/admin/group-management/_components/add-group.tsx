@@ -55,10 +55,9 @@ export default function AddGroup() {
       toast.success(`${values.name} added successfully!`);
       form.reset();
       setshowForm(false);
+      router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unknown error", { duration: 5000 });
-    } finally {
-      router.refresh();
     }
   }
 

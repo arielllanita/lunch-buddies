@@ -16,9 +16,29 @@ export async function getGroups(
 
 type GroupCreate = Prisma.Args<typeof prisma.group, "create">["data"];
 
+function getDuplicateErrorMessage(target: string[] | undefined): string {
+  if (!target?.length)
+    return "Oops! This name or email is already been used. Please provide a different name or email.";
+  const hasName = target.includes("name");
+  const hasEmail = target.includes("email");
+  if (hasName && hasEmail)
+    return "Oops! This name and email are already been used. Please provide different values.";
+  if (hasName) return "Oops! This name is already been used. Please provide a different name.";
+  if (hasEmail) return "Oops! This email is already been used. Please provide a different email.";
+  return "Oops! This name or email is already been used. Please provide a different name or email.";
+}
+
 export async function addGroup(payload: GroupCreate) {
-  const group = await prisma.group.create({ data: payload });
-  return group;
+  try {
+    const group = await prisma.group.create({ data: payload });
+    return group;
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const target = error.meta?.target as string[] | undefined;
+      throw new Error(getDuplicateErrorMessage(target));
+    }
+    throw error;
+  }
 }
 
 type GroupUpdate = Prisma.Args<typeof prisma.group, "update">["data"];
