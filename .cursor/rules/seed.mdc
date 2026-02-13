@@ -1,5 +1,5 @@
 ---
-description: Making sure that the seed file matches the schema
+globs: *.prisma
 alwaysApply: false
 ---
 ## Prisma Schema and Seed File Synchronization
