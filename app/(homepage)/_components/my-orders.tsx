@@ -46,7 +46,7 @@ export default function MyOrders({
   return (
     <Dialog open={isDialogOpen}>
       <DialogContent
-        className="p-0 max-h-[90vh] overflow-y-auto sm:overflow-y-visible"
+        className="p-0 max-h-[90vh]"
         showCloseBtn={false}
         size={"lg"}
       >
@@ -61,118 +61,133 @@ export default function MyOrders({
         </DialogHeader>
 
         {state.orders.length > 0 ? (
-          <div className="flex flex-col gap-3 sm:gap-4">
-            {/* Mobile Card Layout */}
-            <div className="block sm:hidden px-4 space-y-3">
-              {state.orders.map((order) => (
-                <div key={order.id} className="border rounded-lg p-4 bg-white shadow-sm space-y-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-semibold text-gray-900 truncate">
-                        {order.menu.dish.name}
-                      </h3>
-                      <p className="text-primary text-sm mt-1">
-                        {capitalCase(order.menu.dish.type)} Dish
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 ml-2">
-                      <Button variant="ghost" size="icon" className="rounded-full h-8 w-8">
-                        <Check className="text-primary w-4 h-4" />
-                      </Button>
-                      <DeleteOrderBtn orderId={order.id} />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Quantity</p>
-                      <p className="text-sm font-medium mt-1">{order.quantity}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Price</p>
-                      <p className="text-sm font-medium mt-1">{priceFormat(order.dishPrice)}</p>
-                    </div>
-                    <div className="col-span-2">
-                      <p className="text-xs text-muted-foreground">Discount</p>
-                      <p
-                        className={cn(
-                          "text-sm font-medium mt-1",
-                          order.discount > 0 && "text-primary",
-                        )}
-                      >
-                        {priceFormat(order.discount)} {order.discount > 0 && "(Free)"}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Desktop Table Layout */}
-            <div className="hidden sm:block overflow-x-auto">
-              <Table>
-                <TableHeader className="bg-transparent">
-                  <TableRow>
-                    <TableHead className="text-black font-bold">Order</TableHead>
-                    <TableHead className="text-black font-bold">Quantity</TableHead>
-                    <TableHead className="text-black font-bold">Price</TableHead>
-                    <TableHead className="text-black font-bold">Discount</TableHead>
-                    <TableHead className="w-0"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {state.orders.map((order) => (
-                    <TableRow key={order.id}>
-                      <TableCell className="p-2">
-                        <div className="flex flex-col">
-                          <span className="text-sm">{order.menu.dish.name}</span>
-                          <span className="text-primary text-xs">
-                            {capitalCase(order.menu.dish.type)} Dish
+          <div className="flex flex-col min-h-0 overflow-hidden">
+            {/* Scrollable content - enables sticky summary on mobile */}
+            <div className="max-h-[min(65vh,calc(100svh-14rem))] overflow-y-auto sm:max-h-none sm:overflow-visible">
+              {/* Desktop: Table view */}
+              <div className="hidden sm:block">
+                <Table>
+                  <TableHeader className="bg-transparent">
+                    <TableRow>
+                      <TableHead className="text-black font-bold">Order</TableHead>
+                      <TableHead className="text-black font-bold">Quantity</TableHead>
+                      <TableHead className="text-black font-bold">Price</TableHead>
+                      <TableHead className="text-black font-bold">Discount</TableHead>
+                      <TableHead className="w-0"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {state.orders.map((order) => (
+                      <TableRow key={order.id}>
+                        <TableCell className="w-[27%] py-2 sm:py-4">
+                          <div className="flex flex-col">
+                            <span className="text-sm">{order.menu.dish.name}</span>
+                            <span className="text-primary text-xs">
+                              {capitalCase(order.menu.dish.type)} Dish
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="py-2 sm:py-4">{order.quantity}</TableCell>
+                        <TableCell className="py-2 sm:py-4">
+                          {priceFormat(order.dishPrice)}
+                        </TableCell>
+                        <TableCell className="py-2 sm:py-4 pr-0">
+                          <span
+                            className={cn(
+                              order.discount > 0 && "text-primary font-bold",
+                            )}
+                          >
+                            {priceFormat(order.discount)}{" "}
+                            {order.discount > 0 && "(Free)"}
                           </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-2">{order.quantity}</TableCell>
-                      <TableCell className="p-2">{priceFormat(order.dishPrice)}</TableCell>
-                      <TableCell className="p-2">
-                        <span className={cn(order.discount > 0 && "text-primary")}>
-                          {priceFormat(order.discount)} {order.discount > 0 && "(Free)"}
+                        </TableCell>
+                        <TableCell className="py-2 sm:py-4 pl-0 flex items-center">
+                          <Button variant="ghost" size="icon" className="rounded-full">
+                            <Check className="text-primary w-5 h-5" />
+                          </Button>
+                          <DeleteOrderBtn orderId={order.id} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Mobile: Card view */}
+              <div className="block sm:hidden max-h-[40vh] overflow-y-auto">
+                {state.orders.map((order) => (
+                  <div key={order.id} className="border-b p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-sm font-medium">{order.menu.dish.name}</span>
+                        <span className="text-primary text-xs">
+                          {capitalCase(order.menu.dish.type)} Dish
                         </span>
-                      </TableCell>
-                      <TableCell className="p-2 flex items-center">
-                        <Button variant="ghost" size="icon" className="rounded-full">
-                          <Check className="text-primary w-5 h-5" />
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Button variant="ghost" size="icon" className="rounded-full h-8 w-8">
+                          <Check className="text-primary w-4 h-4" />
                         </Button>
                         <DeleteOrderBtn orderId={order.id} />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 mt-3">
+                      <div className="flex flex-col">
+                        <span className="text-xs text-muted-foreground">Quantity</span>
+                        <span className="text-sm font-medium">{order.quantity}</span>
+                      </div>
+                      <div className="flex flex-col items-end text-sm">
+                        <span>{priceFormat(order.dishPrice)}</span>
+                        <span
+                          className={cn(
+                            order.discount > 0 && "text-primary font-bold",
+                          )}
+                        >
+                          {priceFormat(order.discount)}{" "}
+                          {order.discount > 0 && "(Free)"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Summary section - sticky on mobile */}
+              <div className="sticky bottom-0 bg-white border-t pt-2 sm:static sm:border-t-0 sm:pt-0">
+                <div className="grid grid-cols-4 px-3">
+                  <div className="col-start-3">
+                    <p className="text-right">Total cost:</p>
+                  </div>
+                  <div className="col-start-4">
+                    <p className="font-bold text-right">{priceFormat(totalCost)}</p>
+                  </div>
+                  <div className="col-start-3">
+                    <p className="text-right">Discount:</p>
+                  </div>
+                  <div className="col-start-4">
+                    <p className="font-bold text-right text-primary">
+                      -{priceFormat(totalDiscount)}
+                    </p>
+                  </div>
+                  <div className="col-start-1 col-end-5 mt-3">
+                    <Separator />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between px-3 py-3 sm:py-5">
+                  <p>Total Amount Due</p>
+                  <p className="font-bold text-2xl">{priceFormat(totalAmountDue)}</p>
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-4 px-3 mt-3">
-              <div className="col-start-3">
-                <p className="text-right">Total cost:</p>
-              </div>
-              <div className="col-start-4">
-                <p className="font-bold text-right">{priceFormat(totalCost)}</p>
-              </div>
-              <div className="col-start-3">
-                <p className="text-right">Discount:</p>
-              </div>
-              <div className="col-start-4">
-                <p className="font-bold text-right text-primary">{priceFormat(totalDiscount)}</p>
-              </div>
-              <div className="col-start-1 col-end-5 mt-3">
-                <Separator />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between px-3">
-              <p>Total Amount Due</p>
-              <p className="font-bold text-3xl">{priceFormat(totalAmountDue)}</p>
-            </div>
+            <DialogFooter className="px-3 pb-6 pt-0 shrink-0">
+              <Button onClick={() => setDialogState(false)} className="w-full">
+                Back to Home
+              </Button>
+            </DialogFooter>
           </div>
         ) : (
+          <>
           <div className="text-center py-8 px-4">
             <div className="flex justify-center mb-4">
               <Frown className="text-primary" size={30} />
@@ -182,13 +197,13 @@ export default function MyOrders({
               Looks like you haven&apos;t placed any orders yet
             </p>
           </div>
+          <DialogFooter className="p-6 pt-0">
+            <Button onClick={() => setDialogState(false)} className="w-full">
+              Back to Home
+            </Button>
+          </DialogFooter>
+          </>
         )}
-
-        <DialogFooter className="p-6 pt-0">
-          <Button onClick={() => setDialogState(false)} className="w-full">
-            Back to Home
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
