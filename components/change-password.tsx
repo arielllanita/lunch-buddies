@@ -123,9 +123,9 @@ export default function ChangePassword({
                       <PasswordInput aria-describedby="New Password" {...field} />
                     </FormControl>
                     <FormDescription>
-                      Password must be at least 6 characters long and less than 20 characters long.
-                      Password must have at least one lowercase letter, one uppercase letter, one
-                      number, and one symbol.
+                      Password must be at least 6 characters long but fewer than 20 characters. It
+                      must include at least one lowercase letter, one uppercase letter, one number,
+                      and one symbol.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
