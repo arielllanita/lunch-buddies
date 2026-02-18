@@ -53,7 +53,7 @@
 
     --sidebar-background: 210 26% 25%;
     --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 225 76.3% 48%;
+    --sidebar-primary: 86 51% 35%; /* Same as primary - for active state */
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 102 38% 50%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
@@ -98,8 +98,8 @@
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 0 0% 98%;
-    --sidebar-primary-foreground: 240 5.9% 10%;
+    --sidebar-primary: 102 38% 50%; /* Same as dark primary - for active state */
+    --sidebar-primary-foreground: 144.9 80.4% 10%;
     --sidebar-accent: 102 38% 50%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 102 38% 50%;
