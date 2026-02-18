@@ -45,11 +45,7 @@ export default function MyOrders({
 
   return (
     <Dialog open={isDialogOpen}>
-      <DialogContent
-        className="p-0 max-h-[90vh]"
-        showCloseBtn={false}
-        size={"lg"}
-      >
+      <DialogContent className="p-0 max-h-[90vh]" showCloseBtn={false} size={"lg"}>
         <DialogHeader className="p-4 sm:p-6 pb-0">
           <DialogTitle>
             <div className="flex items-center gap-2">
@@ -78,7 +74,7 @@ export default function MyOrders({
                   </TableHeader>
                   <TableBody>
                     {state.orders.map((order) => (
-                      <TableRow key={order.id}>
+                      <TableRow key={order.id} className="hover:bg-transparent">
                         <TableCell className="w-[27%] py-2 sm:py-4">
                           <div className="flex flex-col">
                             <span className="text-sm">{order.menu.dish.name}</span>
@@ -92,13 +88,8 @@ export default function MyOrders({
                           {priceFormat(order.dishPrice)}
                         </TableCell>
                         <TableCell className="py-2 sm:py-4 pr-0">
-                          <span
-                            className={cn(
-                              order.discount > 0 && "text-primary font-bold",
-                            )}
-                          >
-                            {priceFormat(order.discount)}{" "}
-                            {order.discount > 0 && "(Free)"}
+                          <span className={cn(order.discount > 0 && "text-primary font-bold")}>
+                            {priceFormat(order.discount)} {order.discount > 0 && "(Free)"}
                           </span>
                         </TableCell>
                         <TableCell className="py-2 sm:py-4 pl-0 flex items-center">
@@ -138,13 +129,8 @@ export default function MyOrders({
                       </div>
                       <div className="flex flex-col items-end text-sm">
                         <span>{priceFormat(order.dishPrice)}</span>
-                        <span
-                          className={cn(
-                            order.discount > 0 && "text-primary font-bold",
-                          )}
-                        >
-                          {priceFormat(order.discount)}{" "}
-                          {order.discount > 0 && "(Free)"}
+                        <span className={cn(order.discount > 0 && "text-primary font-bold")}>
+                          {priceFormat(order.discount)} {order.discount > 0 && "(Free)"}
                         </span>
                       </div>
                     </div>
@@ -153,7 +139,7 @@ export default function MyOrders({
               </div>
 
               {/* Summary section - sticky on mobile */}
-              <div className="sticky bottom-0 bg-white border-t pt-2 sm:static sm:border-t-0 sm:pt-0">
+              <div className="sticky bottom-0 bg-secondary border-t pt-2 sm:static sm:border-t-0">
                 <div className="grid grid-cols-4 px-3">
                   <div className="col-start-3">
                     <p className="text-right">Total cost:</p>
@@ -180,7 +166,7 @@ export default function MyOrders({
               </div>
             </div>
 
-            <DialogFooter className="px-3 pb-6 pt-0 shrink-0">
+            <DialogFooter className="bg-secondary px-3 pb-6 pt-0 shrink-0">
               <Button onClick={() => setDialogState(false)} className="w-full">
                 Back to Home
               </Button>
@@ -188,20 +174,20 @@ export default function MyOrders({
           </div>
         ) : (
           <>
-          <div className="text-center py-8 px-4">
-            <div className="flex justify-center mb-4">
-              <Frown className="text-primary" size={30} />
+            <div className="text-center py-8 px-4">
+              <div className="flex justify-center mb-4">
+                <Frown className="text-primary" size={30} />
+              </div>
+              <p className="text-lg font-medium">You have no active orders.</p>
+              <p className="text-sm sm:text-base text-muted-foreground mt-1">
+                Looks like you haven&apos;t placed any orders yet
+              </p>
             </div>
-            <p className="text-lg font-medium">You have no active orders.</p>
-            <p className="text-sm sm:text-base text-muted-foreground mt-1">
-              Looks like you haven&apos;t placed any orders yet
-            </p>
-          </div>
-          <DialogFooter className="p-6 pt-0">
-            <Button onClick={() => setDialogState(false)} className="w-full">
-              Back to Home
-            </Button>
-          </DialogFooter>
+            <DialogFooter className="p-6 pt-0">
+              <Button onClick={() => setDialogState(false)} className="w-full">
+                Back to Home
+              </Button>
+            </DialogFooter>
           </>
         )}
       </DialogContent>
