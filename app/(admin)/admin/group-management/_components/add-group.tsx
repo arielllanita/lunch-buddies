@@ -13,6 +13,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -21,8 +22,6 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 import { formSchema } from "../_utils/form-schema";
-import { Switch } from "@/components/ui/switch";
-import { Prisma } from "@prisma/client";
 
 export default function AddGroup() {
   const [showForm, setshowForm] = useState(false);
@@ -56,17 +55,16 @@ export default function AddGroup() {
       toast.success(`${values.name} added successfully!`);
       form.reset();
       setshowForm(false);
+      router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unknown error", { duration: 5000 });
-    } finally {
-      router.refresh();
     }
   }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <h1 className="text-4xl">Add Company</h1>
+        <h1 className="text-4xl">Add Group</h1>
         <Button className="rounded-full p-0" size={"icon"} onClick={() => setshowForm(true)}>
           <Plus className="text-white" />
         </Button>
@@ -174,7 +172,7 @@ export default function AddGroup() {
                       className="bg-primary"
                       loading={form.formState.isSubmitting}
                     >
-                      Add Company <Plus />
+                      Add Group <Plus />
                     </Button>
                     <Button
                       type="button"

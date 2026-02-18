@@ -1,6 +1,7 @@
 // See database seeding https://www.prisma.io/docs/orm/prisma-migrate/workflows/seeding
 
 import { type DishType, PrismaClient } from "@prisma/client";
+import { format } from "date-fns";
 const prisma = new PrismaClient();
 
 // Seeding command
@@ -323,10 +324,12 @@ async function seed() {
       });
 
       if (!existingMenu) {
+        const quantity = Math.floor(Math.random() * 50) + 20; // 20-70 servings
         const menu = await prisma.menu.create({
           data: {
             date: menuDate,
-            quantity: Math.floor(Math.random() * 50) + 20, // 20-70 servings
+            quantity,
+            remainingQuantity: quantity,
             dishId: mainDishes[i].id,
           },
         });
@@ -347,10 +350,12 @@ async function seed() {
       });
 
       if (!existingMenu) {
+        const quantity = Math.floor(Math.random() * 100) + 50; // 50-150 servings
         const menu = await prisma.menu.create({
           data: {
             date: menuDate,
-            quantity: Math.floor(Math.random() * 100) + 50, // 50-150 servings
+            quantity,
+            remainingQuantity: quantity,
             dishId: sideDishes[i].id,
           },
         });
@@ -412,7 +417,7 @@ async function seed() {
     for (let i = 0; i < Math.min(5, todayMenus.length); i++) {
       const menu = todayMenus[i];
       const dish = createdDishes.find((d) => d.id === menu.dishId);
-      const user = createdUsers[Math.floor(Math.random() * createdUsers.length)];
+      const user = createdUsers[i % createdUsers.length]; // Sequential to avoid duplicate (userId, menuId, orderDate)
 
       if (dish) {
         const quantity = Math.floor(Math.random() * 3) + 1; // 1-3 items
@@ -430,6 +435,7 @@ async function seed() {
             total,
             discount,
             note: i === 0 ? "No onions please" : "",
+            orderDate: format(today, "yyyy-MM-dd"),
           },
         });
       }
@@ -443,7 +449,7 @@ async function seed() {
     for (let i = 0; i < Math.min(8, yesterdayMenus.length); i++) {
       const menu = yesterdayMenus[i];
       const dish = createdDishes.find((d) => d.id === menu.dishId);
-      const user = createdUsers[Math.floor(Math.random() * createdUsers.length)];
+      const user = createdUsers[i % createdUsers.length]; // Sequential to avoid duplicate (userId, menuId, orderDate)
 
       if (dish) {
         const quantity = Math.floor(Math.random() * 3) + 1;
@@ -461,6 +467,7 @@ async function seed() {
             total,
             discount,
             note: "",
+            orderDate: format(yesterday, "yyyy-MM-dd"),
           },
         });
       }

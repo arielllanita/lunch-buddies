@@ -73,7 +73,11 @@ export default function UserCart() {
           </div>
         </DialogTrigger>
 
-        <DialogContent position={isMobile ? "default" : "tr"} size={"lg"} className="p-0">
+        <DialogContent
+          position={isMobile ? "default" : "tr"}
+          size={"lg"}
+          className="p-0 max-h-[90vh]"
+        >
           <DialogHeader className="p-6 pb-0">
             <DialogTitle>
               <div className="flex items-center gap-2">
@@ -102,29 +106,98 @@ export default function UserCart() {
               )}
             </>
           ) : (
-            <>
-              <Table>
-                <TableHeader className="bg-transparent">
-                  <TableRow>
-                    <TableHead className="text-black font-bold">Order</TableHead>
-                    <TableHead className="text-black font-bold">Quantity</TableHead>
-                    <TableHead className="text-black font-bold">Price</TableHead>
-                    <TableHead className="text-black font-bold">Discount</TableHead>
-                    <TableHead></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+            <div className="flex flex-col min-h-0 overflow-hidden">
+              {/* Scrollable content - enables sticky summary on mobile */}
+              <div className="max-h-[min(65vh,calc(100svh-14rem))] overflow-y-auto sm:max-h-none sm:overflow-visible">
+                {/* Desktop: Table view */}
+                <div className="hidden sm:block">
+                  <Table>
+                    <TableHeader className="bg-transparent">
+                      <TableRow>
+                        <TableHead className="text-black font-bold">Order</TableHead>
+                        <TableHead className="text-black font-bold">Quantity</TableHead>
+                        <TableHead className="text-black font-bold">Price</TableHead>
+                        <TableHead className="text-black font-bold">Discount</TableHead>
+                        <TableHead></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {state.cart.map((menu) => (
+                        <TableRow key={menu.id}>
+                          <TableCell className="w-[27%] py-2 sm:py-4">
+                            <div className="flex flex-col">
+                              <span className="text-sm">{menu.dish.name}</span>
+                              <span className="text-primary text-xs">
+                                {capitalCase(menu.dish.type)} Dish
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="py-2 sm:py-4">
+                            <InputNumber
+                              value={menu.orderQuantity}
+                              onChange={(value) => {
+                                dispatch({
+                                  type: "EDIT_CART",
+                                  payload: { ...menu, orderQuantity: value },
+                                });
+                              }}
+                              max={
+                                menu.quantity -
+                                (state.menu.find(({ id }) => id === menu.id)?.totalOrder ?? 0)
+                              }
+                              min={1}
+                            />
+                          </TableCell>
+                          <TableCell className="py-2 sm:py-4">
+                            {priceFormat(menu.dish.sellingPrice)}
+                          </TableCell>
+                          <TableCell className="py-2 sm:py-4 pr-0">
+                            <span
+                              className={cn(
+                                menu.discount === menu.dish.sellingPrice &&
+                                  "text-primary font-bold",
+                              )}
+                            >
+                              {priceFormat(menu.discount)}{" "}
+                              {menu.discount === menu.dish.sellingPrice && "(Free)"}
+                            </span>
+                          </TableCell>
+                          <TableCell className="py-2 sm:py-4 pl-0">
+                            <Button
+                              size={"icon"}
+                              variant={"ghost"}
+                              onClick={() => dispatch({ type: "REMOVE_TO_CART", payload: menu.id })}
+                            >
+                              <Trash2 className="text-primary" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile: Card view */}
+                <div className="block sm:hidden max-h-[40vh] overflow-y-auto">
                   {state.cart.map((menu) => (
-                    <TableRow key={menu.id}>
-                      <TableCell className="w-[27%] py-2 sm:py-4">
-                        <div className="flex flex-col">
-                          <span className="text-sm">{menu.dish.name}</span>
+                    <div key={menu.id} className="border-b p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-sm font-medium">{menu.dish.name}</span>
                           <span className="text-primary text-xs">
                             {capitalCase(menu.dish.type)} Dish
                           </span>
                         </div>
-                      </TableCell>
-                      <TableCell className="py-2 sm:py-4">
+                        <Button
+                          size={"icon"}
+                          variant={"ghost"}
+                          className="shrink-0"
+                          onClick={() => dispatch({ type: "REMOVE_TO_CART", payload: menu.id })}
+                        >
+                          <Trash2 className="text-primary" />
+                        </Button>
+                      </div>
+                      <div className="flex items-center justify-between gap-4 mt-3">
                         <InputNumber
                           value={menu.orderQuantity}
                           onChange={(value) => {
@@ -139,58 +212,51 @@ export default function UserCart() {
                           }
                           min={1}
                         />
-                      </TableCell>
-                      <TableCell className="py-2 sm:py-4">
-                        {priceFormat(menu.dish.sellingPrice)}
-                      </TableCell>
-                      <TableCell className="py-2 sm:py-4">
-                        <span
-                          className={cn(
-                            menu.discount === menu.dish.sellingPrice && "text-primary font-bold",
-                          )}
-                        >
-                          {priceFormat(menu.discount)}{" "}
-                          {menu.discount === menu.dish.sellingPrice && "(Free)"}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-2 sm:py-4 pl-0">
-                        <Button
-                          size={"icon"}
-                          variant={"ghost"}
-                          onClick={() => dispatch({ type: "REMOVE_TO_CART", payload: menu.id })}
-                        >
-                          <Trash2 className="text-primary" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                        <div className="flex flex-col items-end text-sm">
+                          <span>{priceFormat(menu.dish.sellingPrice)}</span>
+                          <span
+                            className={cn(
+                              menu.discount === menu.dish.sellingPrice && "text-primary font-bold",
+                            )}
+                          >
+                            {priceFormat(menu.discount)}{" "}
+                            {menu.discount === menu.dish.sellingPrice && "(Free)"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   ))}
-                </TableBody>
-              </Table>
+                </div>
 
-              <div className="grid grid-cols-4 px-3">
-                <div className="col-start-3">
-                  <p className="text-right">Total cost:</p>
-                </div>
-                <div className="col-start-4">
-                  <p className="font-bold text-right">{priceFormat(totalCost)}</p>
-                </div>
-                <div className="col-start-3">
-                  <p className="text-right">Discount:</p>
-                </div>
-                <div className="col-start-4">
-                  <p className="font-bold text-right text-primary">{priceFormat(totalDiscount)}</p>
-                </div>
-                <div className="col-start-1 col-end-5 mt-3">
-                  <Separator />
+                {/* Summary section - sticky on mobile */}
+                <div className="sticky bottom-0 bg-white border-t pt-2 sm:static sm:border-t-0 sm:pt-0">
+                  <div className="grid grid-cols-4 px-3">
+                    <div className="col-start-3">
+                      <p className="text-right">Total cost:</p>
+                    </div>
+                    <div className="col-start-4">
+                      <p className="font-bold text-right">{priceFormat(totalCost)}</p>
+                    </div>
+                    <div className="col-start-3">
+                      <p className="text-right">Discount:</p>
+                    </div>
+                    <div className="col-start-4">
+                      <p className="font-bold text-right text-primary">
+                        -{priceFormat(totalDiscount)}
+                      </p>
+                    </div>
+                    <div className="col-start-1 col-end-5 mt-3">
+                      <Separator />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between px-3 py-3 sm:py-5">
+                    <p>Total Amount Due</p>
+                    <p className="font-bold text-2xl">{priceFormat(totalAmountDue)}</p>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between px-3">
-                <p>Total Amount Due</p>
-                <p className="font-bold text-2xl">{priceFormat(totalAmountDue)}</p>
-              </div>
-
-              <DialogFooter className="px-3 pb-6 pt-0 gap-2 sm:gap-0">
+              <DialogFooter className="px-3 pb-6 pt-0 gap-2 sm:gap-0 shrink-0">
                 <DialogClose asChild>
                   <Button
                     variant={"outline"}
@@ -215,7 +281,7 @@ export default function UserCart() {
                   </Button>
                 </DialogClose>
               </DialogFooter>
-            </>
+            </div>
           )}
         </DialogContent>
       </Dialog>
