@@ -54,6 +54,7 @@ import { toast } from "sonner";
 import z from "zod";
 import GroupUserFilter from "./group-user-filter";
 import InputSearch from "./input-search";
+import { Switch } from "@/components/ui/switch";
 
 // db.getCollection("users").updateMany({}, {$set: {groupId: ObjectId("68e3d1c827686ad8e56d06cf")}})
 
@@ -208,7 +209,7 @@ function RoleFilter() {
 
   const roleValues = Object.values($Enums.Role);
   const current = searchParams.get("role");
-  const value = roleValues.includes(current as $Enums.Role) ? current ?? "" : "";
+  const value = roleValues.includes(current as $Enums.Role) ? (current ?? "") : "";
 
   const updateRole = (nextValue: string) => {
     updateSearchParam({
@@ -283,7 +284,7 @@ function DeleteDialog(props: { user: User }) {
             Are you sure want to deactivate {user.firstName} {user.lastName}?
           </DialogTitle>
           <DialogDescription className="text-destructive text-center">
-            This user will be deactivated. To reactivate, please contact DITS.
+            This user will be deactivated.
           </DialogDescription>
         </DialogHeader>
 
@@ -321,6 +322,7 @@ const formSchema = z
     confirmPassword: z.string().optional(),
     role: z.nativeEnum($Enums.Role),
     groupId: z.string().min(1, { message: "Required field" }),
+    isActive: z.boolean().default(true),
   })
   .refine((data) => !data.password || data.password === data.confirmPassword, {
     path: ["confirmPassword"],
@@ -338,6 +340,7 @@ function UpdateDialog(props: { user: User; groups: GroupItem[] }) {
       password: "",
       confirmPassword: "",
       groupId: user.groupId ?? "",
+      isActive: user.isActive,
     },
   });
 
@@ -346,6 +349,7 @@ function UpdateDialog(props: { user: User; groups: GroupItem[] }) {
       password: values.password,
       role: values.role,
       groupId: values.groupId,
+      isActive: values.isActive,
     });
     refresh();
   };
@@ -446,6 +450,24 @@ function UpdateDialog(props: { user: User; groups: GroupItem[] }) {
                       </SelectContent>
                     </Select>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="isActive"
+                render={({ field }) => (
+                  <FormItem className="flex-1 flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Status</FormLabel>
+                      <FormDescription>
+                        Deactivate this user to prevent them from logging in and making orders.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    </FormControl>
                   </FormItem>
                 )}
               />

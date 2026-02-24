@@ -80,7 +80,7 @@ export async function updatePasswordById(pw: string, userId: string) {
 
 export async function updatePwAndRole(
   id: string,
-  data: { password?: string; role: $Enums.Role; groupId?: string },
+  data: { password?: string; role: $Enums.Role; groupId?: string; isActive?: boolean },
 ) {
   // TODO: Update session user if they update their own data
 
@@ -91,6 +91,9 @@ export async function updatePwAndRole(
   }
   if (data.password) {
     obj.password = hashedPw;
+  }
+  if (data.isActive) {
+    obj.isActive = data.isActive;
   }
   await prisma.user.update({ where: { id }, data: obj });
 }
