@@ -94,18 +94,29 @@ export default function GlobalError({
                 </button>
               )}
 
-              <div className="flex gap-3 pt-2">
-                <Button onClick={() => reset()} className="gap-2">
-                  <RefreshCw className="h-4 w-4" />
-                  Try Again
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => (window.location.href = "/")}
-                  className="gap-2"
-                >
-                  Go to Homepage
-                </Button>
+              <div className="space-y-3 pt-2">
+                <div className="flex flex-wrap gap-3">
+                  <Button onClick={() => reset()} className="gap-2">
+                    <RefreshCw className="h-4 w-4" />
+                    Try Again
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => (window.location.href = "/")}
+                    className="gap-2"
+                  >
+                    Go to Homepage
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Still having issues?{" "}
+                  <button
+                    onClick={() => window.location.reload()}
+                    className="underline hover:text-foreground transition-colors font-medium"
+                  >
+                    Reload the page
+                  </button>
+                </p>
               </div>
             </AlertDescription>
           </Alert>
