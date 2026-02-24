@@ -9,7 +9,10 @@ const ListSupplier = dynamicNext(() => import("./_components/list-supplier"), {
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const suppliers = await prisma.supplier.findMany({ where: { isActive: true } });
+  const suppliers = await prisma.supplier.findMany({
+  where: {},
+  orderBy: { name: "asc" },
+});
 
   return (
     <div className="flex flex-col gap-6 p-7">

@@ -143,7 +143,7 @@ function DeleteBtn({ data }: { data: Group }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant={"ghost"} size={"icon"}>
+        <Button variant={"ghost"} size={"icon"} disabled={!data.isActive}>
           <Trash2 className="text-primary" />
         </Button>
       </DialogTrigger>
