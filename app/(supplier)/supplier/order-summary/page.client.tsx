@@ -16,6 +16,9 @@ type Props = {
 };
 
 export default function PageClient({ orders }: Props) {
+  const sortedOrders = [...orders].sort(
+    (a, b) => new Date(b.dateObj).getTime() - new Date(a.dateObj).getTime()
+  );
   const hasSideDish = orders.some((order) => order.sideDish && order.sideDish.quantity > 0);
 
   return (
@@ -40,7 +43,7 @@ export default function PageClient({ orders }: Props) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders.map((order, index) => (
+              {sortedOrders.map((order, index) => (
                 <TableRow key={index}>
                   <TableCell>{order.date}</TableCell>
                   <TableCell>

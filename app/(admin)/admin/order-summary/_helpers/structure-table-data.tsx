@@ -48,6 +48,7 @@ export const structureTableData = (orders: Orders[]) => {
       const extraDish = getDish("EXTRA");
 
       return {
+        dateObj: mainDish?.date ?? sideDish?.date ?? extraDish?.date!,
         date: format(mainDish?.date ?? sideDish?.date ?? extraDish?.date!, "PP"),
         orderTime: format(mainDish?.date ?? sideDish?.date ?? extraDish?.date!, "pp"),
         user: {
