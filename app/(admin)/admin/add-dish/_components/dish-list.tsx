@@ -26,6 +26,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -38,7 +47,7 @@ import { Supplier } from "@prisma/client";
 import { ColumnDef } from "@tanstack/react-table";
 import { capitalCase } from "change-case";
 import { format } from "date-fns/format";
-import { Pencil, Trash2 } from "lucide-react";
+import { Filter, Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useTransition } from "react";
@@ -119,6 +128,20 @@ export default function DishList({ dishes, suppliers, totalDishes }: Props) {
       cell: ({ row }) => priceFormat(row.original.sellingPrice),
     },
     {
+      accessorKey: "isActive",
+      header: () => <StatusFilter />,
+      cell: ({ row }) => {
+        const data = row.original;
+        return (
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium ${data.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+          >
+            {data.isActive ? "Active" : "Inactive"}
+          </span>
+        );
+      },
+    },
+    {
       accessorKey: "createdAt",
       header: "Date Added",
       cell: ({ row }) => {
@@ -169,6 +192,71 @@ export default function DishList({ dishes, suppliers, totalDishes }: Props) {
         <ServerDataTable columns={columns} data={dishes} totalCount={totalDishes} />
       </CardContent>
     </Card>
+  );
+}
+
+type FilterUpdateArgs = {
+  searchParams: ReturnType<typeof useSearchParams>;
+  pathname: string;
+  router: ReturnType<typeof useRouter>;
+  key: string;
+  value: string;
+};
+
+const updateSearchParam = ({ searchParams, pathname, router, key, value }: FilterUpdateArgs) => {
+  const params = new URLSearchParams(searchParams);
+
+  if (value) {
+    params.set(key, value);
+  } else {
+    params.delete(key);
+  }
+  params.delete("page");
+
+  const query = params.toString();
+  router.replace(query ? `${pathname}?${query}` : pathname);
+  router.refresh();
+};
+
+function StatusFilter() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const current = searchParams.get("isActive");
+  const value = current === "true" || current === "false" ? current : "";
+
+  const updateStatus = (nextValue: string) => {
+    updateSearchParam({
+      searchParams,
+      pathname,
+      router,
+      key: "isActive",
+      value: nextValue,
+    });
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          className="flex items-center gap-2 hover:bg-inherit hover:text-inherit"
+        >
+          Status
+          <Filter className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-40">
+        <DropdownMenuLabel>Filter by status</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup value={value} onValueChange={updateStatus}>
+          <DropdownMenuRadioItem value="">All</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="true">Active</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="false">Inactive</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

@@ -5,24 +5,27 @@ import DishList from "./_components/dish-list";
 
 type PageProps = {
   searchParams: Record<
-    "page" | "pageSize" | "dishType" | "query",
+    "page" | "pageSize" | "dishType" | "query" | "isActive",
     string | undefined
   >;
 };
 
 export default async function Page({ searchParams }: PageProps) {
-  const { query, dishType: type, page, pageSize } = searchParams;
+  const { query, dishType: type, page, pageSize, isActive: isActiveParam } = searchParams;
   const dishTypeValues = new Set(Object.values($Enums.DishType));
   const dishType =
     type && dishTypeValues.has(type as $Enums.DishType)
       ? (type as $Enums.DishType)
       : undefined;
 
+  const isActiveFilter =
+    isActiveParam === "true" ? true : isActiveParam === "false" ? false : undefined;
+
   const suppliers = await prisma.supplier.findMany({ where: { isActive: true } });
 
   const dishListFilter: Prisma.DishWhereInput = {
     ...(dishType && { type: dishType }),
-    isActive: true,
+    ...(isActiveFilter !== undefined && { isActive: isActiveFilter }),
     supplier: { isActive: true },
     ...(query && {
       OR: [
