@@ -5,6 +5,8 @@
 import { dishImageRemove, dishImageUpdate, dishImageUpload } from "@/lib/dish-image";
 import prisma from "@/prisma/client";
 import { DishType, Prisma } from "@prisma/client";
+import { endOfDay } from "date-fns/endOfDay";
+import { startOfDay } from "date-fns/startOfDay";
 
 export async function getDish(where?: Prisma.DishWhereInput) {
   const dishes = await prisma.dish.findMany({ where, orderBy: { createdAt: "desc" } });
@@ -48,14 +50,27 @@ export async function updateDish(id: string, formData: FormData) {
   return dish;
 }
 
-export async function deleteDish(id: string) {
-  // const dish = await prisma.dish.delete({ where: { id } });
-  // await dishImageRemove(dish.imgUrl);
-  // return dish;
+export async function deleteDish(id: string): Promise<{ error?: string }> {
+  const today = new Date();
+  const menuToday = await prisma.menu.findFirst({
+    where: {
+      dishId: id,
+      date: { gte: startOfDay(today), lte: endOfDay(today) },
+    },
+  });
+
+  if (menuToday) {
+    return {
+      error:
+        "Cannot archive this dish. It is currently in today's menu. Clear the menu first.",
+    };
+  }
+
   await prisma.dish.update({
     where: { id },
     data: { isActive: false },
   });
+  return {};
 }
 
 export async function createDish(formData: FormData) {

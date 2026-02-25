@@ -365,9 +365,14 @@ function DeleteDishBtn({ dish }: { dish: DishWIthSupplier }) {
   const router = useRouter();
 
   const removeHandler = async () => {
-    await deleteDish(dish.id);
+    const result = await deleteDish(dish.id);
 
-    toast.success(`${dish.name} has been deleted`);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
+
+    toast.success(`${dish.name} has been archived`);
     router.refresh();
   };
 
