@@ -14,17 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import { ChevronsUpDown, Check } from "lucide-react";
-import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -67,6 +56,12 @@ export default function AddUser({ groups }: { groups: GroupItem[] }) {
     },
   });
 
+  function getErrorMessage(error: unknown): string {
+    if (error instanceof Error) return error.message;
+    if (typeof error === "string") return error;
+    return "Something went wrong. Please try again.";
+  }
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       const obj = {
@@ -84,7 +79,7 @@ export default function AddUser({ groups }: { groups: GroupItem[] }) {
       setshowForm(false);
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unknown error", { duration: 5000 });
+      toast.error(getErrorMessage(error), { duration: 5000 });
     }
   }
 

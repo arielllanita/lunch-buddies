@@ -10,13 +10,30 @@ import { getServerSession } from "next-auth";
 
 type UserCreate = Prisma.Args<typeof prisma.user, "create">["data"];
 
+function getCreateUserErrorMessage(error: Prisma.PrismaClientKnownRequestError): string {
+  if (error.code === "P2002") {
+    const target = error.meta?.target as string[] | undefined;
+    if (target?.includes("email")) {
+      return "A user with this email already exists. Please use a different email address or reactivate the existing user from the user list.";
+    }
+    return "A record with these values already exists. Please provide different values.";
+  }
+  return "Failed to create user. Please try again.";
+}
+
 export async function createUser(payload: UserCreate): Promise<User> {
   const hashedPw = await bcrypt.hash(payload.password, 10);
   const data = { ...payload, password: hashedPw };
 
-  const user = await prisma.user.create({ data });
-
-  return user;
+  try {
+    const user = await prisma.user.create({ data });
+    return user;
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      throw new Error(getCreateUserErrorMessage(error));
+    }
+    throw error;
+  }
 }
 
 export async function loginUser(email: string, password: string) {
