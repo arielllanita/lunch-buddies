@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toast } from "sonner";
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: "Required field" }),
@@ -67,16 +68,24 @@ export default function AddUser({ groups }: { groups: GroupItem[] }) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const obj = {
-      firstName: values.firstName,
-      lastName: values.lastName,
-      password: values.password,
-      role: values.role,
-      email: values.email,
-      group: { connect: { id: values.groupId } },
-    };
-    await createUser(obj);
-    router.refresh();
+    try {
+      const obj = {
+        firstName: values.firstName,
+        lastName: values.lastName,
+        password: values.password,
+        role: values.role,
+        email: values.email,
+        group: { connect: { id: values.groupId } },
+      };
+      await createUser(obj);
+
+      toast.success(`${values.firstName} ${values.lastName} added successfully!`);
+      form.reset();
+      setshowForm(false);
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unknown error", { duration: 5000 });
+    }
   }
 
   return (
