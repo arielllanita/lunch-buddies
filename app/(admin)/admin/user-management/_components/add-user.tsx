@@ -12,7 +12,14 @@ import { createUser } from "@/actions/user.action";
 import { PasswordInput } from "@/components/input-password";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -29,8 +36,10 @@ const formSchema = z.object({
   password: z
     .string()
     .min(6, { message: "Password must be at least 6 characters long" })
-    .regex(/[a-zA-Z0-9!@#^&*]+/, {
-      message: "Password must contain alphanumeric characters or symbols",
+    .max(20, { message: "Password must be less than 20 characters long" })
+    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$/, {
+      message:
+        "Password must have at least one lowercase letter, one uppercase letter, one number, and one symbol",
     }),
   role: z.nativeEnum($Enums.Role),
   email: z.string().email(),
@@ -195,6 +204,11 @@ export default function AddUser({ groups }: { groups: GroupItem[] }) {
                                 {...field}
                               />
                             </FormControl>
+                            <FormDescription>
+                              Password must be at least 6 characters long but fewer than 20
+                              characters. It must include at least one lowercase letter, one
+                              uppercase letter, one number, and one symbol.
+                            </FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}
