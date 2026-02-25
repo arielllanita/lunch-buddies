@@ -6,13 +6,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
-  FormMessage,
+  FormMessage
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -22,7 +20,7 @@ import { toast } from "sonner";
 import z from "zod";
 
 const formSchema = z.object({
-  supplier_name: z.string().min(1, { message: "This field has to be filled" }),
+  supplier_name: z.string().trim().min(1, { message: "Required" }),
   isFreeMainDish: z.boolean(),
   isFreeSideDish: z.boolean(),
 });

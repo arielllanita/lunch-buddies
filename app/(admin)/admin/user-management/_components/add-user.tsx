@@ -32,8 +32,8 @@ import { toast } from "sonner";
 
 const formSchema = z
   .object({
-    firstName: z.string().min(1, { message: "Required field" }),
-    lastName: z.string().min(1, { message: "Required field" }),
+    firstName: z.string().trim().min(1, { message: "Required" }),
+    lastName: z.string().trim().min(1, { message: "Required" }),
     password: z
       .string()
       .min(6, { message: "Password must be at least 6 characters long" })

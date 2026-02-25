@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const formSchema = z.object({
-  dish_name: z.string().min(1, { message: "Required" }),
+  dish_name: z.string().trim().min(1, { message: "Required" }),
   dish_type: z.string({ required_error: "Please select dish type" }),
   supplier: z.string({ required_error: "Please select a supplier" }),
   price: z.preprocess(
