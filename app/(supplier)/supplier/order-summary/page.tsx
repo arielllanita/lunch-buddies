@@ -49,7 +49,7 @@ export default async function Page({
       createdAt: { gte: startOfDay(startDateFilter), lte: endOfDay(endDateFilter) },
       user: { groupId },
     },
-    orderBy: { menu: { dish: { name: "desc" } } },
+    orderBy: { createdAt: "desc" },
     include: {
       user: { select: { firstName: true, lastName: true, email: true } },
       menu: { include: { dish: { include: { supplier: true } } } },
