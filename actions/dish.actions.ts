@@ -35,6 +35,7 @@ export async function updateDish(id: string, formData: FormData) {
   const type = formData.get("type") as DishType;
   const supplierId = formData.get("supplierId") as string;
   const tags = formData.get("tags") as string;
+  const isActive = formData.get("isActive") === "true";
   const sellingPrice = Number(formData.get("price"));
   const actualCost = Number(formData.get("actualCost"));
 
@@ -44,7 +45,16 @@ export async function updateDish(id: string, formData: FormData) {
 
   const dish = await prisma.dish.update({
     where: { id },
-    data: { ...(imgUrl ? { imgUrl } : {}), name, type, supplierId, tags, sellingPrice, actualCost },
+    data: {
+      ...(imgUrl ? { imgUrl } : {}),
+      name,
+      type,
+      supplierId,
+      tags,
+      isActive,
+      sellingPrice,
+      actualCost,
+    },
   });
 
   return dish;

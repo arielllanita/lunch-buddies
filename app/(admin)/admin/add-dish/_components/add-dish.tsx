@@ -48,6 +48,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
       dish_type: undefined,
       supplier: undefined,
       tags: [],
+      isActive: true,
       price: 1,
       actualCost: 1,
     },

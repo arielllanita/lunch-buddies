@@ -35,4 +35,5 @@ export const formSchema = z.object({
       }),
   ),
   tags: z.array(z.string()).max(3, { message: "Maximum of 3 tags allowed" }),
+  isActive: z.boolean(),
 });

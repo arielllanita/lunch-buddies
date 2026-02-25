@@ -41,6 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { TagsInput } from "@/components/input-tags";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Supplier } from "@prisma/client";
@@ -277,6 +278,7 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
             .map((tag) => tag.trim())
             .filter(Boolean)
         : [],
+      isActive: dish.isActive,
       price: dish.sellingPrice,
       actualCost: dish.actualCost,
     },
@@ -290,6 +292,7 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
     formData.append("type", values.dish_type);
     formData.append("supplierId", values.supplier);
     formData.append("tags", values.tags.join(","));
+    formData.append("isActive", String(values.isActive));
     formData.append("price", `${values.price}`);
     formData.append("actualCost", `${values.actualCost}`);
 
@@ -425,6 +428,24 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
                 )}
               />
 
+              <FormField
+                control={form.control}
+                name="isActive"
+                render={({ field }) => (
+                  <FormItem className="flex-1 flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Status</FormLabel>
+                      <FormDescription>
+                        Deactivate this dish to prevent it from being added to the menu.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
               <DialogFooter>
                 <DialogClose asChild>
                   <Button variant={"ghost"} disabled={isPending}>
@@ -481,7 +502,7 @@ function DeleteDishBtn({ dish }: { dish: DishWIthSupplier }) {
             Are you sure want to archive {dish.name}?
           </DialogTitle>
           <DialogDescription className="text-destructive text-center">
-            This dish will be archived. You can reactivate it by contacting the DITS.
+            This dish will be archived.
           </DialogDescription>
         </DialogHeader>
 
