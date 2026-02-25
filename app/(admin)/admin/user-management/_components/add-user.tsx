@@ -30,21 +30,27 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 
-const formSchema = z.object({
-  firstName: z.string().min(1, { message: "Required field" }),
-  lastName: z.string().min(1, { message: "Required field" }),
-  password: z
-    .string()
-    .min(6, { message: "Password must be at least 6 characters long" })
-    .max(20, { message: "Password must be less than 20 characters long" })
-    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$/, {
-      message:
-        "Password must have at least one lowercase letter, one uppercase letter, one number, and one symbol",
-    }),
-  role: z.nativeEnum($Enums.Role),
-  email: z.string().email(),
-  groupId: z.string().min(1, { message: "Required field" }),
-});
+const formSchema = z
+  .object({
+    firstName: z.string().min(1, { message: "Required field" }),
+    lastName: z.string().min(1, { message: "Required field" }),
+    password: z
+      .string()
+      .min(6, { message: "Password must be at least 6 characters long" })
+      .max(20, { message: "Password must be less than 20 characters long" })
+      .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$/, {
+        message:
+          "Password must have at least one lowercase letter, one uppercase letter, one number, and one symbol",
+      }),
+    confirmPassword: z.string().min(1, { message: "Please confirm your password" }),
+    role: z.nativeEnum($Enums.Role),
+    email: z.string().email(),
+    groupId: z.string().min(1, { message: "Required field" }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 type GroupItem = { id: string; name: string };
 
@@ -59,6 +65,7 @@ export default function AddUser({ groups }: { groups: GroupItem[] }) {
       firstName: "",
       lastName: "",
       password: "",
+      confirmPassword: "",
       role: "USER",
       email: "",
       groupId: "",
@@ -209,6 +216,22 @@ export default function AddUser({ groups }: { groups: GroupItem[] }) {
                               characters. It must include at least one lowercase letter, one
                               uppercase letter, one number, and one symbol.
                             </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="confirmPassword"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <PasswordInput
+                                placeholder="Confirm Password"
+                                autoComplete="new-password"
+                                {...field}
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}

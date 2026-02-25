@@ -14,7 +14,7 @@ function getCreateUserErrorMessage(error: Prisma.PrismaClientKnownRequestError):
   if (error.code === "P2002") {
     const target = error.meta?.target as string[] | undefined;
     if (target?.includes("email")) {
-      return "A user with this email already exists. Please use a different email address or reactivate the existing user from the user list.";
+      return "A user with this email already exists. Please use a different email address or reactivate the existing user from the user list if deactivated.";
     }
     return "A record with these values already exists. Please provide different values.";
   }
