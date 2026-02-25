@@ -168,9 +168,7 @@ async function step5_backfillMenuRemainingQuantity() {
       _sum: { quantity: true },
     });
 
-    const orderedByMenuId = new Map(
-      orderAgg.map((o) => [o.menuId, o._sum.quantity ?? 0]),
-    );
+    const orderedByMenuId = new Map(orderAgg.map((o) => [o.menuId, o._sum.quantity ?? 0]));
 
     let updatedCount = 0;
     for (const doc of menuDocs) {
@@ -215,10 +213,7 @@ async function step6_backfillOrderActualPrice() {
     });
 
     const updated = (result as any).nModified ?? 0;
-    log(
-      STEP,
-      `Updated ${updated} order(s) with actualPrice copied from dishPrice.`,
-    );
+    log(STEP, `Updated ${updated} order(s) with actualPrice copied from dishPrice.`);
   } catch (err) {
     logError(STEP, err);
   }
@@ -254,9 +249,7 @@ async function step7_backfillOrderDate() {
       select: { id: true, date: true },
     });
 
-    const dateByMenuId = new Map(
-      menuDocs.map((m) => [m.id, format(m.date, "yyyy-MM-dd")]),
-    );
+    const dateByMenuId = new Map(menuDocs.map((m) => [m.id, format(m.date, "yyyy-MM-dd")]));
 
     let updatedCount = 0;
     let skippedCount = 0;
@@ -285,10 +278,7 @@ async function step7_backfillOrderDate() {
       updatedCount++;
     }
 
-    log(
-      STEP,
-      `Updated ${updatedCount} order(s) with orderDate. Skipped: ${skippedCount}.`,
-    );
+    log(STEP, `Updated ${updatedCount} order(s) with orderDate. Skipped: ${skippedCount}.`);
   } catch (err) {
     logError(STEP, err);
   }

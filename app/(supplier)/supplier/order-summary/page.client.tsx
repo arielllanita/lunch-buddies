@@ -17,7 +17,7 @@ type Props = {
 
 export default function PageClient({ orders }: Props) {
   const sortedOrders = [...orders].sort(
-    (a, b) => new Date(b.dateObj).getTime() - new Date(a.dateObj).getTime()
+    (a, b) => new Date(b.dateObj).getTime() - new Date(a.dateObj).getTime(),
   );
   const hasSideDish = orders.some((order) => order.sideDish && order.sideDish.quantity > 0);
 

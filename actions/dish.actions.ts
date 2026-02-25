@@ -61,8 +61,7 @@ export async function deleteDish(id: string): Promise<{ error?: string }> {
 
   if (menuToday) {
     return {
-      error:
-        "Cannot archive this dish. It is currently in today's menu. Clear the menu first.",
+      error: "Cannot archive this dish. It is currently in today's menu. Clear the menu first.",
     };
   }
 

@@ -223,9 +223,7 @@ export default function AddDish({ suppliers }: { suppliers: Supplier[] }) {
                                 maxItems={3}
                               />
                             </FormControl>
-                            <FormDescription>
-                              Max 3 tags. Press Enter to add.
-                            </FormDescription>
+                            <FormDescription>Max 3 tags. Press Enter to add.</FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}

@@ -4,19 +4,14 @@ import AddDish from "./_components/add-dish";
 import DishList from "./_components/dish-list";
 
 type PageProps = {
-  searchParams: Record<
-    "page" | "pageSize" | "dishType" | "query" | "isActive",
-    string | undefined
-  >;
+  searchParams: Record<"page" | "pageSize" | "dishType" | "query" | "isActive", string | undefined>;
 };
 
 export default async function Page({ searchParams }: PageProps) {
   const { query, dishType: type, page, pageSize, isActive: isActiveParam } = searchParams;
   const dishTypeValues = new Set(Object.values($Enums.DishType));
   const dishType =
-    type && dishTypeValues.has(type as $Enums.DishType)
-      ? (type as $Enums.DishType)
-      : undefined;
+    type && dishTypeValues.has(type as $Enums.DishType) ? (type as $Enums.DishType) : undefined;
 
   const isActiveFilter =
     isActiveParam === "true" ? true : isActiveParam === "false" ? false : undefined;

@@ -39,13 +39,13 @@ The `remainingQuantity` field on the `Menu` model is a **concurrency control mec
 
 Every write path that affects orders keeps `remainingQuantity` in sync:
 
-| Operation | Effect on `remainingQuantity` |
-|---|---|
-| Menu creation (admin publishes pantry) | Initialized to same value as `quantity` |
-| Order creation (user submits) | Atomically decremented within a transaction |
-| Order deletion (user removes order) | Incremented back within a transaction |
-| Admin increases dish quantity | Incremented by the delta (new quantity - old quantity) |
-| Clear pantry (admin deletes menu for a date) | Menu documents cascade-deleted, no orphaned state |
+| Operation                                    | Effect on `remainingQuantity`                          |
+| -------------------------------------------- | ------------------------------------------------------ |
+| Menu creation (admin publishes pantry)       | Initialized to same value as `quantity`                |
+| Order creation (user submits)                | Atomically decremented within a transaction            |
+| Order deletion (user removes order)          | Incremented back within a transaction                  |
+| Admin increases dish quantity                | Incremented by the delta (new quantity - old quantity) |
+| Clear pantry (admin deletes menu for a date) | Menu documents cascade-deleted, no orphaned state      |
 
 #### Admin Pantry Management
 

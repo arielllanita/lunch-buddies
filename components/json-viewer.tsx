@@ -94,7 +94,7 @@ export function JsonViewer({
     const dateStr = data.toISOString();
     const localDateStr = data.toLocaleString();
     const isValidDate = !isNaN(data.getTime());
-    
+
     return (
       <div className="flex items-center gap-2 flex-wrap" style={{ paddingLeft: `${indent}px` }}>
         {name && <span className="text-blue-600 font-medium">{name}:</span>}
@@ -102,12 +102,8 @@ export function JsonViewer({
           {isValidDate ? (
             <>
               <span className="font-semibold">Date</span>
-              <span className="ml-2 text-cyan-700 dark:text-cyan-300">
-                ({localDateStr})
-              </span>
-              <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
-                {dateStr}
-              </span>
+              <span className="ml-2 text-cyan-700 dark:text-cyan-300">({localDateStr})</span>
+              <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">{dateStr}</span>
             </>
           ) : (
             <span className="text-red-600">Invalid Date</span>
@@ -233,22 +229,16 @@ type JsonViewerContainerProps = {
  * <JsonViewerContainer data={userData} className="max-h-96" />
  * ```
  */
-export function JsonViewerContainer({
-  data,
-  title,
-  className,
-}: JsonViewerContainerProps) {
+export function JsonViewerContainer({ data, title, className }: JsonViewerContainerProps) {
   return (
     <div
       className={cn(
         "rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 p-4 overflow-auto",
-        className
+        className,
       )}
     >
       {title && (
-        <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-          {title}
-        </h3>
+        <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">{title}</h3>
       )}
       <div className="font-mono text-sm">
         <JsonViewer data={data} defaultExpanded={true} />

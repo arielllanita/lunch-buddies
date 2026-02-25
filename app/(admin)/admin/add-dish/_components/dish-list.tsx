@@ -417,15 +417,9 @@ function EditDishBtn({ dish, suppliers }: { dish: DishWIthSupplier; suppliers: S
                   <FormItem className="flex-1">
                     <FormLabel>Tags</FormLabel>
                     <FormControl>
-                      <TagsInput
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        maxItems={3}
-                      />
+                      <TagsInput value={field.value} onValueChange={field.onChange} maxItems={3} />
                     </FormControl>
-                    <FormDescription>
-                      Max 3 tags. Press Enter to add.
-                    </FormDescription>
+                    <FormDescription>Max 3 tags. Press Enter to add.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
